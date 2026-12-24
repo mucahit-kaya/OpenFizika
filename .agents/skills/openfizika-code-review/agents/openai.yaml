@@ -1,0 +1,4 @@
+interface:
+  display_name: "Independent code review"
+  short_description: "Review an OpenFizika change for reproducible regressions"
+  default_prompt: "Use $openfizika-code-review to review a patch replacing signed vertical velocity with absolute speed in a snapshot."

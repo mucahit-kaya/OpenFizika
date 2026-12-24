@@ -1,0 +1,4 @@
+interface:
+  display_name: "Physics learning design"
+  short_description: "Design age-appropriate physics experiments and lesson text"
+  default_prompt: "Use $openfizika-education to create a middle-school Earth versus Moon activity using the existing free-fall controls."

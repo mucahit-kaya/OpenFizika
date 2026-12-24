@@ -1,0 +1,4 @@
+interface:
+  display_name: "Numerical methods"
+  short_description: "Evaluate integration order, stability and numerical drift"
+  default_prompt: "Use $openfizika-numerical-methods to assess fixed-step RK4 on the unit oscillator at T=1."

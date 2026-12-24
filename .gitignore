@@ -1,0 +1,91 @@
+# Python
+.venv/
+venv/
+.tox/
+.nox/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# CMake, CTest and C++ build products
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/Temporary/
+compile_commands.json
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.pdb
+
+# Rust and Tauri
+target/
+**/src-tauri/gen/schemas/
+**/src-tauri/bundle/
+
+# Frontend
+node_modules/
+dist/
+.vite/
+.svelte-kit/
+*.tsbuildinfo
+coverage/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.*.example
+.aws/
+.ssh/
+*.key
+*.p12
+*.pfx
+*.pem
+
+# Editor files
+.idea/
+*.swp
+*.swo
+*.tmp
+*~
+.#*
+
+# Local notes, test output and backups
+/STEP-04-3.md
+/.codex/
+*.log
+*.log.*
+*.bak
+*.orig
+logs/
+backups/
+/tmp/
+/reports/
+/evaluations/
+/OpenFizika-evaluations/
+test-results/
+playwright-report/
+
+# Operating system
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

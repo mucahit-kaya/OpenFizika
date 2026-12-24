@@ -1,0 +1,4 @@
+interface:
+  display_name: "Independent physics validation"
+  short_description: "Check models against independent physical predictions"
+  default_prompt: "Use $openfizika-physics-validation to check the Earth drop from 40 m and report any velocity sign error."

@@ -1,0 +1,52 @@
+/* OpenFizika design system
+   Set data-theme="dark" and data-board="true" independently on <html>. */
+:root {
+  color-scheme: light;
+  --of-window: #eff3f8;
+  --of-panel: #ffffff;
+  --of-text: #17263d;
+  --of-secondary: #52657b;
+  --of-divider: #dae2ec;
+  --of-control: #f0f3f7;
+  --of-accent: #2468c9;
+  --of-selected: #e1efff;
+  --of-position: var(--of-accent);
+  --of-speed: #007d65;
+  --of-action: #1762d4;
+  --of-on-action: #ffffff;
+  --of-focus: var(--of-accent);
+  --of-font: system-ui, sans-serif;
+  --of-body: 1rem;
+  --of-label: 0.875rem;
+  --of-hit: 46px;
+  --of-radius: 16px;
+  --of-control-radius: 12px;
+  --of-gap: 14px;
+  --of-stack: 12px;
+  --of-inset: 14px 16px;
+  --of-max-width: 1640px;
+  --of-left: 274px;
+  --of-right: 330px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --of-window: #121820;
+  --of-panel: #1d2633;
+  --of-text: #f3f6ff;
+  --of-secondary: #bccee0;
+  --of-divider: #374253;
+  --of-control: #283443;
+  --of-accent: #8fc1ff;
+  --of-selected: #243e5e;
+  --of-speed: #56d7b4;
+}
+:root[data-board="true"] {
+  --of-body: 1.1875rem;
+  --of-label: 1.0625rem;
+  --of-hit: 60px;
+  --of-left: 292px;
+  --of-right: 358px;
+}
+@media (max-width: 800px) {
+  :root[data-board="true"] { --of-body: 1.0625rem; }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenFizika design system"
+  short_description: "Build or audit the OpenFizika laboratory interface"
+  default_prompt: "Use $openfizika-ui-system to review a pendulum screen with four statistic cards, a welcome banner and two play buttons."

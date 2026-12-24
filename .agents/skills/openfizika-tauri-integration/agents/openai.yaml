@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tauri and C++ integration"
+  short_description: "Review the Rust and C++ boundary for Tauri 2"
+  default_prompt: "Use $openfizika-tauri-integration to diagnose a ball jumping back to its old position immediately after reset."

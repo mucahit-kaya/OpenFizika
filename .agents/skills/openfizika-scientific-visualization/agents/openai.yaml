@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific visualization"
+  short_description: "Audit plots, units, vectors and time synchronisation"
+  default_prompt: "Use $openfizika-scientific-visualization to check height and speed at half the fall time for a 40 m drop."

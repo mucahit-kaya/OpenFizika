@@ -1,8 +1,11 @@
 <script lang="ts">
-  import { samples, startHeight, maxSpeed, type Sample } from './data/samples'
+  import type { Sample } from './playback'
   import { format, text } from './text'
 
-  let { sample, vector, trail, guide }: {
+  let { samples, startHeight, maxSpeed, sample, vector, trail, guide }: {
+    samples: Sample[]
+    startHeight: number
+    maxSpeed: number
     sample: Sample
     vector: boolean
     trail: boolean
@@ -17,7 +20,7 @@
   const y = (h: number) => bottom - (h / startHeight) * (bottom - top)
   const ballY = $derived(y(sample.height_m))
   const radius = $derived(width < 400 ? 14 : 18)
-  const trace = samples.filter(s => Number.isInteger(s.time_s * 4))
+  const trace = $derived(samples.filter(s => Number.isInteger(s.time_s * 4)))
   const scale = Array.from({ length: 9 }, (_, i) => i * 5)
   // Keep the tip level with the ball. Only the shaft encodes speed, never distance to ground.
   const length = $derived(Math.abs(sample.velocity_m_s) / maxSpeed * (bottom - top) * 0.26)

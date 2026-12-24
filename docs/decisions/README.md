@@ -11,5 +11,6 @@ are tracked separately. Each record identifies any proposed details.
 | [ADR-003](ADR-003-design-system.md) | OpenFizika design system | Accepted |
 | [ADR-004](ADR-004-scientific-validation.md) | Independent scientific validation | Accepted |
 | [ADR-005](ADR-005-agent-skills.md) | Project skills and independent verification | Accepted |
+| [ADR-006](ADR-006-distribution-and-updates.md) | Distribution and update strategy | Accepted |
 
 Use the [ADR template](ADR-template.md) for future decisions and preserve the history of earlier records.

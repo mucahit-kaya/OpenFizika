@@ -1,4 +1,4 @@
-# OpenFizika
+# <img src="apps/desktop/src-tauri/icons/icon.png" width="40" height="40" align="middle" alt=""> OpenFizika
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](core/README.md)
@@ -14,10 +14,10 @@ the same Svelte 5 and TypeScript interface in a browser and a Tauri 2 window.
 
 Play the example or choose **Halfway** to compare the ball with both graphs.
 Halfway through the fall time, the ball is still 30 m above the ground.
-The [precomputed model](apps/desktop/src/data/README.md) represents a drop from
-rest at 40 m on Earth without air resistance. The player selects the nearest
-sample at 0.01 s intervals, with extra samples at half time and first contact.
-These are simulated values. Height and gravity are fixed.
+The model starts at rest 40 m above ground on Earth without air resistance.
+The desktop app computes each state in C++. The browser preview interpolates
+the [example CSV](apps/desktop/src/data/README.md) between recorded model
+times. Its intermediate heights are approximate.
 
 ## Run locally
 
@@ -33,7 +33,7 @@ npm run dev
 Open [the experiment](http://127.0.0.1:5173). To use the native window, first
 stop the standalone server with Ctrl+C. Install Rust and Cargo (1.93.1 or a
 compatible newer release) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
-for your platform. Ubuntu builds need a C toolchain, pkg-config, WebKitGTK 4.1
+for your platform. Ubuntu builds need a C++20 compiler, pkg-config, WebKitGTK 4.1
 and GTK 3 development files. From `apps/desktop`, run the local CLI.
 
 ```sh
@@ -58,10 +58,15 @@ WEBKIT_DISABLE_DMABUF_RENDERER=1 ./src-tauri/target/release/openfizika
 
 ## Architecture
 
-The [standalone C++20 library](core/README.md) computes analytical free fall
-and detects first contact. The Rust host opens the Svelte interface in Tauri.
-Desktop playback still reads the bundled CSV without a network service or
-Python runtime. Native integration and Rust session control are planned.
+Cargo compiles the [C++20 model](core/README.md) directly through CXX.
+The desktop build needs no prior CMake build or Python installation. The
+executable runs offline. Rust owns the monotonic playback clock, rate and
+frame order. Svelte loads the trajectory once per session and displays each
+accepted state in the scene, readouts and both plots.
+
+Reset and seek pause playback. Only forward motion to first contact emits
+an event. The clock stops there and preserves the incident velocity. Replay
+starts a new interval. A native error offers a retry without loading the CSV.
 
 See the [architecture decisions](docs/decisions/README.md) and the
 [OpenFizika design system](docs/design/OpenFizika-Design-System.md).
@@ -73,8 +78,17 @@ to run CTest and the independent Python checks. They verify signed velocity
 and contact timing. The optional `--desktop-csv` check compares native output
 with all 288 bundled samples.
 
-From `apps/desktop`, run `npm run check`, `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`
-and `cargo check --manifest-path src-tauri/Cargo.toml` for the application.
+From `apps/desktop`, check the preview, ordering, bridge and session with
+
+```sh
+npm test
+npm run check
+npm run build
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo check --manifest-path src-tauri/Cargo.toml --locked
+cargo test --manifest-path src-tauri/Cargo.toml --locked
+```
+
 The separate fixture checks use only the Python 3.10+ standard library.
 Run them from the repository root.
 
@@ -86,6 +100,12 @@ Use `python tools/quality_gate.py --json` for machine-readable results.
 Run `python tools/check_skills.py` or `python tools/check_contracts.py` for
 individual results. The [development checks](docs/development/quality-gates.md)
 cover reference cases and contract examples.
+
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for reporting bugs, proposing
+experiments and documenting scientific checks. [ADR-006](docs/decisions/ADR-006-distribution-and-updates.md)
+describes the planned distribution and update channels.
 
 ## License
 

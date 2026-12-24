@@ -15,9 +15,13 @@ Inputs must be finite. Height must be positive, and gravity, time and step
 must be nonnegative. Invalid inputs throw `std::invalid_argument`. Unsupported
 numeric ranges throw `std::overflow_error`.
 
-The desktop player still uses the [bundled CSV](../apps/desktop/src/data/README.md).
-At 2.854 s the nearest sample shows contact, but the mass is still 0.04722502 m
-above ground. Use the simulation clock and the forward crossing to emit contact.
+The desktop build compiles this source through [CXX](../apps/desktop/src-tauri/build.rs).
+The adapter returns owned samples and translates exceptions to Rust errors.
+Rust orders commands by run, generation and sequence. A seek or reset starts
+a paused generation at sequence zero. Plot sampling and seeking are silent.
+At 2.854 s the nearest [CSV sample](../apps/desktop/src/data/README.md) is the
+contact row, but the mass is still 0.04722502 m above ground. Only a forward
+`advance` reaching the ground emits contact.
 
 ## Verification
 

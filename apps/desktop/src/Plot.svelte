@@ -1,8 +1,10 @@
 <script lang="ts">
-  import { samples, duration, type Sample } from './data/samples'
+  import type { Sample } from './playback'
   import { format, formatTime, text } from './text'
 
-  let { quantity, sample, maximum, unit }: {
+  let { samples, duration, quantity, sample, maximum, unit }: {
+    samples: Sample[]
+    duration: number
     quantity: 'height' | 'speed'
     sample: Sample
     maximum: number

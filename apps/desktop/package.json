@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "vite",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "tsc --target ES2022 --module ESNext --moduleResolution Bundler --strict --skipLibCheck --outDir build/tests src/playback.ts src/data/samples.ts && node tests/playback.test.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri"
   },
   "dependencies": {
     "@lucide/svelte": "^1.0.0",
+    "@tauri-apps/api": "^2.13.0",
     "svelte": "^5.46.4"
   },
   "devDependencies": {

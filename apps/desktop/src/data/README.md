@@ -7,8 +7,10 @@ height 40 − gt²/2 and signed velocity −gt in SI units. At T, height is exac
 zero and velocity retains its incident value.
 
 Times are the sorted union of i/100 s (integers i ≥ 0, i/100 < T), T/2 and T.
-The 288 rows use round-trip precision. Playback selects the nearest sample
-without rounding the clock. The largest interval is 0.01 s.
+The 288 rows use round-trip precision. Only the browser preview loads this
+file. It linearly interpolates height and signed velocity at the requested
+time and stops at T. The largest interval is 0.01 s. Interpolated heights
+are approximate. Desktop playback uses C++ directly, including between rows.
 
 The downward arrow ends level with the ball's centre. Its length represents
 speed, reaching 26% of the height scale at impact. Trail dots mark 0.25 s

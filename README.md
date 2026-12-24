@@ -1,6 +1,7 @@
 # OpenFizika
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](core/README.md)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8D8.svg)
 ![Rust edition 2021](https://img.shields.io/badge/Rust%20edition-2021-B7410E.svg)
 ![Svelte 5](https://img.shields.io/badge/Svelte-5-FF3E00.svg)
@@ -57,18 +58,20 @@ WEBKIT_DISABLE_DMABUF_RENDERER=1 ./src-tauri/target/release/openfizika
 
 ## Architecture
 
-The current Rust host opens the interface. Playback reads a bundled CSV
-without a network service or Python runtime. A C++20 physics core and Rust
-session controller are planned. The sample player is temporary.
+The [standalone C++20 library](core/README.md) computes analytical free fall
+and detects first contact. The Rust host opens the Svelte interface in Tauri.
+Desktop playback still reads the bundled CSV without a network service or
+Python runtime. Native integration and Rust session control are planned.
 
 See the [architecture decisions](docs/decisions/README.md) and the
 [OpenFizika design system](docs/design/OpenFizika-Design-System.md).
 
 ## Verification
 
-Scientific validation uses independent Python calculations with explicit
-tolerances. Checks distinguish signed velocity from speed and test contact
-timing separately from the state at impact.
+Follow the [core build and validation instructions](core/README.md#verification)
+to run CTest and the independent Python checks. They verify signed velocity
+and contact timing. The optional `--desktop-csv` check compares native output
+with all 288 bundled samples.
 
 From `apps/desktop`, run `npm run check`, `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`
 and `cargo check --manifest-path src-tauri/Cargo.toml` for the application.

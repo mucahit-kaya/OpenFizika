@@ -16,6 +16,7 @@ if not math.isfinite(end) or end <= 0:
     parser.error("Flight time outside supported range")
 last = -1
 count = 0
+has_interior = False
 worst = (0, "none", 0, 0)
 with open(args.trajectory, newline="", encoding="utf-8-sig") as file:
     rows = csv.reader(file)
@@ -30,12 +31,14 @@ with open(args.trajectory, newline="", encoding="utf-8-sig") as file:
             parser.error(f"Nonfinite sample {count}")
         if (count == 1 and t != 0) or t <= last or t > end * (1 + 1e-9):
             parser.error(f"Invalid time at sample {count}")
+        if 0 < t < end and not math.isclose(t, end, rel_tol=1e-9):
+            has_interior = True
         last = t
         for label, obs, ref in (("height_m", height, max(0, h-g*t*t/2)),
                                 ("velocity_m_s", velocity, -g*t)):
             error = abs(obs-ref)
             worst = max(worst, (error/(1e-8 + 1e-9*abs(ref)), label, t, error))
-if count < 3 or not math.isclose(last, end, rel_tol=1e-9):
+if count < 3 or not has_interior or not math.isclose(last, end, rel_tol=1e-9):
     parser.error("Need release, interior and impact samples")
 print(f"{count} rows. Largest tolerance ratio {worst[0]:.6g}, {worst[1]} at {worst[2]} s, absolute error {worst[3]:.6g}")
 raise SystemExit(int(worst[0] > 1))

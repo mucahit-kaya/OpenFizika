@@ -255,3 +255,22 @@ input[type=range] {
   .measurements { padding: 16px 12px; }
   .compact { padding: 10px 6px; }
 }
+
+/* Keep Play in view on short tablets without shrinking the scene or controls. */
+@media (min-width: 571px) and (max-width: 800px) and (max-height: 680px) {
+  .toolbar { min-height: 0; padding-block: 6px; }
+  .intro { flex-direction: row; align-items: center; min-height: 0; padding-block: 6px; }
+  .intro p { font-size: 1em; }
+  .intro span { font-size: .83em; }
+  .compact { padding-block: 6px; }
+  .compact div { display: flex; align-items: baseline; gap: 6px; }
+}
+
+/* Keep the fourth display switch in the same footprint on a desktop. */
+@media (min-width: 1101px) and (min-height: 681px) {
+  @container lab (min-width: 1040px) {
+    .settings section { padding-block: 9px; }
+    .settings section h2, .settings section:last-child h2 { margin-bottom: 5px; }
+    .settings dl { margin-top: 7px; }
+  }
+}

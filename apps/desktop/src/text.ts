@@ -33,6 +33,7 @@ export const text = {
   vector: 'Velocity arrow',
   trail: 'Motion trail',
   guide: 'Height guide',
+  landscape: 'Landscape',
   rate: 'Playback speed',
   play: 'Play',
   pause: 'Pause',

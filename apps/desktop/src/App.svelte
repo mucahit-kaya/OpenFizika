@@ -12,8 +12,8 @@
   const player = createPlayer()
   let dark = $state(false)
   let board = $state(false)
-  const overlays = $state({ vector: true, trail: true, guide: true })
-  const overlayKeys = ['vector', 'trail', 'guide'] as const
+  const overlays = $state({ vector: true, trail: true, guide: true, landscape: true })
+  const overlayKeys = ['vector', 'trail', 'guide', 'landscape'] as const
   const locations = ['earth', 'moon', 'mars'] as const
   const sample = $derived(player.frame?.snapshot)
   const time = $derived(sample && formatTime(sample.time_s))
@@ -137,7 +137,7 @@
           </div>
           <div><dt>{text.speed}</dt><dd class="speed">{speed} m/s</dd></div>
         </dl>
-        <Scene trace={player.trace} {startHeight} {sample} {...overlays} />
+        <Scene location={player.parameters.location} trace={player.trace} {startHeight} {sample} {...overlays} />
         <div class="transport">
           <div class="timeline">
             <span>{time} s</span>

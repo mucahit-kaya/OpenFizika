@@ -17,6 +17,7 @@ from 1 to 50 m in whole metres and choose Earth, Moon or Mars. Each change
 pauses the experiment at release. Reset and replay keep your settings.
 Choose **Halfway** to compare the ball with both graphs. Three quarters of
 the initial height remains, even though the flight times differ.
+Use **Landscape** under **Display** to show or hide the illustrative background.
 
 The desktop app computes each state in C++. The browser preview scales and
 interpolates the [Earth example](apps/desktop/src/data/README.md) for this

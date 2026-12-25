@@ -1,0 +1,24 @@
+import type { Locale } from './locale.js'
+import { messages } from './text.js'
+import { pendulumDefaults } from './pendulum.js'
+
+const pendulumTitle = {
+  tr: 'Basit sarkaç', en: 'Simple pendulum', de: 'Fadenpendel',
+} satisfies Record<Locale, string>
+
+export const experiments = [
+  {
+    id: 'free-fall', status: 'runnable',
+    title: (locale: Locale) => messages[locale].text.experiment,
+  },
+  {
+    id: 'simple-pendulum', status: 'planned',
+    title: (locale: Locale) => pendulumTitle[locale],
+    defaults: pendulumDefaults,
+  },
+] as const
+
+export function runnable(id: string) {
+  const entry = experiments.find(item => item.id === id)
+  return entry?.status === 'runnable' ? entry : undefined
+}

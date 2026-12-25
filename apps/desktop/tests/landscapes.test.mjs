@@ -65,7 +65,7 @@ test('the app renders in English without a window or saved user state', async ()
   assert.ok(body.includes('Choose your language'))
 })
 
-const { default: Guide } = await vite.ssrLoadModule('/src/Guide.svelte')
+const { default: Guide } = await vite.ssrLoadModule('/src/FreeFallGuide.svelte')
 const { guide, activities } = await vite.ssrLoadModule('/src/guide.ts')
 const retiredQuestions = {
   tr: 'Düşüş süresinin yarısında top yerden ne kadar yüksekte?',
@@ -133,6 +133,32 @@ for (const [locale, preview, halfway, explanation] of [
     }
   })
 }
+
+test('planned and unknown IDs never mount the player or its loading shell', async () => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  for (const experimentId of ['simple-pendulum', 'missing']) {
+    const { body } = render(App, { props: { experimentId } })
+    assert.doesNotMatch(body, /<main|role="status"|<header|<dialog/)
+  }
+})
+
+test('a second view renders signed and stationary plots without a drop timeline', async () => {
+  const { default: LabShell } = await vite.ssrLoadModule('/src/LabShell.svelte')
+  const { default: View } = await vite.ssrLoadModule('/tests/SecondView.svelte')
+  const { body } = render(LabShell, { props: { View, title: () => 'Second view' } })
+  assert.match(body, /Test angle -1\.00 rad, 12\.000 s/)
+  assert.match(body, /Test angle 0\.00 rad, 12\.000 s/)
+  assert.doesNotMatch(body, /NaN|Infinity|type="range"|Replay|Halfway|Landscape/)
+  const ids = [...body.matchAll(/<clipPath[^>]*\bid="([^"]+)"/g)].map(m => m[1])
+  assert.equal(ids.length, 4)
+  assert.equal(new Set(ids).size, 4)
+  for (const id of ids) assert.ok(body.includes('url(#' + id + ')'))
+  const lines = [...body.matchAll(/<line\b[^>]*>/g)].map(m => m[0])
+  const cursors = lines.filter(line => line.includes('cursor'))
+  assert.equal(cursors.length, 2)
+  for (const cursor of cursors) assert.match(cursor, /x1="168"/)
+  assert.ok(lines.some(line => line.includes('zero') && line.includes('y1="62.5"')))
+})
 
 const { default: Plot } = await vite.ssrLoadModule('/src/Plot.svelte')
 for (const [locale, height, speed, velocity, time, spoken] of [

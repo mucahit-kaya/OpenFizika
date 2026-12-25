@@ -1,3 +1,5 @@
+import { gravity, type LocationId } from './locations.js'
+
 export type Sample = Readonly<{
   time_s: number
   height_m: number
@@ -7,8 +9,7 @@ export type Sample = Readonly<{
 export type Version = { run_id: number; generation: number; sequence: number }
 export type Snapshot = Sample & Version
 export type Frame = { snapshot: Snapshot; playing: boolean; rate: number; contact: boolean }
-export const gravity = { earth: 9.81, moon: 1.62, mars: 3.71 } as const
-export type Parameters = Readonly<{ height_m: number; location: keyof typeof gravity }>
+export type Parameters = Readonly<{ height_m: number; location: LocationId }>
 export type Opening = {
   parameters: Parameters
   gravity_m_s2: number
@@ -103,6 +104,37 @@ export function checkOpening(
         : snapshot.generation !== 0)) throw new Error('Invalid free-fall configuration')
 }
 
+// Validate the acknowledged transition even when a queued edit supersedes its display.
+function validTransition(current: Opening, action: Action, next: Frame) {
+  const { frame, duration_s: end, parameters, trajectory } = current
+  const previous = frame.snapshot
+  const { time_s: time, height_m: height, velocity_m_s: velocity } = next.snapshot
+  if (!accepts(previous, next.snapshot, action) || !validFrame(next)
+      || time > end || height > parameters.height_m
+      || next.rate !== (action.type === 'rate' ? action.rate : frame.rate)) return false
+
+  const terminal = time === end
+  const incident = trajectory[trajectory.length - 1].velocity_m_s
+  if (velocity < incident) return false
+  if (terminal) {
+    if (height !== 0 || velocity >= 0 || Math.abs(velocity - incident) > 1e-8 + 1e-9 * Math.abs(incident)) return false
+  } else if (height === 0) return false
+  if (time === 0 && (height !== parameters.height_m || velocity !== 0)) return false
+
+  if (action.type === 'seek' || action.type === 'reset' || action.type === 'replay') {
+    return time === (action.type === 'seek' ? action.time_s : 0)
+      && !next.contact && next.playing === (action.type === 'replay')
+  }
+
+  // A running clock advances at the old rate even on pause or a rate change.
+  const earliest = Math.min(end, previous.time_s + (action.type === 'step' ? 0.1 : 0))
+  if (time < earliest || (!frame.playing && time !== earliest)) return false
+  if (height > previous.height_m || velocity > previous.velocity_m_s) return false
+  const running = action.type === 'play' || (frame.playing && action.type !== 'pause' && action.type !== 'step')
+  return next.playing === (running && !terminal)
+    && next.contact === (previous.time_s < end && terminal)
+}
+
 // Only acknowledgements advance the command version. Publish a coherent view
 // once the queue drains, never a new curve alongside the previous snapshot.
 export function controls(
@@ -133,8 +165,7 @@ export function controls(
           const action: Action = command.type === 'configure' ? { type: 'reset' } : command
           const next = await send(previous, action)
           if (closed) return
-          if (!accepts(previous.snapshot, next.snapshot, action) || !validFrame(next)
-              || next.snapshot.time_s > current.duration_s || next.snapshot.height_m > current.parameters.height_m) {
+          if (!validTransition(current, action, next)) {
             throw new Error('Unexpected playback response')
           }
           current = { ...current, frame: next }

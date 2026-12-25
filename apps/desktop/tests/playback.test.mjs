@@ -116,9 +116,71 @@ test('preview clock uses the preceding rate and stops exactly once', async () =>
   assert.equal(frame.snapshot.time_s, end)
 })
 
-function delayed() {
+// Every case gets its own real CSV preview. Alter only the acknowledgement under test.
+function trial() {
+  let ms = 0
+  const p = preview(raw, () => ms)
+  const displayed = [], contacts = [], errors = []
+  let alter
+  const channel = controls(p, async (frame, command) => alter(await p.send(frame, command)),
+    p.configure, view => displayed.push(view.frame), s => contacts.push(s), e => errors.push(e))
+  async function send(command, change = frame => frame) {
+    alter = change
+    channel.request(command)
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  return { send, displayed, contacts, errors, duration: p.duration_s, elapse: () => { ms = 3000 } }
+}
+
+for (const [name, setup, command, alter] of [
+  ['premature contact', [], action('step'), f => ({ ...f, contact: true })],
+  ['airborne endpoint', [], seek(end), f => ({ ...f, snapshot: { ...f.snapshot, height_m: 0.1 } })],
+  ['contact on seek', [], seek(end), f => ({ ...f, contact: true })],
+  ['missing contact', [seek(2.8)], action('step'), f => ({ ...f, contact: false })],
+  ['repeated contact', [seek(2.8), action('step')], action('step'), f => ({ ...f, contact: true })],
+  ['running at impact', [seek(2.8)], action('step'), f => ({ ...f, playing: true })],
+  ['lost incident speed', [seek(2.8)], action('step'), f => ({
+    ...f, snapshot: { ...f.snapshot, velocity_m_s: -1 },
+  })],
+]) {
+  test('never publish or announce ' + name, async () => {
+    const c = trial()
+    for (const before of setup) await c.send(before)
+    assert.equal(c.errors.length, 0)
+    const counts = () => [c.displayed.length, c.contacts.length, c.errors.length]
+    const [shown, announced] = counts()
+    await c.send(command, alter)
+    await c.send(action('reset'))
+    assert.deepEqual(counts(), [shown, announced, 1])
+  })
+}
+
+test('step, silent endpoint seek, replay and elapsed pause or rate change obey contact semantics', async () => {
+  for (const last of [action('pause'), { type: 'rate', rate: 2 }]) {
+    const c = trial()
+    await c.send(action('step'))
+    assert.equal(c.displayed[0].snapshot.height_m, 39.95095)
+    await c.send(seek(c.duration))
+    assert.equal(c.displayed[1].snapshot.height_m, 0)
+    assert.equal(c.contacts.length, 0)
+    await c.send(action('replay'))
+    c.elapse()
+    await c.send(last)
+    const hit = c.displayed[3]
+    assert.equal(hit.snapshot.time_s, c.duration)
+    assert.equal(hit.playing, false)
+    await c.send(action('step'))
+    await c.send(action('reset'))
+    assert.deepEqual(c.contacts, [hit.snapshot])
+    assert.equal(c.displayed.length, 6)
+    assert.deepEqual(c.errors, [])
+  }
+})
+
+function delayed(rate = 1) {
   const calls = [], displayed = [], contacts = [], errors = []
-  const initial = preview(raw)
+  const initial = preview(raw, () => 0)
+  initial.frame.rate = rate
   const channel = controls(initial, (frame, command) =>
     new Promise((resolve, reject) => calls.push({ frame, command, resolve, reject })),
     (frame, parameters) =>
@@ -130,12 +192,62 @@ function delayed() {
     await Promise.resolve()
   }
   async function reply(index, version, flags = {}) {
-    const { frame, resolve } = calls[index]
-    resolve({ ...frame, contact: false, ...flags, snapshot: { ...frame.snapshot, ...version } })
+    const { frame, command, resolve } = calls[index]
+    const reply = await initial.send(frame, command)
+    resolve({ ...reply, ...flags, snapshot: { ...reply.snapshot, ...version } })
     await Promise.resolve()
   }
   return { ...channel, calls, displayed, contacts, errors, reply, configure }
 }
+
+test('closing a preview isolates a new player even with the same run and command version', async () => {
+  for (const reject of [true, false]) {
+    const old = delayed()
+    old.request(seek(2.8))
+    await old.reply(0)
+    old.request(action('step'))
+    old.request(action('replay'))
+    old.close()
+
+    const fresh = delayed()
+    fresh.request(seek(2.8))
+    await fresh.reply(0)
+    fresh.request(action('step'))
+    assert.deepEqual(old.calls[1].frame.snapshot, fresh.calls[1].frame.snapshot)
+    assert.equal(fresh.calls[1].frame.snapshot.run_id, 1)
+    if (reject) old.calls[1].reject(new Error('Late error'))
+    else await old.reply(1)
+    await fresh.reply(1)
+    assert.equal(old.calls.length, 2)
+    assert.equal(old.displayed.length, 1)
+    assert.equal(old.contacts.length + old.errors.length + fresh.errors.length, 0)
+    assert.equal(fresh.displayed.length, 2)
+    assert.deepEqual(fresh.contacts, [fresh.displayed[1].frame.snapshot])
+    assert.equal(fresh.contacts[0].time_s, end)
+  }
+})
+
+test('queued configuration suppresses obsolete contact but still validates the crossing', async () => {
+  for (const contact of [true, false]) {
+    const c = delayed()
+    c.request(seek(2.8))
+    await c.reply(0)
+    c.request(action('step'))
+    c.change({ location: 'moon' })
+    await c.reply(1, {}, { contact })
+    assert.deepEqual(c.contacts, [])
+    assert.equal(c.displayed.length, 1)
+    if (contact) {
+      await c.configure(2)
+      assert.equal(c.displayed[1].parameters.location, 'moon')
+      assert.equal(c.displayed[1].frame.snapshot.time_s, 0)
+      assert.deepEqual(c.errors, [])
+    } else {
+      assert.equal(c.calls.length, 2)
+      assert.equal(c.errors.length, 1)
+    }
+  }
+})
 
 test('one tick in flight, seek bursts coalesce and stale displays stay suppressed', async () => {
   const c = delayed()
@@ -157,15 +269,18 @@ test('one tick in flight, seek bursts coalesce and stale displays stay suppresse
 
 test('late contact survives pause, reset twice and replay without repainting a stale frame', async () => {
   const c = delayed()
+  c.request(action('play'))
+  await c.reply(0, { sequence: 1 })
   for (const type of ['tick', 'pause', 'reset', 'reset', 'replay']) c.request(action(type))
-  await c.reply(0, { sequence: 1, time_s: end, height_m: 0, velocity_m_s: -28.014282071829 }, { contact: true })
+  await c.reply(1, { sequence: 2, time_s: end, height_m: 0, velocity_m_s: -28.014282071829 },
+    { contact: true, playing: false })
   assert.equal(c.contacts.length, 1)
-  await c.reply(1, { sequence: 2 })
-  await c.reply(2, { generation: 1, sequence: 0 })
-  await c.reply(3, { generation: 2, sequence: 0 })
-  assert.equal(c.displayed.length, 0)
-  await c.reply(4, { generation: 3, sequence: 0, time_s: 0, height_m: 40, velocity_m_s: 0 }, { playing: true })
+  await c.reply(2, { sequence: 3 })
+  await c.reply(3, { generation: 1, sequence: 0 })
+  await c.reply(4, { generation: 2, sequence: 0 })
   assert.equal(c.displayed.length, 1)
+  await c.reply(5, { generation: 3, sequence: 0, time_s: 0, height_m: 40, velocity_m_s: 0 }, { playing: true })
+  assert.equal(c.displayed.length, 2)
   assert.equal(c.contacts.length, 1)
   assert.equal(c.errors.length, 0)
 })
@@ -248,7 +363,7 @@ test('scaled preview keeps exact landmarks and a physical quarter-second trail',
 })
 
 test('interleaved edits preserve the last height and location and suppress late playback', async () => {
-  const c = delayed()
+  const c = delayed(2)
   c.request(action('play'))
   await c.reply(0, { sequence: 1 }, { playing: true, rate: 2 })
   assert.equal(c.change({ location: 'earth' }), false)

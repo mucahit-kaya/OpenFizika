@@ -7,7 +7,7 @@
 
   let { locale, prompt, choose }: {
     locale: Locale
-    prompt: boolean
+    prompt: () => boolean
     choose: (locale: Locale) => void
   } = $props()
   const text = $derived(messages[locale].text)
@@ -21,7 +21,13 @@
     dialog.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
   }
 
-  onMount(() => { if (prompt) open() })
+  onMount(() => {
+    const element = dialog
+    if (prompt()) open()
+    return () => {
+      if (element.open) element.close()
+    }
+  })
 </script>
 
 <button class="language" bind:this={trigger} onclick={open} aria-haspopup="dialog"
@@ -30,7 +36,9 @@
 </button>
 
 <dialog bind:this={dialog} aria-labelledby="language-heading" onkeydown={containTab}
-  onclose={() => trigger.focus({ preventScroll: true })}>
+  onclose={() => {
+    if (trigger?.isConnected && document.activeElement !== trigger) trigger.focus({ preventScroll: true })
+  }}>
   <div class="top">
     <div class="brand"><span class="logo"><Atom size={25} /></span>OpenFizika</div>
     <button class="icon" aria-label={text.close} title={text.close} onclick={() => dialog.close()}><X /></button>

@@ -95,7 +95,8 @@ header { container: toolbar / inline-size; border-bottom: 1px solid var(--of-div
   border-left: 1px solid var(--of-divider);
 }
 .preview { color: var(--of-secondary); font-size: var(--of-label); }
-.guide-trigger { margin-right: auto; color: var(--of-accent); background: transparent; }
+.toolbar .board { margin-left: auto; }
+.guide-trigger { color: var(--of-accent); background: transparent; }
 
 main { container: lab / inline-size; padding-block: var(--of-gap); }
 .workspace {
@@ -272,7 +273,7 @@ input[type=range] {
     grid-template-columns: auto minmax(0, 1fr) repeat(2, var(--of-hit));
   }
   .title { grid-column: 2 / 4; overflow-wrap: anywhere; }
-  .board { grid-column: 1 / 3; width: auto; }
+  .toolbar .board { grid-column: 1 / 3; width: auto; margin-left: 0; }
   .board span { display: inline; overflow-wrap: anywhere; }
 }
 @media (max-width: 620px) {

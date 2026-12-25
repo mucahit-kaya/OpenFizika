@@ -1,32 +1,32 @@
-<script lang="ts">
+<script lang="ts" generics="Id extends string">
   import { BookOpen, ChevronDown, ChevronUp, X } from '@lucide/svelte'
-  import { onMount, tick } from 'svelte'
+  import { onMount, tick, type Snippet } from 'svelte'
   import { containTab } from './dialog'
-  import { activities, explanation, guide, type Activity } from './guide'
-  import type { Locale } from './locale'
-  import { messages } from './text'
 
-  let { locale, activity = $bindable(), preview, paused, close }: {
-    locale: Locale
-    activity: Activity
-    preview: boolean
-    paused: boolean
+  let { labels, items, activity = $bindable(), itemTitle, introduction, task, answer, close }: {
+    labels: { title: string; close: string; show: string; hide: string; back: string }
+    items: readonly Id[]
+    activity: Id
+    itemTitle: (id: Id) => string
+    introduction: Snippet
+    task: Snippet
+    answer: Snippet
     close: () => void
   } = $props()
 
-  const text = $derived(guide[locale])
-  const exercise = $derived(text[activity])
-  const shared = $derived(messages[locale].text)
   let expanded = $state(false)
   let dialog: HTMLDialogElement
   let disclosure: HTMLButtonElement
 
   onMount(() => {
-    dialog.showModal()
-    return () => dialog.close()
+    const element = dialog
+    element.showModal()
+    return () => {
+      if (element.open) element.close()
+    }
   })
 
-  function select(id: Activity) {
+  function select(id: Id) {
     if (activity === id) return
     expanded = false
     activity = id
@@ -35,60 +35,41 @@
   async function toggleAnswer() {
     expanded = !expanded
     await tick()
-    if (expanded) disclosure.scrollIntoView({ block: 'start' })
+    if (expanded && disclosure?.isConnected) disclosure.scrollIntoView({ block: 'start' })
   }
 </script>
 
 <dialog class="guide" bind:this={dialog} aria-labelledby="guide-title" onkeydown={containTab} onclose={close}>
   <div class="top">
-    <h2 id="guide-title"><BookOpen />{text.title}</h2>
-    <button class="icon" aria-label={shared.close} title={shared.close} onclick={() => dialog.close()}><X /></button>
+    <h2 id="guide-title"><BookOpen />{labels.title}</h2>
+    <button class="icon" aria-label={labels.close} title={labels.close} onclick={() => dialog.close()}><X /></button>
   </div>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users can scroll the instructions before reaching the first activity.) -->
   <div class="body" role="region" aria-labelledby="guide-title" tabindex="0">
-    {#if paused}<p class="pause-note">{text.paused}</p>{/if}
-    <p>{text.intro}</p>
-    {#if preview}<p class="note">{shared.previewDescription}</p>{/if}
+    {@render introduction()}
 
     <div class="activities" role="group" aria-labelledby="guide-title">
-      {#each activities as id}
-        <button aria-pressed={id === activity} onclick={() => select(id)}>{text[id].title}</button>
+      {#each items as id}
+        <button aria-pressed={id === activity} onclick={() => select(id)}>{itemTitle(id)}</button>
       {/each}
     </div>
 
-    <h3>{text.predict}</h3>
-    <p>{exercise.predict}</p>
-    <h3>{text.try}</h3>
-    <p>{exercise.try}</p>
-    {#if activity === 'where'}<p class="note">{text.clockTip}</p>{/if}
-    <h3>{text.observe}</h3>
-    <p>{exercise.observe}</p>
+    {@render task()}
 
     <button class="disclosure" bind:this={disclosure} aria-controls="explanation"
       aria-expanded={expanded} onclick={toggleAnswer}>
-      {#if expanded}<ChevronUp />{text.hide}{:else}<ChevronDown />{text.show}{/if}
+      {#if expanded}<ChevronUp />{labels.hide}{:else}<ChevronDown />{labels.show}{/if}
     </button>
     <div id="explanation" hidden={!expanded}>
       {#if expanded}
-        <p>{explanation(locale, activity)}</p>
-        {#if activity === 'scale'}
-          <p>{text.direction}</p>
-          <div class="formulas" role="math" aria-label={text.formulas}>
-            <span>T = √(2H/g)</span>
-            <span>|vᵧ(T)| = √(2gH)</span>
-          </div>
-          <p>{text.symbols}</p>
-          <p>{text.scaling}</p>
-        {/if}
-        <h3>{text.next}</h3>
-        <p>{exercise.transfer}</p>
+        {@render answer()}
       {/if}
     </div>
   </div>
 
   <div class="bottom">
-    <button class="back" onclick={() => dialog.close()}>{text.back}</button>
+    <button class="back" onclick={() => dialog.close()}>{labels.back}</button>
   </div>
 </dialog>
 
@@ -129,19 +110,8 @@
   @container (max-width: 27em) {
     .activities { grid-template-columns: 1fr; }
   }
-  h3 { font-size: 1em; margin: var(--of-gap) 0 3px; color: var(--of-accent); }
-  .note { font-size: .92em; color: var(--of-secondary); }
-  .pause-note { font-weight: 600; }
-  p + p { margin-top: 6px; }
   .disclosure { margin-top: var(--of-gap); }
   #explanation { margin-top: var(--of-stack); }
-  .formulas {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 1.5em;
-    font-weight: 600;
-    margin-block: var(--of-stack);
-  }
   .bottom { justify-content: end; border-top: 1px solid var(--of-divider); }
   .back { color: var(--of-on-action); background: var(--of-action); padding-inline: 20px; }
 </style>

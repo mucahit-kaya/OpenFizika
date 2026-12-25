@@ -117,6 +117,16 @@ Run `python tools/check_skills.py` or `python tools/check_contracts.py` for
 individual results. The [development checks](docs/development/quality-gates.md)
 cover reference cases and contract examples.
 
+The planned [Simple pendulum](docs/experiments/simple-pendulum.md) has an
+offline reference for periods and phase landmarks. Free fall remains the
+only runnable experiment. From the repository root, print the three default
+periods and check the reference with
+
+```sh
+.venv/bin/python validation/pendulum_reference.py
+.venv/bin/python -m unittest -v validation.test_pendulum_reference
+```
+
 ## Contributing
 
 See the [contribution guide](CONTRIBUTING.md) for reporting bugs, proposing

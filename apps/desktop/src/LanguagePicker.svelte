@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { Atom, Check, Languages, X } from '@lucide/svelte'
+  import { containTab } from './dialog'
   import { locales, names, type Locale } from './locale'
   import { messages } from './text'
 
@@ -15,20 +16,9 @@
   let dialog: HTMLDialogElement
 
   function open() {
+    if (document.querySelector('dialog[open]')) return
     dialog.showModal()
     dialog.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
-  }
-
-  function containTab(event: KeyboardEvent) {
-    if (event.key !== 'Tab') return
-    const buttons = dialog.querySelectorAll('button')
-    const first = buttons[0]
-    const last = buttons[buttons.length - 1]
-    if (document.activeElement === (event.shiftKey ? first : last)) {
-      event.preventDefault()
-      const next = event.shiftKey ? last : first
-      next.focus()
-    }
   }
 
   onMount(() => { if (prompt) open() })
@@ -62,7 +52,7 @@
 
 <style>
   .language { font-variant-numeric: tabular-nums; }
-  @media (max-width: 720px) {
+  @container toolbar (max-width: 46em) {
     .language { width: var(--of-hit); padding-inline: 0; }
     .language span { display: none; }
   }

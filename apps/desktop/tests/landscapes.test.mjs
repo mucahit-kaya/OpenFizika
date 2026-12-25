@@ -65,6 +65,14 @@ test('the app renders in English without a window or saved user state', async ()
   assert.ok(body.includes('Choose your language'))
 })
 
+const { default: Guide } = await vite.ssrLoadModule('/src/Guide.svelte')
+const { guide, activities } = await vite.ssrLoadModule('/src/guide.ts')
+const retiredQuestions = {
+  tr: 'Düşüş süresinin yarısında top yerden ne kadar yüksekte?',
+  en: 'How high is the ball halfway through the fall?',
+  de: 'Wie hoch ist der Ball nach der halben Fallzeit noch über dem Boden?',
+}
+
 for (const [locale, preview, halfway, explanation] of [
   ['tr', 'Önizleme', 'Sürenin yarısı', 'düşüş süresinin ortasına'],
   ['en', 'Preview', 'Halfway', 'fall time'],
@@ -88,12 +96,40 @@ for (const [locale, preview, halfway, explanation] of [
     for (const native of [false, true]) {
       globalThis.isTauri = native
       const { body } = render(App)
-      assert.doesNotMatch(body, /class="intro"|C\+\+|<p[^>]*>[^<]*\?/)
+      assert.doesNotMatch(body, /class="intro"|C\+\+|id="guide-title"/)
+      assert.ok(!body.includes(retiredQuestions[locale]))
+      assert.ok(body.includes('aria-label="' + guide[locale].title + '"'))
+      assert.ok(!body.includes(guide[locale].intro))
       assert.equal(body.includes('role="note"'), !native)
       assert.equal(body.includes('>' + preview + '<'), !native)
       assert.equal(body.includes('aria-describedby="preview-description"'), !native)
       assert.equal(body.includes('id="preview-description"'), !native)
       assert.equal(body.includes(text.previewDescription), !native)
+    }
+  })
+
+  test(locale + ' guide starts with one prediction and no disclosed solution', async () => {
+    const { messages } = await vite.ssrLoadModule('/src/text.ts')
+    const copy = guide[locale]
+    for (const activity of activities) {
+      for (const preview of [true, false]) {
+        const props = { locale, activity, preview, paused: false, close() {} }
+        const { body } = render(Guide, { props })
+        assert.ok(body.includes(copy.intro))
+        assert.equal(body.includes(messages[locale].text.previewDescription), preview)
+        assert.equal(body.includes(copy.clockTip), activity === 'where')
+        assert.ok(!body.includes(copy.paused))
+        for (const id of activities) {
+          assert.ok(body.includes(copy[id].title))
+          for (const key of ['predict', 'try', 'observe']) {
+            assert.equal(body.includes(copy[id][key]), id === activity)
+          }
+          assert.ok(!body.includes(copy[id].transfer))
+        }
+        assert.ok(body.includes('aria-expanded="false"'))
+        assert.doesNotMatch(body, /√|role="math"/)
+        assert.ok(!body.includes(copy.next))
+      }
     }
   })
 }

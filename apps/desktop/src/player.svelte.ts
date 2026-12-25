@@ -61,9 +61,10 @@ export function createPlayer() {
   }
 
   function pause() {
-    if (!wantsPlay) return
+    if (!wantsPlay) return false
     wantsPlay = false
     request({ type: 'pause' })
+    return true
   }
 
   function change(edit: Partial<Parameters>) {

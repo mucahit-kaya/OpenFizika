@@ -22,6 +22,10 @@ Use **Landscape** under **Display** to show or hide the illustrative background.
 Choose Türkçe, English or Deutsch on first launch. Use the language button
 next to the theme button to switch languages without interrupting playback.
 
+Open the book beside **Free fall** for three optional [guided activities](docs/education/free-fall.md).
+Opening the guide pauses a running drop. Return to the experiment and select
+**Play** to continue.
+
 The desktop app computes each state in C++. The browser preview scales and
 interpolates the [Earth example](apps/desktop/src/data/README.md) for this
 ideal drop. Its intermediate heights are approximate.

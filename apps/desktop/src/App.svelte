@@ -1,11 +1,13 @@
 <script lang="ts">
   import {
-    Activity, Atom, Clock3, Eye, Gauge, Minus, Moon, Pause, Play, Plus, Presentation,
+    Activity, Atom, BookOpen, Clock3, Eye, Gauge, Minus, Moon, Pause, Play, Plus, Presentation,
     RotateCcw, RotateCw, SlidersHorizontal, StepForward, Sun, Timer
   } from '@lucide/svelte'
   import { untrack } from 'svelte'
   import { initialLanguage, saveLanguage, type Locale } from './locale'
   import LanguagePicker from './LanguagePicker.svelte'
+  import Guide from './Guide.svelte'
+  import { guide, type Activity as ActivityId } from './guide'
   import { createPlayer } from './player.svelte.js'
   import { rangeTime } from './playback'
   import { messages } from './text'
@@ -22,6 +24,22 @@
   }
 
   const player = createPlayer()
+  let guideButton: HTMLButtonElement
+  let guideOpen = $state(false)
+  let activity = $state<ActivityId>('where')
+  let interrupted = $state(false)
+
+  function openGuide() {
+    if (guideOpen || document.querySelector('dialog[open]')) return
+    interrupted = player.pause()
+    guideOpen = true
+  }
+
+  function closeGuide() {
+    guideOpen = false
+    guideButton.focus({ preventScroll: true })
+  }
+
   // Keep the language of the event until the next contact or interval.
   const contactLocale = $derived(player.contactId ? untrack(() => locale) : null)
   let dark = $state(false)
@@ -71,6 +89,10 @@
         <span id="preview-description" hidden>{text.previewDescription}</span>
       {/if}
     </div>
+    <button bind:this={guideButton} class="guide-trigger icon" aria-haspopup="dialog"
+      aria-label={guide[locale].title} title={guide[locale].title} onclick={openGuide}>
+      <BookOpen />
+    </button>
     <button class="board" aria-label={text.board} aria-pressed={board}
       title={text.board} onclick={() => board = !board}>
       <Presentation /><span>{text.board}</span>
@@ -82,6 +104,11 @@
     </button>
   </div>
 </header>
+
+{#if guideOpen}
+  <Guide {locale} bind:activity preview={player.preview} close={closeGuide}
+    paused={interrupted && !!player.frame && !player.frame.playing && !player.finished && !player.error} />
+{/if}
 
 <main class="shell">
   {#if player.error}

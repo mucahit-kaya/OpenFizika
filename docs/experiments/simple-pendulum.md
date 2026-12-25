@@ -1,10 +1,9 @@
 # Simple pendulum contract
 
-**Proposed.** Learners will investigate how length, gravity and release angle
-affect the time for one complete oscillation. The standalone C++ model, validation probe,
-independent Python reference and typed catalogue entry exist. The desktop
-still lists the pendulum internally as planned. Only Free fall is runnable
-in the interface. [ADR-007](../decisions/ADR-007-experiment-foundation.md)
+Investigate how length, gravity and release angle affect the time for
+one complete oscillation. The desktop uses the nonlinear C++ model.
+The browser interpolates independently checked quarter-cycle samples.
+[ADR-007](../decisions/ADR-007-experiment-foundation.md)
 remains proposed.
 
 ## Inputs and coordinates
@@ -12,10 +11,10 @@ remains proposed.
 Release a point bob from rest on a taut, massless, inextensible string at a
 fixed pivot. Assume uniform gravity without drag, damping or drive.
 
-| Quantity | Default | Proposed control |
+| Quantity | Default | Desktop control |
 | --- | --- | --- |
 | Length `length_m` | 1.00 m | 0.25–2.00 m in 0.05 m increments |
-| Release angle `initial_angle_rad` | +30° | −60° through +60°, including 0° |
+| Release angle `initial_angle_rad` | +30° | −60° through +60°, in 1° steps, including 0° |
 | `location` | Earth | Earth 9.81, Moon 1.62, Mars 3.71 m/s² |
 
 Convert degrees to radians once at input. Keep the physics continuous
@@ -133,19 +132,37 @@ drift of 3.23 × 10⁻¹² and 3.00 × 10⁻¹² J/kg. With folding, the 0.25 m
 Earth and 2 m Moon cases at opposite 60° releases stayed within
 8.1 × 10⁻¹⁰ rad of accumulated phase and 7.6 × 10⁻¹³ J/kg of energy drift.
 
-## Future desktop integration
+## Desktop integration
 
-CXX will carry the C++ samples with explicit units. Rust will own the clock and a single
-active session. Replace the drop-specific slot behind `Mutex<Option<Session>>`
-with a tagged session when a second experiment runs. Atomically replace
-the session and allocate a fresh run ID. Reject pending commands for the
-old run before mutation. The UI disposes its old queue and ignores late
-replies even if a preview reuses a numeric ID.
+The window serializes open requests. Rust installs a validated drop or
+pendulum in one mutex-protected session slot, with a new run ID on each open.
+Commands must match the experiment, run, generation and sequence. A delayed
+close can release only its own run. Disposal cancels animation and drops
+pending replies, including those from a preview reusing a numeric ID.
 
-Plan a rolling 20 s observation window with a capped sample count for
-seeking and two aligned signed plots of angle and angular velocity.
-Keep elapsed time continuous across cycles. The window is independent of
-the period. Turning points and completed cycles never stop motion or
-emit contact. Svelte will render results. Python stays offline.
-A browser preview will require its own clearly labelled, independently
-checked data. Never rescale the free-fall CSV for the pendulum.
+CXX transfers a unique pointer to Rust per pendulum configuration. Only the
+private owner is movable between threads. The C++ object owns ordinary
+numeric storage with no thread-affine resources. Rust borrows it under
+the mutex for synchronous calls. Reconfiguring builds a complete replacement
+before releasing the old one. C++ exceptions become recoverable errors.
+No Python process, validation executable or dataset is needed at runtime
+in the native path.
+
+The Rust clock accounts for elapsed time once at the previous rate. Seeking
+and stepping pause playback. A step adds 0.1 s. Reset returns to release.
+At equilibrium the clock can still advance. The bob remains stationary,
+the period is absent and first crossing is unavailable. Otherwise first
+crossing seeks to T/4 from release. Turns and cycles never emit contact.
+
+Each observation window contains 801 absolute timestamps, initially 0–20 s.
+Near the final second of playback, move the start to ten whole seconds
+before the current whole second. Freeze the range during a drag. A delayed
+window must match its request and frame before publication. Shorten the
+lookahead at one million cycles and offer a retry on an actual range error.
+
+The signed plots use stable symmetric limits above the release amplitude
+and peak angular speed. Both cursors use the current sample. The scene
+uses one scale in both axes. The green arrow follows the tangent in the
+direction of motion. The green plot measures signed angular velocity in
+rad/s. Check [preview generation and tolerances](../../apps/desktop/src/data/README.md#simple-pendulum)
+separately from the native validation above.

@@ -39,7 +39,7 @@ no contact or terminal event.
 
 The [contract](../docs/experiments/simple-pendulum.md) describes the
 numerical limits, convergence and independent reference. The desktop
-still compiles only the free-fall model.
+compiles both models through CXX and keeps one pendulum per configuration.
 
 ## Verification
 

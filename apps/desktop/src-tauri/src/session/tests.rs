@@ -20,9 +20,7 @@ fn check(state: Sample, t: f64, h: f64, vy: f64) {
 }
 
 fn start() -> Session {
-    let mut slot = None;
-    Session::open(&mut slot).unwrap();
-    slot.unwrap()
+    Session::open(1).unwrap().0
 }
 
 fn send(session: &mut Session, action: Action, now: Instant) -> Frame {
@@ -54,8 +52,8 @@ fn native_samples_and_signed_reference() {
 
 #[test]
 fn wire_format_and_silent_trajectory() {
-    let mut slot = None;
-    let opening = Session::open(&mut slot).unwrap();
+    let mut slot = Lab::default();
+    let opening = slot.open_drop().unwrap();
     assert_eq!(opening.trajectory.len(), 288);
     assert!(opening
         .trajectory
@@ -79,7 +77,7 @@ fn wire_format_and_silent_trajectory() {
     );
     let action: Action =
         serde_json::from_str(r#"{"type":"seek","time_s":2.855686245854129}"#).unwrap();
-    let frame = send(slot.as_mut().unwrap(), action, Instant::now());
+    let frame = send(slot.drop_session().unwrap(), action, Instant::now());
     assert_eq!(frame.snapshot.sample.time_s, T);
     assert!(!frame.contact && !frame.playing);
     assert!(serde_json::to_value(frame)
@@ -155,10 +153,13 @@ fn generations_and_stale_commands() {
         assert!(s.apply(previous, Action::Play, now).is_err());
         assert_eq!(s.snapshot, frame.snapshot);
     }
-    let mut slot = Some(s);
-    Session::open(&mut slot).unwrap();
+    let mut slot = Lab {
+        run_id: old.run_id,
+        active: Some(Active::Drop(s)),
+    };
+    slot.open_drop().unwrap();
     assert!(slot
-        .as_mut()
+        .drop_session()
         .unwrap()
         .apply(old, Action::Step, now)
         .is_err());

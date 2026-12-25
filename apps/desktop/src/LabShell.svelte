@@ -10,12 +10,27 @@
 </script>
 
 <script lang="ts">
-  import { Atom, Moon, Presentation, Sun } from '@lucide/svelte'
+  import { tick } from 'svelte'
+  import { experiments } from './experiments'
+  import { pendulumText } from './pendulumText'
+  import { Atom, ChevronDown, Moon, Presentation, Sun } from '@lucide/svelte'
   import { initialLanguage, saveLanguage } from './locale'
   import LanguagePicker from './LanguagePicker.svelte'
   import { messages } from './text'
 
-  let { View, title }: { View: Component<ViewProps>; title: (locale: Locale) => string } = $props()
+  let { View, title, experiment, choose }: {
+    View: Component<ViewProps>
+    title: (locale: Locale) => string
+    experiment?: string
+    choose?: (id: string) => void
+  } = $props()
+  let selector = $state<HTMLSelectElement>()
+  async function switchView(id: string) {
+    if (id === experiment) return
+    choose?.(id)
+    await tick()
+    selector?.focus({ preventScroll: true })
+  }
   const initial = initialLanguage(typeof window === 'undefined' ? undefined : window)
   let locale = $state<Locale>(initial.locale)
   let dark = $state(false)
@@ -49,7 +64,19 @@
     <div class="shell toolbar">
       <div class="brand"><span class="logo"><Atom size={25} /></span><span>OpenFizika</span></div>
       <div class="title">
-        <h1>{title(locale)}</h1>
+        {#if choose}
+          <h1 aria-label={title(locale)}>
+            <select bind:this={selector} value={experiment} aria-label={pendulumText[locale].experiment}
+              onchange={event => switchView(event.currentTarget.value)}>
+              {#each experiments as entry}
+                <option value={entry.id}>{entry.title(locale)}</option>
+              {/each}
+            </select>
+            <ChevronDown size={18} />
+          </h1>
+        {:else}
+          <h1>{title(locale)}</h1>
+        {/if}
         {#if preview}
           <span class="preview" role="note" aria-describedby="preview-description">{preview.label}</span>
           <span id="preview-description" hidden>{preview.description}</span>

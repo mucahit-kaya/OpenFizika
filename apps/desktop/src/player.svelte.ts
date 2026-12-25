@@ -1,4 +1,5 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
+import { openNative } from './opens'
 import { onMount } from 'svelte'
 import {
   checkOpening, controls, type Action, type Configure, type Frame, type Opening,
@@ -18,7 +19,7 @@ const nativeConfigure: Configure = (frame, parameters) =>
 
 async function open(native: boolean) {
   if (native) {
-    return { ...await invoke<Opening>('open_drop'), send: nativeSend, configure: nativeConfigure }
+    return { ...await openNative(() => invoke<Opening>('open_drop')), send: nativeSend, configure: nativeConfigure }
   }
   const { preview } = await import('./data/samples')
   const csv = await import('./data/earth-40m.csv?raw')
@@ -32,6 +33,11 @@ export function createPlayer() {
   let contactId = $state('')
   let pending = $state(false)
   let channel: ReturnType<typeof controls> | undefined
+  let runId: number | undefined
+  function release() {
+    if (native && runId !== undefined) void invoke('close_experiment', { runId }).catch(() => {})
+    runId = undefined
+  }
   let animation = 0
   let destroyed = false
   let wantsPlay = false
@@ -83,12 +89,14 @@ export function createPlayer() {
 
   async function start() {
     channel?.close()
+    release()
     error = undefined
     view = undefined
     contactId = ''
     try {
       const session = await open(native)
-      if (destroyed) return
+      runId = session.frame.snapshot.run_id
+      if (destroyed) return release()
       checkOpening(session)
       channel = controls(session, session.send, session.configure, display, snapshot => {
         contactId = [snapshot.run_id, snapshot.generation, snapshot.sequence].join('-')
@@ -105,6 +113,7 @@ export function createPlayer() {
       destroyed = true
       cancelAnimationFrame(animation)
       channel?.close()
+      release()
     }
   })
 

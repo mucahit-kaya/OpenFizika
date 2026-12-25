@@ -2,7 +2,7 @@ import type { Locale } from './locale.js'
 import { messages } from './text.js'
 import { pendulumDefaults } from './pendulum.js'
 
-const pendulumTitle = {
+export const pendulumTitle = {
   tr: 'Basit sarkaç', en: 'Simple pendulum', de: 'Fadenpendel',
 } satisfies Record<Locale, string>
 
@@ -12,7 +12,7 @@ export const experiments = [
     title: (locale: Locale) => messages[locale].text.experiment,
   },
   {
-    id: 'simple-pendulum', status: 'planned',
+    id: 'simple-pendulum', status: 'runnable',
     title: (locale: Locale) => pendulumTitle[locale],
     defaults: pendulumDefaults,
   },

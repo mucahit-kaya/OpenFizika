@@ -14,6 +14,22 @@ Sample copy_state(DropState state) {
 }
 }  // namespace
 
+std::unique_ptr<SimplePendulum> make_pendulum(double length_m, double gravity_m_s2,
+                                              double initial_angle_rad) {
+    return std::make_unique<SimplePendulum>(length_m, gravity_m_s2, initial_angle_rad);
+}
+
+bool read_period(const SimplePendulum& model, double& seconds) noexcept {
+    const auto period = model.period_s();
+    if (period) seconds = *period;
+    return period.has_value();
+}
+
+SwingSample swing(const SimplePendulum& model, double time_s) {
+    const auto state = model.sample(time_s);
+    return {state.time_s, state.angle_rad, state.angular_velocity_rad_s};
+}
+
 double impact_time_s(Model model) {
     const auto end = drop(model).impact_time_s();
     if (!end) throw std::runtime_error("This drop has no finite contact time");

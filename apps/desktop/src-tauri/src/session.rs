@@ -50,15 +50,21 @@ pub struct Parameters {
     location: Location,
 }
 
+impl Location {
+    fn gravity(self) -> f64 {
+        match self {
+            Location::Earth => 9.81,
+            Location::Moon => 1.62,
+            Location::Mars => 3.71,
+        }
+    }
+}
+
 impl Parameters {
     fn model(self) -> ffi::Model {
         ffi::Model {
             height_m: f64::from(self.height_m),
-            gravity_m_s2: match self.location {
-                Location::Earth => 9.81,
-                Location::Moon => 1.62,
-                Location::Mars => 3.71,
-            },
+            gravity_m_s2: self.location.gravity(),
         }
     }
 }
@@ -94,9 +100,7 @@ pub struct Session {
 }
 
 impl Session {
-    // A new document (including retry) invalidates commands from the previous one.
-    pub fn open(slot: &mut Option<Self>) -> Result<Opening, String> {
-        let run_id = next_id(slot.as_ref().map_or(0, |s| s.snapshot.version.run_id))?;
+    fn open(run_id: u64) -> Result<(Self, Opening), String> {
         let parameters = Parameters {
             height_m: 40,
             location: Location::Earth,
@@ -106,9 +110,7 @@ impl Session {
             generation: 0,
             sequence: 0,
         };
-        let (session, opening) = Self::prepare(parameters, version, 1.0)?;
-        *slot = Some(session);
-        Ok(opening)
+        Self::prepare(parameters, version, 1.0)
     }
 
     pub fn configure(
@@ -258,6 +260,57 @@ impl Session {
         self.anchor = playing.then_some(now);
         self.rate = rate;
         Ok(self.frame(contact))
+    }
+}
+
+pub mod pendulum;
+
+enum Active {
+    Drop(Session),
+    Pendulum(pendulum::Swing),
+}
+
+#[derive(Default)]
+pub struct Lab {
+    run_id: u64,
+    active: Option<Active>,
+}
+
+impl Lab {
+    pub fn open_drop(&mut self) -> Result<Opening, String> {
+        let id = next_id(self.run_id)?;
+        let (session, opening) = Session::open(id)?;
+        self.active = Some(Active::Drop(session));
+        self.run_id = id;
+        Ok(opening)
+    }
+
+    pub fn open_pendulum(&mut self) -> Result<pendulum::Opening, String> {
+        let id = next_id(self.run_id)?;
+        let (session, opening) = pendulum::Swing::open(id)?;
+        self.active = Some(Active::Pendulum(session));
+        self.run_id = id;
+        Ok(opening)
+    }
+
+    pub fn drop_session(&mut self) -> Result<&mut Session, String> {
+        match &mut self.active {
+            Some(Active::Drop(s)) => Ok(s),
+            _ => Err("Inactive drop".into()),
+        }
+    }
+
+    pub fn pendulum(&mut self) -> Result<&mut pendulum::Swing, String> {
+        match &mut self.active {
+            Some(Active::Pendulum(s)) => Ok(s),
+            _ => Err("Inactive pendulum".into()),
+        }
+    }
+
+    pub fn close(&mut self, run_id: u64) {
+        if self.run_id == run_id {
+            self.active = None;
+        }
     }
 }
 

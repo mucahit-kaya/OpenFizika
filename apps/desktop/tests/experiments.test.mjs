@@ -5,14 +5,15 @@ import { gravity, locations } from '../build/tests/locations.js'
 import { pendulumParameters, pendulumDefaults, lengthControl, angleControl, validPendulumSample } from '../build/tests/pendulum.js'
 import { scale } from '../build/tests/plot.js'
 
-test('only the localized free-fall definition is launchable', () => {
+test('both localized experiments are launchable and unknown IDs stay inert', () => {
   const locales = ['tr', 'en', 'de']
   assert.deepEqual(locales.map(runnable('free-fall').title), ['Serbest düşüş', 'Free fall', 'Freier Fall'])
-  const planned = experiments.find(e => e.id === 'simple-pendulum')
-  assert.equal(planned.status, 'planned')
-  assert.deepEqual(locales.map(planned.title), ['Basit sarkaç', 'Simple pendulum', 'Fadenpendel'])
-  assert.deepEqual(planned.defaults, pendulumDefaults)
-  for (const id of ['simple-pendulum', 'other', 'constructor', '']) assert.equal(runnable(id), undefined)
+  const swing = runnable('simple-pendulum')
+  assert.equal(swing, experiments[1])
+  assert.equal(swing.status, 'runnable')
+  assert.deepEqual(locales.map(swing.title), ['Basit sarkaç', 'Simple pendulum', 'Fadenpendel'])
+  assert.deepEqual(swing.defaults, pendulumDefaults)
+  for (const id of ['other', 'constructor', '']) assert.equal(runnable(id), undefined)
 })
 
 test('pendulum controls convert degrees once and enforce the UI range and length step', () => {
@@ -33,7 +34,7 @@ test('pendulum controls convert degrees once and enforce the UI range and length
   for (const length of [-1, 0, 0.24, 0.26, 2.01, NaN, Infinity]) {
     assert.throws(() => pendulumParameters(length, 0, 'earth'), RangeError)
   }
-  for (const angle of [-61, 61, NaN, Infinity]) assert.throws(() => pendulumParameters(1, angle, 'moon'), RangeError)
+  for (const angle of [-61, 61, 0.1, NaN, Infinity]) assert.throws(() => pendulumParameters(1, angle, 'moon'), RangeError)
   assert.throws(() => pendulumParameters(1, 0, 'venus'), RangeError)
 })
 

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "tsc --target ES2022 --module ESNext --moduleResolution Bundler --strict --skipLibCheck --outDir build/tests src/playback.ts src/data/samples.ts src/text.ts src/locale.ts src/guide.ts src/experiments.ts src/plot.ts && node --test tests/playback.test.mjs tests/landscapes.test.mjs tests/locale.test.mjs tests/guide.test.mjs tests/experiments.test.mjs",
+    "test": "tsc --target ES2022 --module ESNext --moduleResolution Bundler --strict --skipLibCheck --outDir build/tests src/playback.ts src/data/samples.ts src/text.ts src/locale.ts src/guide.ts src/experiments.ts src/plot.ts src/pendulumPlayback.ts src/data/pendulumPreview.ts src/pendulumText.ts src/opens.ts && node --test tests/playback.test.mjs tests/landscapes.test.mjs tests/locale.test.mjs tests/guide.test.mjs tests/experiments.test.mjs tests/pendulum.test.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri"

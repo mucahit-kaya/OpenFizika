@@ -29,7 +29,8 @@
   const x = $derived(horizontalScale.position)
   const y = $derived(verticalScale.position)
   const vertical = $derived(verticalScale.ticks(bottom - top < 100 ? 2 : 4))
-  const horizontal = $derived(horizontalScale.ticks(right - left < 190 ? 2 : 4))
+  const longTimes = $derived(timeDomain[1] >= 1000)
+  const horizontal = $derived(horizontalScale.ticks(longTimes ? 1 : right - left < 190 || timeDomain[1] >= 100 ? 2 : 4))
   // Geometry depends on the series, scales and viewport only.
   const curve = $derived(series.map(s => x(s.time_s) + ',' + y(s.value)).join(' '))
   const cursor = $derived(x(current.time_s))
@@ -56,7 +57,7 @@
     {/each}
     {#each horizontal as t}
       <line class="grid" x1={x(t)} x2={x(t)} y1={top} y2={bottom} />
-      <text x={x(t)} y={bottom + 22}>{tickLabel(t)}</text>
+      <text x={x(t)} y={bottom + 22} text-anchor={longTimes ? (t === timeDomain[0] ? 'start' : 'end') : undefined}>{tickLabel(t)}</text>
     {/each}
     <text x={(left + right) / 2} y={height - 7}>{timeLabel} (s)</text>
     <path d="M {left} {top} V {bottom} H {right}" stroke="var(--of-secondary)" opacity="0.65" fill="none" />

@@ -10,6 +10,7 @@
     time: number
     valueText: string
     pause: () => void
+    drag?: (active: boolean) => void
     seek: (time: number) => void
     seekBy: (delta: number) => void
   }
@@ -48,7 +49,12 @@
       <span>{formatTime(timeline.time)} s</span>
       <input type="range" min={timeline.start} max={timeline.end} step="any" {disabled}
         aria-label={text.timeline} aria-valuetext={timeline.valueText}
-        value={timeline.time} onpointerdown={timeline.pause} onpointercancel={timeline.pause}
+        value={timeline.time} onpointerdown={event => {
+          timeline?.drag?.(true)
+          timeline?.pause()
+          if (timeline?.drag) event.currentTarget.setPointerCapture(event.pointerId)
+        }} onlostpointercapture={() => timeline?.drag?.(false)}
+        onpointercancel={() => { timeline?.drag?.(false); timeline?.pause() }}
         oninput={event => timeline?.seek(event.currentTarget.valueAsNumber)}
         onkeydown={timelineKeys} />
       <span>{formatTime(timeline.end)} s</span>

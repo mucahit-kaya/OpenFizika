@@ -178,7 +178,7 @@ function language(text: Copy, tag: string) {
     const state = finished ? text.contact : nearGround(height) ? text.aboveGround : ''
     return formatTime(time) + ' s' + (state ? ' · ' + state : '')
   }
-  return { text, format, formatTime, formatHeight, spokenHeight, tickLabel, timelineValue }
+  return { text, fineTick: numbers(tag, 0, 4), angular: numbers(tag, 4), format, formatTime, formatHeight, spokenHeight, tickLabel, timelineValue }
 }
 
 export const messages = {

@@ -9,10 +9,11 @@
 [![Validation: Python 3.10+](https://img.shields.io/badge/Validation-Python%203.10%2B-blue.svg)](#verification)
 
 OpenFizika is an open-source physics simulator in early development for
-desktops and classroom whiteboards. The first experiment, **Free fall**, uses
-the same Svelte 5 and TypeScript interface in a browser and a Tauri 2 window.
+desktops and classroom whiteboards. Choose **Free fall** or **Simple pendulum**
+from the experiment selector in the header. Each switch opens a paused
+experiment at its default settings. Language, theme and board mode stay the same.
 
-Start at rest 40 m above Earth without air resistance. Set a release height
+In **Free fall**, start at rest 40 m above Earth without air resistance. Set a release height
 from 1 to 50 m in whole metres and choose Earth, Moon or Mars. Each change
 pauses the experiment at release. Reset and replay keep your settings.
 Choose **Halfway** to compare the ball with both graphs. Three quarters of
@@ -26,9 +27,14 @@ Open the book beside **Free fall** for three optional [guided activities](docs/e
 Opening the guide pauses a running drop. Return to the experiment and select
 **Play** to continue.
 
-The desktop app computes each state in C++. The browser preview scales and
-interpolates the [Earth example](apps/desktop/src/data/README.md) for this
-ideal drop. Its intermediate heights are approximate.
+In **Simple pendulum**, choose a length, release angle and location.
+**First crossing** pauses at the first passage through the lowest point.
+Compare the angle and signed angular velocity on the two graphs. The arrow
+shows tangential velocity. At 0° the bob stays still and has no measured period.
+
+The desktop computes each state in C++. The labelled browser preview
+interpolates [offline samples](apps/desktop/src/data/README.md) from a
+separate dataset for each experiment.
 
 ## Run locally
 
@@ -69,18 +75,18 @@ WEBKIT_DISABLE_DMABUF_RENDERER=1 ./src-tauri/target/release/openfizika
 
 ## Architecture
 
-Cargo compiles the [C++20 free-fall model](core/README.md) directly through CXX.
+Cargo compiles both [C++20 models](core/README.md) directly through CXX.
 The desktop build needs no prior CMake build or Python installation. The
 executable runs offline. Rust owns the monotonic playback clock, rate and
-frame order. Rust validates the height and maps each location to its gravity.
-It returns the parameters, duration, trajectory and release state together.
+frame order for one active run. It validates settings and maps each
+location to its gravity. Pendulum plots use a rolling 20 s window.
 Svelte uses the latest accepted configuration and one snapshot for the
 scene, readouts and both plots.
 
 Reset, seek and parameter changes start a paused generation at sequence zero.
-Only forward motion to first contact emits
+In Free fall, only forward motion to first contact emits
 an event. The clock stops there and preserves the incident velocity. Replay
-starts a new interval. A native error offers a retry without loading the CSV.
+starts a new interval. A native error offers a retry without loading preview data.
 
 See the [architecture decisions](docs/decisions/README.md) and the
 [OpenFizika design system](docs/design/OpenFizika-Design-System.md).
@@ -92,7 +98,7 @@ to run CTest and the independent Python checks. They verify signed velocity
 and contact timing. The optional `--desktop-csv` check compares native output
 with all 288 bundled samples.
 
-The Rust tests exercise all 150 settings through CXX, including 82 successive
+The Rust tests exercise all 150 drop settings through CXX, including 82 successive
 0.1 s advances per drop. Browser interpolation is checked separately.
 From `apps/desktop`, check the preview, ordering, bridge and session with
 
@@ -117,8 +123,8 @@ Run `python tools/check_skills.py` or `python tools/check_contracts.py` for
 individual results. The [development checks](docs/development/quality-gates.md)
 cover reference cases and contract examples.
 
-The [Simple pendulum](docs/experiments/simple-pendulum.md) runs in the
-standalone C++ library. Free fall remains the only desktop experiment.
+The [Simple pendulum contract](docs/experiments/simple-pendulum.md)
+covers the model, desktop integration and preview accuracy.
 After building the core with tests enabled, compare the pendulum with
 the independent Python reference or request samples from the terminal.
 
@@ -128,6 +134,9 @@ the independent Python reference or request samples from the terminal.
 .venv/bin/python validation/validate_pendulum.py build/core/pendulum_probe
 printf '1 9.81 0.5235987755982988\n0 0.1 1 20 20.001 0.1\n' | build/core/pendulum_probe
 ```
+
+To regenerate and verify the pendulum preview, follow the
+[offline dataset instructions](apps/desktop/src/data/README.md#simple-pendulum).
 
 ## Contributing
 

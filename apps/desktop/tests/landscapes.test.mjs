@@ -134,9 +134,9 @@ for (const [locale, preview, halfway, explanation] of [
   })
 }
 
-test('planned and unknown IDs never mount the player or its loading shell', async () => {
+test('unknown IDs never mount the player or its loading shell', async () => {
   const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
-  for (const experimentId of ['simple-pendulum', 'missing']) {
+  for (const experimentId of ['missing', 'constructor']) {
     const { body } = render(App, { props: { experimentId } })
     assert.doesNotMatch(body, /<main|role="status"|<header|<dialog/)
   }
@@ -191,3 +191,41 @@ for (const [locale, height, speed, velocity, time, spoken] of [
     }
   })
 }
+
+test('the pendulum uses its own localized preview, with no free-fall guide or fallback badge', async t => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  const { pendulumText } = await vite.ssrLoadModule('/src/pendulumText.ts')
+  t.after(() => { delete globalThis.window; delete globalThis.isTauri })
+  for (const locale of ['tr', 'en', 'de']) {
+    globalThis.window = { localStorage: { getItem: () => locale } }
+    for (const native of [true, false]) {
+      globalThis.isTauri = native
+      const { body } = render(App, { props: { experimentId: 'simple-pendulum' } })
+      assert.ok(body.includes(pendulumText[locale].loading))
+      assert.equal(body.includes(pendulumText[locale].preview), !native)
+      assert.equal(body.includes('role="note"'), !native)
+      assert.doesNotMatch(body, /guide-trigger|CSV|class="intro"/)
+    }
+  }
+})
+
+test('the scene projects signed release, tangents and equilibrium with local references', async () => {
+  const { default: PendulumScene } = await vite.ssrLoadModule('/src/PendulumScene.svelte')
+  for (const [a, w] of [[Math.PI/6, 0], [0, -1.62], [0, 1.62], [0, 0]]) {
+    const props = {
+      locale: 'en', arc: true, trail: true, vector: true, landscape: true,
+      parameters: { initial_angle_rad: a || w ? Math.PI/6 : 0, length_m: 1, location: 'earth' },
+      sample: { time_s: 0, angle_rad: a, angular_velocity_rad_s: w }, history: [],
+    }
+    const svg = render(PendulumScene, { props }).body
+    assert.doesNotMatch(svg, /NaN|Infinity|Ground/)
+    assert.equal(svg.includes('class="tangent"'), w !== 0)
+    if (w) assert.ok(svg.includes('scale(' + Math.sign(w) + ' 1)'))
+    const bob = svg.match(/<circle [^>]*class="bob"[^>]*>/)[0]
+    const cx = Number(bob.match(/cx="([^"]+)"/)[1])
+    assert.equal(a ? cx > 200 : cx === 200, true)
+    const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])
+    assert.equal(new Set(ids).size, ids.length)
+    for (const [, ref] of svg.matchAll(/(?:href="|url\()#([^")]+)/g)) assert.ok(ids.includes(ref))
+  }
+})

@@ -35,3 +35,38 @@ Run the fixture consistency check from the repository root.
 ```sh
 .venv/bin/python .agents/skills/openfizika-physics-validation/scripts/check_drop.py apps/desktop/src/data/earth-40m.csv --height 40 --gravity 9.81
 ```
+
+## Simple pendulum
+
+Only the browser pendulum loads `pendulum.json`. Its 60 entries correspond
+to 1° through 60° at 1 m on Earth. Each stores the measured period in
+seconds and 129 pairs of angle (rad) and signed angular velocity (rad/s)
+at uniform fractions of the first quarter, including both endpoints.
+
+For the same amplitude let f = √((g/L)/9.81) in SI units. Divide the
+reference period by f, retain the angle at equal phase and multiply angular
+velocity by f. Reflect the interpolated quarter in time at the turns and
+in angle at the bottom. Mirror both signs for negative release. Equilibrium
+bypasses interpolation. These symmetries require the undamped model.
+
+From the repository root, build the [native probe](../../../../core/README.md#verification)
+with testing enabled. Regenerate with the first command. The second checks
+the existing bytes against that build. The last two compile the TypeScript
+tests and compare the actual sampler with the native executable.
+
+```sh
+.venv/bin/python validation/generate_pendulum_preview.py build/core/pendulum_probe
+.venv/bin/python validation/generate_pendulum_preview.py build/core/pendulum_probe --check
+cd apps/desktop
+npm test
+node tests/verify-pendulum.mjs ../../build/core/pendulum_probe
+```
+
+For linear interpolation the error is bounded by the maximum second
+derivative times the squared knot spacing divided by eight. In scaled
+time the spacing is at most (π/√3)/128. The second derivatives of angle
+and scaled velocity have magnitudes at most sin(π/3) and 1 respectively.
+Convert velocity back using √(g/L) ≤ √(9.81/0.25). The preview limits of
+3 × 10⁻⁵ rad and 2 × 10⁻⁴ rad/s include rounding margin. Keep the tighter
+[native budgets](../../../../docs/experiments/simple-pendulum.md#reproducing-the-numerical-checks)
+for the independent Python comparison.

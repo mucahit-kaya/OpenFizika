@@ -1,4 +1,4 @@
-# <img src="apps/desktop/src-tauri/icons/icon.png" width="40" height="40" align="middle" alt=""> OpenFizika
+# <img src="apps/desktop/src-tauri/icons/icon.png" width="24" height="24" alt=""> OpenFizika
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](core/README.md)

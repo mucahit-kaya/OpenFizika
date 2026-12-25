@@ -1,4 +1,6 @@
-# Free fall from rest
+# OpenFizika physics core
+
+## Free fall from rest
 
 The C++20 library models a point mass released from height H, with no drag.
 Height increases upwards. Gravity g is a downward magnitude. For H > 0 and
@@ -23,6 +25,22 @@ At 2.854 s the nearest [CSV sample](../apps/desktop/src/data/README.md) is the
 contact row, but the mass is still 0.04722502 m above ground. Only a forward
 `advance` reaching the ground emits contact.
 
+## Simple pendulum
+
+Include `openfizika/simple_pendulum.hpp` and construct
+`openfizika::SimplePendulum(length_m, gravity_m_s2, initial_angle_rad)`.
+The bob starts at rest. Measure the angle from the downward vertical,
+positive to the right. Length and gravity must be positive, the angle in
+[−π/3, π/3], and absolute time nonnegative. All inputs must be finite.
+`sample(time_s)` returns the requested time, angle and signed angular
+velocity. Repeated and backward queries are independent of previous calls.
+`period_s()` returns an empty optional for equilibrium. The pendulum has
+no contact or terminal event.
+
+The [contract](../docs/experiments/simple-pendulum.md) describes the
+numerical limits, convergence and independent reference. The desktop
+still compiles only the free-fall model.
+
 ## Verification
 
 Use CMake 3.20 or newer and a C++20 compiler. The library runs independently
@@ -36,7 +54,7 @@ ctest --test-dir build/core --output-on-failure --no-tests=error
 .venv/bin/python validation/validate_free_fall.py build/core/drop_probe
 ```
 
-CTest checks exact arrival, crossing, repeated steps, invalid inputs and zero
+The free-fall CTest checks exact arrival, crossing, repeated steps, invalid inputs and zero
 gravity. Python checks five cases on Earth, the Moon and Mars using the same
 physical assumptions and independently calculated values. A request past T
 tests the stopping time separately. Negative controls cover a reversed velocity
@@ -55,3 +73,23 @@ quantity's SI unit near zero plus 1e-9 relative error. These margins cover
 roundoff and are well below display resolution. The probe round-trips
 requested times at full precision, so the timestamp check uses 1e-12 s
 absolute plus 1e-12 relative. Contact counts must match exactly.
+
+### Pendulum samples
+
+The validation-only probe reads length in metres, gravity in m/s² and
+initial angle in radians, followed by one or more absolute times in seconds.
+It writes CSV in request order at round-trip precision. With `--period`,
+supply just the three parameters to print seconds or `none` at equilibrium.
+Check the exit status before using the data. A malformed request can fail
+after earlier samples have been written.
+
+```sh
+printf '1 9.81 0.5235987755982988\n0 0.1 1 20 20.001 0.1\n' | build/core/pendulum_probe
+printf '1 9.81 0.5235987755982988\n' | build/core/pendulum_probe --period
+.venv/bin/python validation/pendulum_reference.py
+.venv/bin/python -m unittest discover -s validation -p 'test_*.py' -v
+.venv/bin/python validation/validate_pendulum.py build/core/pendulum_probe
+```
+
+Run `ctest --test-dir build/core -V -R simple_pendulum` to see the raw
+integration errors and observed orders before symmetry reconstruction.

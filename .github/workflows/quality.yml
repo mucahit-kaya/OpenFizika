@@ -19,3 +19,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tools/quality_gate.py
+
+  physics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: cmake -S core -B build/core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - run: cmake --build build/core --parallel 2
+      - run: ctest --test-dir build/core --output-on-failure --no-tests=error
+      - run: python validation/validate_free_fall.py build/core/drop_probe --desktop-csv apps/desktop/src/data/earth-40m.csv
+      - run: python -m unittest discover -s validation -p 'test_*.py' -v
+      - run: python validation/validate_pendulum.py build/core/pendulum_probe

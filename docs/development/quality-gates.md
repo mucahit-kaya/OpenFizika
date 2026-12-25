@@ -29,4 +29,21 @@ A trusted reset or seek pauses playback and establishes a new generation at sequ
 
 The thirteen examples exercise a small Python specification. They establish expectations for future implementations. A pass covers the development fixtures only.
 
-Once native targets exist, compare independent fixtures with C++ outputs and run bridge tests. Check rendering, synchronized plots and state preservation across theme and board mode changes against the [OpenFizika design system](../design/OpenFizika-Design-System.md). Measure actual hit areas of at least 46 × 46 CSS pixels in standard mode and 60 × 60 in board mode. Record physical hardware results independently.
+## Native physics
+
+The separate physics job runs on pull requests and pushes to main. The portable gate remains compiler-independent. Run the following in a Python environment with CMake and a C++20 compiler available.
+
+```sh
+cmake -S core -B build/core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/core --parallel 2
+ctest --test-dir build/core --output-on-failure --no-tests=error
+python validation/validate_free_fall.py build/core/drop_probe --desktop-csv apps/desktop/src/data/earth-40m.csv
+python -m unittest discover -s validation -p 'test_*.py' -v
+python validation/validate_pendulum.py build/core/pendulum_probe
+```
+
+Compare signed samples at the requested simulation times. Check [pendulum](../experiments/simple-pendulum.md) period, phase and energy separately. The validator rejects altered direction, missing rows, shifted timestamps and a corrupted period. The [core instructions](../../core/README.md#pendulum-samples) explain how to inspect individual samples.
+
+## Desktop checks
+
+Run the [frontend and bridge tests](../../README.md#verification) separately. Check rendering, synchronized plots and state preservation across theme and board mode changes against the [OpenFizika design system](../design/OpenFizika-Design-System.md). Measure actual hit areas of at least 46 × 46 CSS pixels in standard mode and 60 × 60 in board mode. Record physical hardware results independently.

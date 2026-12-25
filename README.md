@@ -69,7 +69,7 @@ WEBKIT_DISABLE_DMABUF_RENDERER=1 ./src-tauri/target/release/openfizika
 
 ## Architecture
 
-Cargo compiles the [C++20 model](core/README.md) directly through CXX.
+Cargo compiles the [C++20 free-fall model](core/README.md) directly through CXX.
 The desktop build needs no prior CMake build or Python installation. The
 executable runs offline. Rust owns the monotonic playback clock, rate and
 frame order. Rust validates the height and maps each location to its gravity.
@@ -117,14 +117,16 @@ Run `python tools/check_skills.py` or `python tools/check_contracts.py` for
 individual results. The [development checks](docs/development/quality-gates.md)
 cover reference cases and contract examples.
 
-The planned [Simple pendulum](docs/experiments/simple-pendulum.md) has an
-offline reference for periods and phase landmarks. Free fall remains the
-only runnable experiment. From the repository root, print the three default
-periods and check the reference with
+The [Simple pendulum](docs/experiments/simple-pendulum.md) runs in the
+standalone C++ library. Free fall remains the only desktop experiment.
+After building the core with tests enabled, compare the pendulum with
+the independent Python reference or request samples from the terminal.
 
 ```sh
 .venv/bin/python validation/pendulum_reference.py
-.venv/bin/python -m unittest -v validation.test_pendulum_reference
+.venv/bin/python -m unittest discover -s validation -p 'test_*.py' -v
+.venv/bin/python validation/validate_pendulum.py build/core/pendulum_probe
+printf '1 9.81 0.5235987755982988\n0 0.1 1 20 20.001 0.1\n' | build/core/pendulum_probe
 ```
 
 ## Contributing

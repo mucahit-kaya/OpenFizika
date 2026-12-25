@@ -132,7 +132,17 @@ function trial() {
   return { send, displayed, contacts, errors, duration: p.duration_s, elapse: () => { ms = 3000 } }
 }
 
+const changeSample = fields => frame => ({ ...frame, snapshot: { ...frame.snapshot, ...fields } })
+
 for (const [name, setup, command, alter] of [
+  ['wrong step height', [], action('step'), changeSample({ height_m: 1 })],
+  ['wrong step velocity', [], action('step'), changeSample({ velocity_m_s: -20 })],
+  ['wrong seek height at a knot', [], seek(0.1), changeSample({ height_m: 39.95094 })],
+  ['changed state on a paused rate edit', [action('step')], { type: 'rate', rate: 2 },
+    changeSample({ height_m: 39 })],
+  ['interior height between the two allowed models', [], seek(0.105),
+    changeSample({ height_m: 40 - 9.81 * 0.105 ** 2 / 2 - 0.00006 })],
+  ['wrong velocity inside the last short segment', [], seek(end - 0.001), changeSample({ velocity_m_s: -28 })],
   ['premature contact', [], action('step'), f => ({ ...f, contact: true })],
   ['airborne endpoint', [], seek(end), f => ({ ...f, snapshot: { ...f.snapshot, height_m: 0.1 } })],
   ['contact on seek', [], seek(end), f => ({ ...f, contact: true })],
@@ -175,6 +185,42 @@ test('step, silent endpoint seek, replay and elapsed pause or rate change obey c
     assert.equal(c.displayed.length, 6)
     assert.deepEqual(c.errors, [])
   }
+})
+
+test('validate paused edits, exact knots and both models on nonuniform segments', async () => {
+  const c = trial()
+  await c.send(seek(0.1))
+  await c.send({ type: 'rate', rate: 2 })
+  for (const { snapshot, playing } of c.displayed) {
+    assert.equal(snapshot.time_s, 0.1)
+    assert.equal(snapshot.height_m, 39.95095)
+    assert.ok(Math.abs(snapshot.velocity_m_s + 0.981) < 1e-12)
+    assert.equal(playing, false)
+  }
+  for (const t of [0.105, (1.42 + end / 2) / 2, end / 2, (2.85 + end) / 2]) {
+    await c.send(seek(t))
+    const previewHeight = c.displayed.at(-1).snapshot.height_m
+    const exact = 40 - 9.81 * t * t / 2
+    assert.ok(Math.abs(previewHeight - exact) <= 0.00016)
+    await c.send(seek(t), changeSample({ height_m: exact, velocity_m_s: -9.81 * t }))
+    assert.equal(c.displayed.at(-1).snapshot.height_m, exact)
+  }
+  assert.equal(c.displayed.length, 10)
+  assert.deepEqual(c.contacts, [])
+  assert.deepEqual(c.errors, [])
+})
+
+test('a paused rate change must retain the accepted off-grid sample', async () => {
+  const c = trial()
+  const t = 0.105
+  // The exact height and the slightly lower chord are each valid for this time,
+  // but a rate edit cannot switch models at an unchanged playback position.
+  await c.send(seek(t), changeSample({ height_m: 40 - 9.81 * t * t / 2 }))
+  assert.equal(c.displayed.length, 1)
+  await c.send({ type: 'rate', rate: 2 })
+  assert.equal(c.errors.length, 1)
+  assert.equal(c.displayed.length, 1)
+  assert.deepEqual(c.contacts, [])
 })
 
 function delayed(rate = 1) {

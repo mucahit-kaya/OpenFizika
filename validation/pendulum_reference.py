@@ -1,7 +1,7 @@
-"""Independent nonlinear pendulum periods and exact phase landmarks in SI units."""
+"""Independent nonlinear pendulum periods, landmarks and samples in SI units."""
 
 from dataclasses import dataclass
-from math import copysign, fsum, isfinite, pi, sin, sqrt
+from math import asin, copysign, cos, fsum, isfinite, pi, sin, sqrt
 
 GRAVITY = {"Earth": 9.81, "Moon": 1.62, "Mars": 3.71}
 
@@ -66,6 +66,58 @@ def landmarks(length_m: float, gravity_m_s2: float, angle_rad: float) -> tuple[L
         Landmark(3 * duration / 4, 0.0, -first),
         Landmark(duration, angle_rad, 0.0),
     )
+
+
+def phase_integral(phi: float, b: float, tolerance: float = 2e-14) -> float:
+    """Dimensionless travel time from release to phase phi in [0, 2π]."""
+    if not (0 <= phi <= 2 * pi and abs(b) <= 0.5 and 0 < tolerance < 1):
+        raise ValueError("Invalid phase integral inputs")
+
+    def integrand(u):
+        return 1 / sqrt(1 - (b * cos(u)) ** 2)
+
+    # Reuse old trapezoid nodes at each doubling. Extrapolate first to
+    # Simpson and then cancel its fourth-order term on this smooth integrand.
+    trapezoid = phi * (integrand(0) + integrand(phi)) / 2
+    simpson = previous = None
+    for power in range(1, 16):
+        n = 2**power
+        step = phi / n
+        refined = trapezoid / 2 + step * fsum(integrand(i * step) for i in range(1, n, 2))
+        current = (4 * refined - trapezoid) / 3
+        if simpson is not None:
+            estimate = (16 * current - simpson) / 15
+            if n >= 32 and abs(estimate - previous) <= tolerance:
+                return estimate
+            previous = estimate
+        trapezoid, simpson = refined, current
+    raise ArithmeticError("Phase quadrature did not converge")
+
+
+def sample(length_m: float, gravity_m_s2: float, angle_rad: float, time_s: float) -> Landmark:
+    """Invert the energy integral without a time stepper or a native period."""
+    if not isfinite(time_s) or time_s < 0:
+        raise ValueError("Invalid sample time")
+    duration = period(length_m, gravity_m_s2, angle_rad)
+    if duration is None:
+        return Landmark(time_s, 0.0, 0.0)
+    omega = sqrt(gravity_m_s2) / sqrt(length_m)
+    b = sin(angle_rad / 2)
+    local = time_s % duration
+    target = omega * local
+    low, high = 0.0, 2 * pi
+    phi = high * (local / duration)
+    for _ in range(60):
+        residual = phase_integral(phi, b) - target
+        if abs(residual) <= 5e-14:
+            return Landmark(time_s, 2 * asin(b * cos(phi)), -2 * b * omega * sin(phi))
+        if residual > 0:
+            high = phi
+        else:
+            low = phi
+        candidate = phi - residual * sqrt(1 - (b * cos(phi)) ** 2)
+        phi = candidate if low < candidate < high else (low + high) / 2
+    raise ArithmeticError("Phase inversion did not converge")
 
 
 if __name__ == "__main__":

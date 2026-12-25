@@ -1,8 +1,11 @@
 # Simple pendulum contract
 
 **Proposed.** Learners will investigate how length, gravity and release angle
-affect the time for one complete oscillation. The catalogue entry, input and
-sample types and offline reference exist. Only Free fall is runnable.
+affect the time for one complete oscillation. The standalone C++ model, validation probe,
+independent Python reference and typed catalogue entry exist. The desktop
+still lists the pendulum internally as planned. Only Free fall is runnable
+in the interface. [ADR-007](../decisions/ADR-007-experiment-foundation.md)
+remains proposed.
 
 ## Inputs and coordinates
 
@@ -27,7 +30,8 @@ screen axis. Each sample has `time_s`, `angle_rad` and signed
 
 Use θ′ = ω and ω′ = −(g/L) sin θ. Positive release gives negative initial
 angular acceleration. Specific mechanical energy relative to the bottom
-is e = L²ω²/2 + gL(1 − cos θ) in J/kg. At release e = gL(1 − cos θ₀).
+is e = (Lω)²/2 + 2gL sin²(θ/2) in J/kg. At release e = 2gL sin²(θ₀/2).
+The half-angle form preserves tiny energies when 1 − cos θ rounds to zero.
 Equating energies gives |ω| = 2√(g/L) √(k² − sin²(θ/2)), where
 k = sin(|θ₀|/2). The bottom speed in angular units is 2√(g/L) k.
 
@@ -57,13 +61,81 @@ Successive periods must agree within 10⁻¹³ s + 10⁻¹⁴ × T. This leaves
 two orders of magnitude of margin for the rounded benchmarks checked at
 10⁻¹¹ s + 10⁻¹² × |T|. Phase and energy checks use 10⁻¹² in rad, rad/s
 or J/kg plus 10⁻¹² relative. Check signs separately because energy alone
-cannot identify direction. A future trajectory integrator needs its own
-convergence study and error budget.
+cannot identify direction.
 
-## Future runtime
+For arbitrary times, write b = sin(θ₀/2), Ω = √(g/L) and sin(θ/2) = b cos φ.
+Energy gives ω = −2bΩ sin φ on the initial swing. Differentiating the
+substitution gives dφ/dt = Ω√(1 − b² cos²φ), positive through the turns.
+After reducing elapsed time by the **Python** period, invert
 
-C++20 will own deterministic sampling and trajectory generation. CXX will
-carry values with explicit units. Rust will own the clock and a single
+```text
+Ωt = ∫₀^φ du / √(1 − b² cos²u)
+θ = 2 asin(b cos φ)
+```
+
+Bracket φ in [0, 2π]. Use Newton steps inside the bracket and bisection
+otherwise, with a residual limit of 5 × 10⁻¹⁴ in scaled time and 60 iterations.
+Extrapolated Simpson estimates must agree within 2 × 10⁻¹⁴ by 32768
+intervals. Check these against direct Simpson refinement, the landmarks
+and an independent 0.1 s example. No native time grid or phase enters the
+reference.
+
+## Standalone C++ model
+
+`SimplePendulum` uses double precision and classical RK4 in τ = Ωt.
+Integrate (θ, v) from (|θ₀|, 0) with derivatives (v, −sin θ) and
+v = ω/Ω. The fixed step is 1/256 in τ. The quarter integral bounds the
+first crossing between π/2 and π/√3. Store the left states for at most
+512 steps (8 KiB of pairs). Bisect the crossing step from its left state
+to a width of 10⁻¹⁵ in τ within 48 iterations. Four times the crossing
+time in seconds gives the native period.
+
+Fold only the phase using time reversal at the turns and reflection at
+the bottom. Mirror both components for a negative release. Each query
+uses one indexed state and one fractional RK4 step, independent of elapsed
+cycles or query order. Return the original absolute timestamp. Equilibrium
+bypasses integration. Reject invalid inputs, a failed crossing search,
+and times beyond one million cycles. The time limit bounds loss of phase
+resolution. The accuracy study covers 100 cycles.
+
+For nonzero releases, require amplitude ≥ the smallest positive normal
+double divided by machine epsilon. The frequency, its product with the
+amplitude and the quarter duration must be normal doubles. Away from the
+turns the folded time in τ and angular velocity must also be normal.
+Unsupported scales raise an exception instead of reporting equilibrium.
+
+## Reproducing the numerical checks
+
+Follow the [core build and probe instructions](../../core/README.md#pendulum-samples).
+The probe accepts length, gravity, angle and absolute times on stdin. The
+validator compares exact timestamps, including duplicates and backward
+queries. It uses absolute tolerances plus a relative term against the
+independent reference. The absolute terms cover zero crossings and turns.
+
+| Quantity | Absolute | Relative |
+| --- | --- | --- |
+| Period | 10⁻¹⁰ s | 10⁻¹⁰ |
+| Angle | 10⁻⁸ rad | 10⁻⁹ |
+| Angular velocity | 10⁻⁷ rad/s | 10⁻⁹ |
+| Specific energy | 10⁻⁹ J/kg | 10⁻⁹ |
+
+At ±10⁻⁸ rad, also require θ/θ₀ and ω/(Ωθ₀) within 10⁻⁷ absolute.
+Test equilibrium exactly. Compare accumulated phase at 100 reference
+periods against 10⁻⁶ rad using 2πN(Tref − Tnative)/Tnative. Check samples
+on both sides of late crossings to verify direction independently.
+
+With GCC 15.2 in Release mode, the raw kernel at τ = 1 from π/3 gave
+Euclidean errors in (θ, v) of 1.1772 × 10⁻⁶, 7.1959 × 10⁻⁸,
+4.4470 × 10⁻⁹ and 2.7636 × 10⁻¹⁰ for 8, 16, 32 and 64 steps.
+The observed orders were 4.032, 4.016 and 4.008. Without folding,
+100 periods at L = 1 m and g = 1 m/s² gave maximum and final energy
+drift of 3.23 × 10⁻¹² and 3.00 × 10⁻¹² J/kg. With folding, the 0.25 m
+Earth and 2 m Moon cases at opposite 60° releases stayed within
+8.1 × 10⁻¹⁰ rad of accumulated phase and 7.6 × 10⁻¹³ J/kg of energy drift.
+
+## Future desktop integration
+
+CXX will carry the C++ samples with explicit units. Rust will own the clock and a single
 active session. Replace the drop-specific slot behind `Mutex<Option<Session>>`
 with a tagged session when a second experiment runs. Atomically replace
 the session and allocate a fresh run ID. Reject pending commands for the

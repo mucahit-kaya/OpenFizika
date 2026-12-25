@@ -12,8 +12,8 @@ after(() => vite.close())
 const { default: Scene } = await vite.ssrLoadModule('/src/Scene.svelte')
 const { render } = await vite.ssrLoadModule('svelte/server')
 
-function scene(location, landscape, startHeight, sample) {
-  const props = { location, landscape, startHeight, sample, trace: [], vector: true, guide: true, trail: true }
+function scene(location, landscape, startHeight, sample, locale = 'en') {
+  const props = { locale, location, landscape, startHeight, sample, trace: [], vector: true, guide: true, trail: true }
   return render(Scene, { props }).body
 }
 
@@ -56,3 +56,76 @@ test('Mars preserves the positive 19 m drop reading and the terminal zero', () =
     assert.match(reading(scene('mars', enabled, 19, impact)).label, /^Height 0\.00 m,/)
   }
 })
+
+test('the app renders in English without a window or saved user state', async () => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  const { body } = render(App)
+  assert.ok(body.includes('Loading free fall…'))
+  assert.ok(body.includes('Change language · English'))
+  assert.ok(body.includes('Choose your language'))
+})
+
+for (const [locale, preview, halfway, explanation] of [
+  ['tr', 'Önizleme', 'Sürenin yarısı', 'düşüş süresinin ortasına'],
+  ['en', 'Preview', 'Halfway', 'fall time'],
+  ['de', 'Vorschau', 'Halbe Fallzeit', 'Fallzeit'],
+]) {
+  test(locale + ' identifies only the browser preview and keeps the half-time action', async t => {
+    const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+    const { messages } = await vite.ssrLoadModule('/src/text.ts')
+    const { text } = messages[locale]
+    assert.equal(text.halfway, halfway)
+    assert.ok(text.halfwayLabel.includes(explanation))
+    assert.match(text.previewDescription, /CSV/)
+    assert.match(text.previewDescription, /interpol/i)
+
+    // Render both environments without mounting or starting a playback session.
+    t.after(() => {
+      delete globalThis.window
+      delete globalThis.isTauri
+    })
+    globalThis.window = { localStorage: { getItem: () => locale } }
+    for (const native of [false, true]) {
+      globalThis.isTauri = native
+      const { body } = render(App)
+      assert.doesNotMatch(body, /class="intro"|C\+\+|<p[^>]*>[^<]*\?/)
+      assert.equal(body.includes('role="note"'), !native)
+      assert.equal(body.includes('>' + preview + '<'), !native)
+      assert.equal(body.includes('aria-describedby="preview-description"'), !native)
+      assert.equal(body.includes('id="preview-description"'), !native)
+      assert.equal(body.includes(text.previewDescription), !native)
+    }
+  })
+}
+
+const { default: Plot } = await vite.ssrLoadModule('/src/Plot.svelte')
+for (const [locale, height, speed, velocity, time, spoken] of [
+  ['en', 'Height', 'Speed', 'Vertical velocity', 'Time', 'less than 0.01 metres'],
+  ['tr', 'Yükseklik', 'Sürat', 'Düşey hız', 'Zaman', '0,01 metreden az'],
+  ['de', 'Höhe', 'Tempo', 'Vertikalgeschwindigkeit', 'Zeit', 'weniger als 0,01 Meter'],
+]) {
+  test(locale + ' scene and charts distinguish signed velocity from speed and speak one height unit', () => {
+    const sample = { time_s: 3.2, height_m: 0.0048, velocity_m_s: -11.872 }
+    const duration = Math.sqrt(38 / 3.71)
+    const impact = { time_s: duration, height_m: 0, velocity_m_s: -3.71 * duration }
+    const samples = [{ time_s: 0, height_m: 19, velocity_m_s: 0 }, sample, impact]
+    const decimal = locale === 'en' ? '.' : ','
+    const value = '11' + decimal + '87 m/s'
+    const clock = '3' + decimal + '200 s'
+    const visible = '&lt;0' + decimal + '01'
+    const svg = scene('mars', true, 19, sample, locale)
+    assert.ok(svg.includes(visible + ' m'))
+    assert.equal(reading(svg).label, height + ' ' + spoken + ', ' + velocity + ' -' + value)
+    for (const quantity of ['height', 'speed']) {
+      const isHeight = quantity === 'height'
+      const props = { locale, quantity, samples, sample, duration,
+        maximum: isHeight ? 19 : -impact.velocity_m_s, unit: isHeight ? 'm' : 'm/s' }
+      const { body } = render(Plot, { props })
+      const title = isHeight ? height : speed
+      const label = title + ' ' + (isHeight ? spoken : value) + ', ' + clock
+      assert.ok(body.includes('aria-label="' + label + '"'))
+      assert.ok(body.includes(time + ' (s)'))
+      if (isHeight) assert.ok(body.includes(visible))
+    }
+  })
+}

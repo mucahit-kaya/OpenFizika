@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { accepts, checkOpening, controls, rangeTime } from '../build/tests/playback.js'
 import { preview } from '../build/tests/data/samples.js'
-import { formatHeight } from '../build/tests/text.js'
+import { messages } from '../build/tests/text.js'
+
+const { formatHeight, spokenHeight } = messages.en
 
 const raw = readFileSync(new URL('../src/data/earth-40m.csv', import.meta.url), 'utf8')
 const end = 2.855686245854129
@@ -13,11 +15,11 @@ const seek = time_s => ({ type: 'seek', time_s })
 test('height distinguishes positive sub-centimetre values from signed zero', () => {
   for (const h of [Number.MIN_VALUE, 0.0048, 0.005, 0.009999999999999998]) {
     assert.equal(formatHeight(h), '<0.01')
-    assert.equal(formatHeight(h, true), 'less than 0.01')
+    assert.equal(spokenHeight(h), 'less than 0.01 metres')
   }
   for (const [h, label] of [[0, '0.00'], [-0, '0.00'], [0.01, '0.01'], [19, '19.00'], [35.095, '35.10']]) {
     assert.equal(formatHeight(h), label)
-    assert.equal(formatHeight(h, true), label)
+    assert.equal(spokenHeight(h), label + ' m')
   }
 })
 

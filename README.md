@@ -19,6 +19,9 @@ Choose **Halfway** to compare the ball with both graphs. Three quarters of
 the initial height remains, even though the flight times differ.
 Use **Landscape** under **Display** to show or hide the illustrative background.
 
+Choose Türkçe, English or Deutsch on first launch. Use the language button
+next to the theme button to switch languages without interrupting playback.
+
 The desktop app computes each state in C++. The browser preview scales and
 interpolates the [Earth example](apps/desktop/src/data/README.md) for this
 ideal drop. Its intermediate heights are approximate.
@@ -123,3 +126,5 @@ describes the planned distribution and update channels.
 The interface uses [Lucide icons](https://lucide.dev/license), including
 [Atom](https://lucide.dev/icons/atom) in the toolbar. Vite includes the
 third-party license notices in `dist/THIRD-PARTY-NOTICES.md`.
+
+Made in Istanbul with ❤️

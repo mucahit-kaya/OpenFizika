@@ -3,9 +3,11 @@
   import Moon from './landscapes/Moon.svelte'
   import Mars from './landscapes/Mars.svelte'
   import type { Parameters, Sample } from './playback'
-  import { formatHeight, text, tickLabel, ticks } from './text'
+  import type { Locale } from './locale'
+  import { messages, ticks } from './text'
 
-  let { landscape, location, trace, startHeight, sample, vector, trail, guide }: {
+  let { locale = 'en', landscape, location, trace, startHeight, sample, vector, trail, guide }: {
+    locale?: Locale
     location: Parameters['location']
     landscape: boolean
     trace: Sample[]
@@ -16,6 +18,7 @@
     guide: boolean
   } = $props()
 
+  const { text, format, formatHeight, spokenHeight, tickLabel } = $derived(messages[locale])
   let width = $state(400)
   let height = $state(380)
   const top = 38
@@ -37,7 +40,7 @@
 </script>
 
 <svg class={["scene", {scenic: landscape}]} data-location={location} role="img" bind:clientWidth={width} bind:clientHeight={height}
-  aria-label={text.height + ' ' + formatHeight(sample.height_m, true) + ' m, ' + text.velocity + ' ' + sample.velocity_m_s.toFixed(2) + ' m/s'}>
+  aria-label={text.height + ' ' + spokenHeight(sample.height_m) + ', ' + text.velocity + ' ' + format(sample.velocity_m_s) + ' m/s'}>
   <defs>
     <linearGradient id="ruler-wash">
       <stop stop-color="var(--wash)" stop-opacity=".95"/>
@@ -122,8 +125,9 @@
   .scene {
     display: block;
     width: 100%;
-    flex: 1 0 310px;
-    min-height: 310px;
+    flex: 1 0 var(--scene-min, 310px);
+    min-height: var(--scene-min, 310px);
+    font-size: min(1em, 6cqw, 21px);
     background: color-mix(in srgb, var(--of-position) 4%, var(--of-panel));
   }
   text { font-size: 0.85em; fill: var(--of-secondary); }

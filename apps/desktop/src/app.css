@@ -69,12 +69,13 @@ button:focus-visible, input:focus-visible {
 }
 
 header { border-bottom: 1px solid var(--of-divider); }
-.toolbar, .brand, .logo, .intro, .intro span, .clock, .clock span, .legend, .legend span {
+.toolbar, .brand, .logo, .clock, .clock span, .legend, .legend span {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 .toolbar { min-height: var(--bar); padding-block: 8px; }
+.toolbar button, .logo { flex: none; }
 .brand { font-weight: 700; font-size: 1.18em; letter-spacing: -.025em; }
 .logo {
   justify-content: center;
@@ -84,18 +85,25 @@ header { border-bottom: 1px solid var(--of-divider); }
   width: 36px;
   height: 36px;
 }
-h1 { margin-right: auto; padding-left: 18px; margin-left: 9px; border-left: 1px solid var(--of-divider); }
-.intro { justify-content: space-between; min-height: 64px; padding-block: 12px; flex-wrap: wrap; }
-.intro p { font-size: 1.13em; font-weight: 580; }
-.intro span { color: var(--of-secondary); font-size: .9em; }
+.title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--of-stack);
+  margin-right: auto;
+  padding-left: 18px;
+  margin-left: 9px;
+  border-left: 1px solid var(--of-divider);
+}
+.preview { color: var(--of-secondary); font-size: var(--of-label); }
 
-main { container: lab / inline-size; }
+main { container: lab / inline-size; padding-block: var(--of-gap); }
 .workspace {
+  --panel-height: calc(100dvh - var(--bar) - 1px - 2 * var(--of-gap));
   display: grid;
   grid-template-columns: minmax(0, 1fr) 42%;
   grid-template-areas: "experiment measurements" "settings settings";
   gap: var(--of-gap);
-  margin-bottom: 20px;
 }
 .settings { grid-area: settings; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .settings, .caption, .actions button { hyphens: auto; overflow-wrap: anywhere; }
@@ -161,6 +169,7 @@ dd { font-weight: 600; }
 
 .experiment {
   grid-area: experiment;
+  min-height: min(700px, var(--panel-height));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -216,11 +225,11 @@ input[type=range] {
     .workspace {
       grid-template-columns: max(22%, var(--of-left)) minmax(0, 1fr) max(30%, var(--of-right));
       grid-template-areas: "settings experiment measurements";
-      min-height: min(840px, 100dvh - var(--bar) - 86px);
+      min-height: min(900px, var(--panel-height));
     }
     .settings { display: block; }
     .settings section { padding: var(--of-inset); }
-    .experiment, .measurements { max-height: max(580px, min(840px, 100dvh - var(--bar) - 86px)); }
+    .experiment, .measurements { max-height: clamp(580px, var(--panel-height), 900px); }
     .settings section + section { border-left: 0; border-top: 1px solid var(--of-divider); }
     .measurements { padding: 20px; gap: 12px; }
   }
@@ -242,26 +251,23 @@ input[type=range] {
   .compact dt { font-size: .84em; margin-bottom: 3px; }
   .settings { display: block; }
   .settings section + section { border-left: 0; border-top: 1px solid var(--of-divider); }
-  .experiment { min-height: min(650px, 100dvh - var(--bar) - 125px); }
-  .intro { flex-direction: column; align-items: start; gap: 5px; }
 }
-@media (max-width: 570px) {
-  .brand > span:last-child, .board span { display: none; }
+@media (max-width: 620px) {
+  .toolbar { gap: 5px; }
+  .toolbar h1 { font-size: 1.05em; }
+  .toolbar > .brand > span:last-child, .board span { display: none; }
   .board { width: var(--of-hit); padding-inline: 0; }
-  h1 { margin-left: 0; padding-left: 0; border: 0; }
-  .intro p { font-size: 1em; }
-  .intro span { font-size: .83em; }
+  .title { margin-left: 0; padding-left: 0; border: 0; }
   .transport { padding-inline: 12px; }
   .measurements { padding: 16px 12px; }
   .compact { padding: 10px 6px; }
 }
 
-/* Keep Play in view on short tablets without shrinking the scene or controls. */
-@media (min-width: 571px) and (max-width: 800px) and (max-height: 680px) {
-  .toolbar { min-height: 0; padding-block: 6px; }
-  .intro { flex-direction: row; align-items: center; min-height: 0; padding-block: 6px; }
-  .intro p { font-size: 1em; }
-  .intro span { font-size: .83em; }
+/* Let the plots scroll below the fold without pushing playback down. */
+@media (min-width: 500px) and (max-height: 720px) {
+  :root { --bar: calc(var(--of-hit) + 12px); }
+  .toolbar { padding-block: 6px; }
+  .experiment { align-self: start; --scene-min: 240px; }
   .compact { padding-block: 6px; }
   .compact div { display: flex; align-items: baseline; gap: 6px; }
 }

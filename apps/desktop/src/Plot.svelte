@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { Sample } from './playback'
-  import { format, formatHeight, formatTime, text, tickLabel, ticks } from './text'
+  import type { Locale } from './locale'
+  import { messages, ticks } from './text'
 
-  let { samples, duration, quantity, sample, maximum, unit }: {
+  let { locale = 'en', samples, duration, quantity, sample, maximum, unit }: {
+    locale?: Locale
     samples: Sample[]
     duration: number
     quantity: 'height' | 'speed'
@@ -11,6 +13,7 @@
     unit: string
   } = $props()
 
+  const { text, format, formatHeight, spokenHeight, formatTime, tickLabel } = $derived(messages[locale])
   let width = $state(300)
   let height = $state(160)
   const left = 62
@@ -25,16 +28,17 @@
   const curve = $derived(samples.map(s => x(s.time_s) + ',' + y(value(s))).join(' '))
   const cursor = $derived(x(sample.time_s))
   const current = $derived(value(sample))
-  const reading = (spoken = false) => quantity === 'height' ? formatHeight(current, spoken) : format(current)
+  const reading = $derived(quantity === 'height' ? formatHeight(current) : format(current))
+  const spoken = $derived(quantity === 'height' ? spokenHeight(current) : reading + ' ' + unit)
 </script>
 
 <div class="plot {quantity}">
   <div class="caption">
     <h3>{text[quantity]}</h3>
-    <strong aria-hidden={quantity === 'height'}>{reading()} <small>{unit}</small></strong>
+    <strong aria-hidden={quantity === 'height'}>{reading} <small>{unit}</small></strong>
   </div>
   <svg bind:clientWidth={width} bind:clientHeight={height}
-    role="img" aria-label={text[quantity] + ' ' + reading(true) + ' ' + unit + ', ' + formatTime(sample.time_s) + ' s'}>
+    role="img" aria-label={text[quantity] + ' ' + spoken + ', ' + formatTime(sample.time_s) + ' s'}>
     <defs>
       <clipPath id="{quantity}-past"><rect width={cursor} height={height} /></clipPath>
       <clipPath id="{quantity}-future"><rect x={cursor} width={width} height={height} /></clipPath>
@@ -79,6 +83,6 @@
   h3 { font-weight: 650; font-size: 1em; margin: 0; }
   svg { display: block; width: 100%; flex: 1 0 145px; min-height: 145px; }
   .grid { stroke: var(--of-divider); }
-  text { font-size: 0.78em; fill: var(--of-secondary); }
+  text { font-size: min(0.78em, 16px); fill: var(--of-secondary); }
   text:not([text-anchor]) { text-anchor: middle; }
 </style>

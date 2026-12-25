@@ -1,8 +1,9 @@
-export const text = {
+import type { Locale } from './locale.js'
+
+const en = {
   experiment: 'Free fall',
-  question: 'How high is the ball halfway through the fall?',
-  nativeSource: 'C++ model',
-  previewSource: 'Browser preview · Interpolated CSV',
+  preview: 'Preview',
+  previewDescription: 'Intermediate readings are approximated by interpolating between CSV samples.',
   nativeError: 'The native experiment could not run.',
   previewError: 'The browser preview could not load.',
   retry: 'Retry',
@@ -43,20 +44,148 @@ export const text = {
   halfway: 'Halfway',
   timeline: 'Simulation time',
   ground: 'Ground',
+  chooseLanguage: 'Choose your language',
+  changeLanguage: 'Change language',
+  close: 'Close',
+  aboveGround: 'Above ground',
+  belowCentimetre: 'less than 0.01 metres',
+  halfwayLabel: 'Halfway through the fall time',
 }
 
-const twoPlaces = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const threePlaces = new Intl.NumberFormat('en', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
-export const format = (value: number) => twoPlaces.format(value)
-export const formatTime = (seconds: number) => threePlaces.format(seconds)
+type Copy = Record<keyof typeof en, string>
 
-// Keep a positive height distinct from ground even below display precision.
-export function formatHeight(metres: number, spoken = false) {
-  if (metres > 0 && metres < 0.01) return spoken ? 'less than 0.01' : '<0.01'
-  return format(metres === 0 ? 0 : metres)
+const tr: Copy = {
+  experiment: 'Serbest düşüş',
+  preview: 'Önizleme',
+  previewDescription: 'Ara değerler, CSV örnekleri arasında interpolasyon yapılarak yaklaşık olarak hesaplanır.',
+  nativeError: 'Masaüstü deneyi çalıştırılamadı.',
+  previewError: 'Tarayıcı önizlemesi yüklenemedi.',
+  retry: 'Yeniden dene',
+  loading: 'Serbest düşüş deneyi yükleniyor…',
+  contact: 'Yere temas',
+  board: 'Tahta modu',
+  light: 'Açık temaya geç',
+  dark: 'Koyu temaya geç',
+  conditions: 'Başlangıç koşulları',
+  height: 'Yükseklik',
+  release: 'Bırakma yüksekliği',
+  lower: 'Bırakma yüksekliğini 1 m azalt',
+  raise: 'Bırakma yüksekliğini 1 m artır',
+  location: 'Konum',
+  earth: 'Dünya',
+  moon: 'Ay',
+  mars: 'Mars',
+  gravity: 'Düşme ivmesi',
+  drag: 'Hava direnci',
+  none: 'Yok',
+  speed: 'Sürat',
+  velocity: 'Düşey hız',
+  time: 'Zaman',
+  measurements: 'Ölçümler',
+  elapsed: 'Gerçekleşen',
+  predicted: 'Öngörülen',
+  settings: 'Görünüm',
+  vector: 'Hız vektörü',
+  trail: 'Hareket izi',
+  guide: 'Yükseklik çizgisi',
+  landscape: 'Manzara',
+  rate: 'Oynatma hızı',
+  play: 'Başlat',
+  pause: 'Duraklat',
+  replay: 'Tekrar oynat',
+  reset: 'Sıfırla',
+  step: '0,1 saniye ilerlet',
+  halfway: 'Sürenin yarısı',
+  timeline: 'Simülasyon süresi',
+  ground: 'Zemin',
+  chooseLanguage: 'Dilinizi seçin',
+  changeLanguage: 'Dili değiştir',
+  close: 'Kapat',
+  aboveGround: 'Zeminin üzerinde',
+  belowCentimetre: '0,01 metreden az',
+  halfwayLabel: 'Sürenin yarısı, düşüş süresinin ortasına git',
 }
 
-const axis = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-export const tickLabel = (value: number) => axis.format(value)
+const de: Copy = {
+  experiment: 'Freier Fall',
+  preview: 'Vorschau',
+  previewDescription: 'Zwischenwerte werden durch Interpolation der CSV-Daten näherungsweise berechnet.',
+  nativeError: 'Der Versuch konnte in der Desktop-App nicht ausgeführt werden.',
+  previewError: 'Die Browservorschau konnte nicht geladen werden.',
+  retry: 'Erneut versuchen',
+  loading: 'Der freie Fall wird geladen…',
+  contact: 'Bodenkontakt',
+  board: 'Tafelmodus',
+  light: 'Zum hellen Design wechseln',
+  dark: 'Zum dunklen Design wechseln',
+  conditions: 'Anfangsbedingungen',
+  height: 'Höhe',
+  release: 'Fallhöhe',
+  lower: 'Fallhöhe um 1 m verringern',
+  raise: 'Fallhöhe um 1 m erhöhen',
+  location: 'Ort',
+  earth: 'Erde',
+  moon: 'Mond',
+  mars: 'Mars',
+  gravity: 'Fallbeschleunigung',
+  drag: 'Luftwiderstand',
+  none: 'Keiner',
+  speed: 'Tempo',
+  velocity: 'Vertikalgeschwindigkeit',
+  time: 'Zeit',
+  measurements: 'Messwerte',
+  elapsed: 'Bisheriger Verlauf',
+  predicted: 'Vorhersage',
+  settings: 'Anzeige',
+  vector: 'Geschwindigkeitspfeil',
+  trail: 'Bewegungsspur',
+  guide: 'Höhenlinie',
+  landscape: 'Landschaft',
+  rate: 'Wiedergabetempo',
+  play: 'Start',
+  pause: 'Pause',
+  replay: 'Wiederholen',
+  reset: 'Zurücksetzen',
+  step: 'Um 0,1 Sekunden weiter',
+  halfway: 'Halbe Fallzeit',
+  timeline: 'Simulationszeit',
+  ground: 'Boden',
+  chooseLanguage: 'Sprache auswählen',
+  changeLanguage: 'Sprache ändern',
+  close: 'Schließen',
+  aboveGround: 'Über dem Boden',
+  belowCentimetre: 'weniger als 0,01 Meter',
+  halfwayLabel: 'Halbe Fallzeit anzeigen',
+}
+
+function numbers(tag: string, minimum: number, maximum = minimum) {
+  const formatter = new Intl.NumberFormat(tag, {
+    minimumFractionDigits: minimum, maximumFractionDigits: maximum,
+  })
+  // Suppress the sign only when the displayed value rounds to zero.
+  const halfUnit = 0.5 / 10 ** maximum
+  return (value: number) => formatter.format(Math.abs(value) < halfUnit ? 0 : value)
+}
+
+function language(text: Copy, tag: string) {
+  const format = numbers(tag, 2)
+  const formatTime = numbers(tag, 3)
+  const tickLabel = numbers(tag, 0, 2)
+  const nearGround = (height: number) => height > 0 && height < 0.01
+  const formatHeight = (height: number) => nearGround(height) ? '<' + format(0.01) : format(height)
+  const spokenHeight = (height: number) => nearGround(height) ? text.belowCentimetre : format(height) + ' m'
+  function timelineValue(time: number, height: number, finished: boolean) {
+    const state = finished ? text.contact : nearGround(height) ? text.aboveGround : ''
+    return formatTime(time) + ' s' + (state ? ' · ' + state : '')
+  }
+  return { text, format, formatTime, formatHeight, spokenHeight, tickLabel, timelineValue }
+}
+
+export const messages = {
+  en: language(en, 'en-US'),
+  tr: language(tr, 'tr-TR'),
+  de: language(de, 'de-DE'),
+} satisfies Record<Locale, ReturnType<typeof language>>
+
 export const ticks = (maximum: number, intervals: number) =>
   Array.from({ length: intervals + 1 }, (_, i) => maximum * (i / intervals))

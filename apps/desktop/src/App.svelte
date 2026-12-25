@@ -1,9 +1,10 @@
 <script lang="ts">
   import {
-    Activity, Atom, Clock3, Eye, Gauge, Earth, Moon, Pause, Play, Presentation,
+    Activity, Atom, Clock3, Eye, Gauge, Globe, Minus, Moon, Pause, Play, Plus, Presentation,
     RotateCcw, RotateCw, SlidersHorizontal, StepForward, Sun, Timer
   } from '@lucide/svelte'
   import { createPlayer } from './player.svelte.js'
+  import { rangeTime } from './playback'
   import { format, formatTime, text } from './text'
   import Scene from './Scene.svelte'
   import Plot from './Plot.svelte'
@@ -13,13 +14,14 @@
   let board = $state(false)
   const overlays = $state({ vector: true, trail: true, guide: true })
   const overlayKeys = ['vector', 'trail', 'guide'] as const
+  const locations = ['earth', 'moon', 'mars'] as const
   const sample = $derived(player.frame?.snapshot)
   const time = $derived(sample && formatTime(sample.time_s))
   const height = $derived(sample && format(sample.height_m))
   const speed = $derived(sample && format(Math.abs(sample.velocity_m_s)))
   const samples = $derived(player.trajectory)
   const duration = $derived(player.duration)
-  const startHeight = $derived(samples[0]?.height_m ?? 0)
+  const startHeight = $derived(player.parameters?.height_m ?? 0)
   const maxSpeed = $derived(Math.abs(samples.at(-1)?.velocity_m_s ?? 0))
 
   $effect(() => {
@@ -28,7 +30,7 @@
   })
 
   function timelineKeys(event: KeyboardEvent) {
-    // A continuous range preserves exact endpoints. Arrow keys move one sample interval.
+    // A continuous range preserves exact endpoints. Arrow keys move 0.01 s.
     const delta: Record<string, number> = {
       ArrowRight: 0.01, ArrowUp: 0.01, ArrowLeft: -0.01, ArrowDown: -0.01,
       PageUp: 0.1, PageDown: -0.1,
@@ -62,23 +64,45 @@
 <main class="shell">
   <div class="intro">
     <p>{text.question}</p>
-    <span><Earth size={17} />{player.source}</span>
+    <span><Globe size={17} />{player.source}{#if player.parameters && !player.error} · {text[player.parameters.location]}, {startHeight} m{/if}</span>
   </div>
 
   {#if player.error}
     <p role="alert">{player.error}</p>
     <button onclick={player.retry}>{text.retry}</button>
-  {:else if player.frame && sample}
+  {:else if player.frame && sample && player.parameters && player.gravity}
     <span class="announcement" role="status">
       {#key player.contactId}{#if player.contactId}{text.contact}{/if}{/key}
     </span>
     <div class="workspace">
       <aside class="settings panel">
-        <section>
+        <section class="conditions" aria-busy={player.pending}>
           <h2><SlidersHorizontal />{text.conditions}</h2>
+          <label for="release">{text.release}<strong>{startHeight} m</strong></label>
+          <div class="stepper">
+            <button class="icon" aria-label={text.lower} disabled={startHeight === 1 && !player.pending}
+              onclick={() => player.adjustHeight(-1)}><Minus /></button>
+            <input id="release" type="range" min="1" max="50" step="1" value={startHeight}
+              aria-valuetext={startHeight + ' m'}
+              oninput={event => player.change({ height_m: event.currentTarget.valueAsNumber })}
+              onpointercancel={event => {
+                const slider = event.currentTarget
+                if (slider.hasPointerCapture(event.pointerId)) slider.releasePointerCapture(event.pointerId)
+                slider.valueAsNumber = startHeight
+              }} />
+            <button class="icon" aria-label={text.raise} disabled={startHeight === 50 && !player.pending}
+              onclick={() => player.adjustHeight(1)}><Plus /></button>
+          </div>
+          <div class="bounds" aria-hidden="true"><span>1 m</span><span>50 m</span></div>
+          <div id="location">{text.location}</div>
+          <div class="locations" role="group" aria-labelledby="location">
+            {#each locations as location}
+              <button aria-pressed={location === player.parameters.location}
+                onclick={() => player.change({ location })}>{text[location]}</button>
+            {/each}
+          </div>
           <dl>
-            <div><dt>{text.release}</dt><dd>{startHeight} m</dd></div>
-            <div><dt>{text.gravity}</dt><dd>9.81 m/s²</dd></div>
+            <div><dt>{text.gravity}</dt><dd>{format(player.gravity)} m/s²</dd></div>
             <div><dt>{text.drag}</dt><dd>{text.none}</dd></div>
           </dl>
         </section>
@@ -109,30 +133,31 @@
           <div><dt>{text.height}</dt><dd class="height">{height} m</dd></div>
           <div><dt>{text.speed}</dt><dd class="speed">{speed} m/s</dd></div>
         </dl>
-        <Scene {samples} {startHeight} {maxSpeed} {sample} {...overlays} />
+        <Scene trace={player.trace} {startHeight} {sample} {...overlays} />
         <div class="transport">
           <div class="timeline">
             <span>{time} s</span>
             <input type="range" min="0" max={duration} step="any"
+              disabled={player.pending}
               aria-label={text.timeline} aria-valuetext={time + ' s'}
               value={sample.time_s} onpointerdown={player.pause} onpointercancel={player.pause}
-              oninput={event => player.seek(event.currentTarget.valueAsNumber)}
+              oninput={event => player.seek(rangeTime(event.currentTarget.valueAsNumber, duration))}
               onkeydown={timelineKeys} />
             <span>{formatTime(duration)} s</span>
           </div>
           <div class="actions">
-            <button class="icon" title={text.reset} aria-label={text.reset} onclick={player.reset}>
+            <button class="icon" title={text.reset} aria-label={text.reset} onclick={player.reset} disabled={player.pending}>
               <RotateCcw />
             </button>
-            <button class="primary" onclick={player.toggle}>
+            <button class="primary" onclick={player.toggle} disabled={player.pending}>
               {#if player.frame.playing}<Pause fill="currentColor" />{text.pause}
               {:else if player.finished}<RotateCw />{text.replay}
               {:else}<Play fill="currentColor" />{text.play}{/if}
             </button>
-            <button aria-label={text.step} title={text.step} onclick={player.step} disabled={player.finished}>
+            <button aria-label={text.step} title={text.step} onclick={player.step} disabled={player.finished || player.pending}>
               <StepForward />+0.1 s
             </button>
-            <button class="halfway" onclick={() => player.seek(duration / 2)}>
+            <button class="halfway" onclick={() => player.seek(duration / 2)} disabled={player.pending}>
               <Timer />{text.halfway}
             </button>
           </div>

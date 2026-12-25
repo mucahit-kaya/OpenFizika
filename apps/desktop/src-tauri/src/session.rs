@@ -35,8 +35,39 @@ pub struct Frame {
     contact: bool,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+enum Location {
+    Earth,
+    Moon,
+    Mars,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Parameters {
+    height_m: u8,
+    location: Location,
+}
+
+impl Parameters {
+    fn model(self) -> ffi::Model {
+        ffi::Model {
+            height_m: f64::from(self.height_m),
+            gravity_m_s2: match self.location {
+                Location::Earth => 9.81,
+                Location::Moon => 1.62,
+                Location::Mars => 3.71,
+            },
+        }
+    }
+}
+
 #[derive(Serialize)]
 pub struct Opening {
+    parameters: Parameters,
+    gravity_m_s2: f64,
+    duration_s: f64,
     frame: Frame,
     trajectory: Vec<Sample>,
 }
@@ -55,6 +86,7 @@ pub enum Action {
 }
 
 pub struct Session {
+    parameters: Parameters,
     snapshot: Snapshot,
     end: f64,
     anchor: Option<Instant>,
@@ -65,13 +97,58 @@ impl Session {
     // A new document (including retry) invalidates commands from the previous one.
     pub fn open(slot: &mut Option<Self>) -> Result<Opening, String> {
         let run_id = next_id(slot.as_ref().map_or(0, |s| s.snapshot.version.run_id))?;
-        let end = ffi::impact_time_s().map_err(|e| e.to_string())?;
-        if !end.is_finite() || !(0.0 < end && end <= 3.0) {
-            return Err("Unexpected duration for the Earth drop".into());
+        let parameters = Parameters {
+            height_m: 40,
+            location: Location::Earth,
+        };
+        let version = Version {
+            run_id,
+            generation: 0,
+            sequence: 0,
+        };
+        let (session, opening) = Self::prepare(parameters, version, 1.0)?;
+        *slot = Some(session);
+        Ok(opening)
+    }
+
+    pub fn configure(
+        &mut self,
+        version: Version,
+        parameters: Parameters,
+    ) -> Result<Option<Opening>, String> {
+        if version != self.snapshot.version {
+            return Err("Stale playback command".into());
+        }
+        if parameters == self.parameters {
+            return Ok(None);
+        }
+        let version = Version {
+            generation: next_id(version.generation)?,
+            sequence: 0,
+            ..version
+        };
+        // Build the whole replacement before mutating the running session.
+        let (session, opening) = Self::prepare(parameters, version, self.rate)?;
+        *self = session;
+        Ok(Some(opening))
+    }
+
+    fn prepare(
+        parameters: Parameters,
+        version: Version,
+        rate: f64,
+    ) -> Result<(Self, Opening), String> {
+        if !(1..=50).contains(&parameters.height_m) {
+            return Err("Release height must be between 1 and 50 m".into());
+        }
+        let model = parameters.model();
+        let end = ffi::impact_time_s(model).map_err(|e| e.to_string())?;
+        // The slowest allowed drop (50 m on the Moon) lasts less than 8 s.
+        if !(0.0 < end && end < 8.0) {
+            return Err("Unexpected flight duration".into());
         }
 
-        // At most 300 centisecond samples, plus halfway and first contact.
-        let mut times: Vec<_> = (0..300)
+        let mut times: Vec<_> = (0..800)
             .map(|i| f64::from(i) / 100.0)
             .take_while(|&t| t < end)
             .collect();
@@ -80,26 +157,28 @@ impl Session {
         times.dedup();
         let trajectory = times
             .into_iter()
-            .map(ffi::sample)
+            .map(|t| ffi::sample(model, t))
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| e.to_string())?;
 
         let session = Self {
+            parameters,
             snapshot: Snapshot {
-                version: Version {
-                    run_id,
-                    generation: 0,
-                    sequence: 0,
-                },
+                version,
                 sample: trajectory[0],
             },
             end,
             anchor: None,
-            rate: 1.0,
+            rate,
         };
-        let frame = session.frame(false);
-        *slot = Some(session);
-        Ok(Opening { frame, trajectory })
+        let opening = Opening {
+            parameters,
+            gravity_m_s2: model.gravity_m_s2,
+            duration_s: end,
+            frame: session.frame(false),
+            trajectory,
+        };
+        Ok((session, opening))
     }
 
     fn frame(&self, contact: bool) -> Frame {
@@ -137,7 +216,7 @@ impl Session {
                 }
                 next.version.generation = next_id(version.generation)?;
                 next.version.sequence = 0;
-                next.sample = ffi::sample(t).map_err(|e| e.to_string())?;
+                next.sample = ffi::sample(self.parameters.model(), t).map_err(|e| e.to_string())?;
                 playing = matches!(action, Action::Replay);
             }
             Action::Tick | Action::Play | Action::Pause | Action::Rate { .. } | Action::Step => {
@@ -162,7 +241,8 @@ impl Session {
                 let step = matches!(action, Action::Step);
                 if playing || step {
                     let dt = elapsed + if step { 0.1 } else { 0.0 };
-                    let result = ffi::advance(next.sample.time_s, dt).map_err(|e| e.to_string())?;
+                    let result = ffi::advance(self.parameters.model(), next.sample.time_s, dt)
+                        .map_err(|e| e.to_string())?;
                     next.sample = result.sample;
                     contact = result.contact;
                 }

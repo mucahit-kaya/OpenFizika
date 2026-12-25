@@ -1,4 +1,4 @@
-import type { Action, Frame, Sample, Send } from '../playback'
+import type { Action, Configure, Opening, Parameters, Sample, Send } from '../playback'
 
 export function readSamples(raw: string): Sample[] {
   const [header, ...rows] = raw.trim().split(/\r?\n/)
@@ -31,6 +31,7 @@ export function interpolate(samples: Sample[], time: number): Sample {
     else right = mid
   }
   const a = samples[left]
+  if (a.time_s === time) return a
   const b = samples[right]
   const fraction = (time - a.time_s) / (b.time_s - a.time_s)
   return {
@@ -40,15 +41,39 @@ export function interpolate(samples: Sample[], time: number): Sample {
   }
 }
 
+// Similarity scaling is specific to release from rest under uniform gravity
+// without drag. Always scale the original fixture, never a previous preview.
+function scaled(reference: Sample[], parameters: Parameters, generation: number, rate: number): Opening {
+  const gravity_m_s2 = { earth: 9.81, moon: 1.62, mars: 3.71 }[parameters.location]
+  const r = parameters.height_m / 40
+  const k = Math.sqrt(r * 9.81 / gravity_m_s2)
+  const trajectory = reference.map(p => ({
+    time_s: k * p.time_s,
+    height_m: r * p.height_m,
+    velocity_m_s: r * p.velocity_m_s / k,
+  }))
+  const duration_s = trajectory.at(-1)!.time_s
+  const trail = Array.from({ length: Math.ceil(duration_s * 4) },
+    (_, i) => interpolate(trajectory, i / 4))
+  return {
+    parameters, gravity_m_s2, duration_s, trajectory, trail,
+    frame: {
+      snapshot: { ...trajectory[0], run_id: 1, generation, sequence: 0 },
+      playing: false, rate, contact: false,
+    },
+  }
+}
+
 export function preview(raw: string, clock = () => performance.now()) {
-  const trajectory = readSamples(raw)
-  const end = trajectory.at(-1)!.time_s
-  const frame: Frame = {
-    snapshot: { ...trajectory[0], run_id: 1, generation: 0, sequence: 0 },
-    playing: false, rate: 1, contact: false,
+  const reference = readSamples(raw)
+  let view = scaled(reference, { height_m: 40, location: 'earth' }, 0, 1)
+  const configure: Configure = async (frame, parameters) => {
+    view = scaled(reference, parameters, frame.snapshot.generation + 1, frame.rate)
+    return view
   }
   let last = 0
   const send: Send = async ({ snapshot, playing, rate }, action: Action) => {
+    const { trajectory, duration_s: end } = view
     const now = clock()
     let { run_id, generation, sequence, time_s } = snapshot
     let contact = false
@@ -72,5 +97,5 @@ export function preview(raw: string, clock = () => performance.now()) {
       playing: playing && time_s < end, rate, contact,
     }
   }
-  return { trajectory, frame, send }
+  return { ...view, send, configure }
 }

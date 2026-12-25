@@ -2,6 +2,10 @@ use super::*;
 use serde_json::json;
 use std::time::Duration;
 
+const EARTH: ffi::Model = ffi::Model {
+    height_m: 40.0,
+    gravity_m_s2: 9.81,
+};
 const T: f64 = 2.855686245854129;
 const INCIDENT: f64 = -28.014282071829;
 
@@ -29,23 +33,23 @@ fn send(session: &mut Session, action: Action, now: Instant) -> Frame {
 
 #[test]
 fn native_samples_and_signed_reference() {
-    assert!((ffi::impact_time_s().unwrap() - T).abs() < 1e-12);
-    let at_one = ffi::sample(1.0).unwrap();
+    assert!((ffi::impact_time_s(EARTH).unwrap() - T).abs() < 1e-12);
+    let at_one = ffi::sample(EARTH, 1.0).unwrap();
     check(at_one, 1.0, 35.095, -9.81);
     assert!(!matches_reference(-at_one.velocity_m_s, -9.81));
     check(
-        ffi::sample(T / 2.0).unwrap(),
+        ffi::sample(EARTH, T / 2.0).unwrap(),
         T / 2.0,
         30.0,
         -14.0071410359145,
     );
-    let step = ffi::advance(0.0, 2.854).unwrap();
+    let step = ffi::advance(EARTH, 0.0, 2.854).unwrap();
     assert!(!step.contact);
     check(step.sample, 2.854, 0.04722502, -27.99774);
-    let arrival = ffi::advance(step.sample.time_s, T - step.sample.time_s).unwrap();
+    let arrival = ffi::advance(EARTH, step.sample.time_s, T - step.sample.time_s).unwrap();
     assert!(arrival.contact);
     check(arrival.sample, T, 0.0, INCIDENT);
-    assert!(!ffi::advance(T, 0.1).unwrap().contact);
+    assert!(!ffi::advance(EARTH, T, 0.1).unwrap().contact);
 }
 
 #[test]
@@ -93,8 +97,11 @@ fn invalid_commands_are_atomic_and_cpp_exceptions_become_errors() {
     send(&mut s, Action::Play, now);
     let before = s.snapshot;
     for value in [-1.0, f64::INFINITY, f64::NAN] {
-        assert!(ffi::sample(value).unwrap_err().what().contains("finite"));
-        assert!(ffi::advance(0.0, value).is_err());
+        assert!(ffi::sample(EARTH, value)
+            .unwrap_err()
+            .what()
+            .contains("finite"));
+        assert!(ffi::advance(EARTH, 0.0, value).is_err());
         assert!(s
             .apply(before.version, Action::Seek { time_s: value }, now)
             .is_err());
@@ -203,4 +210,170 @@ fn exactly_one_contact_per_forward_interval() {
     let exact = send(&mut s, Action::Step, now);
     assert!(exact.contact && !exact.playing);
     check(exact.snapshot.sample, T, 0.0, INCIDENT);
+}
+
+#[test]
+fn configuration_is_atomic_idempotent_and_versioned() {
+    let now = Instant::now();
+    let mut s = start();
+    send(&mut s, Action::Rate { rate: 0.5 }, now);
+    let stale = s.snapshot.version;
+    send(&mut s, Action::Play, now);
+    let before = s.snapshot;
+    for raw in [
+        r#"{"height_m":-1,"location":"moon"}"#,
+        r#"{"height_m":2.5,"location":"moon"}"#,
+        r#"{"height_m":null,"location":"earth"}"#,
+        r#"{"height_m":1,"location":"sun"}"#,
+        r#"{"height_m":1,"location":"mars","gravity_m_s2":2}"#,
+    ] {
+        assert!(serde_json::from_str::<Parameters>(raw).is_err());
+    }
+    for height_m in [0, 51, 255] {
+        assert!(s
+            .configure(
+                before.version,
+                Parameters {
+                    height_m,
+                    location: Location::Moon
+                }
+            )
+            .is_err());
+    }
+    let moon = Parameters {
+        height_m: 50,
+        location: Location::Moon,
+    };
+    assert!(s.configure(stale, moon).is_err());
+    assert!(s.configure(before.version, s.parameters).unwrap().is_none());
+    assert_eq!(s.snapshot, before);
+    assert_eq!(s.anchor, Some(now));
+    assert_eq!(s.end, T);
+    let result = s.configure(before.version, moon).unwrap().unwrap();
+    assert_eq!(result.frame.rate, 0.5);
+    assert!(!result.frame.playing && !result.frame.contact);
+    assert_eq!(
+        result.frame.snapshot.version,
+        Version {
+            run_id: 1,
+            generation: 1,
+            sequence: 0
+        }
+    );
+    assert_eq!(result.parameters, moon);
+    assert_eq!(result.gravity_m_s2, 1.62);
+    check(result.frame.snapshot.sample, 0.0, 50.0, 0.0);
+    assert!(s.apply(before.version, Action::Tick, now).is_err());
+    let old = s.snapshot.version;
+    send(&mut s, Action::Step, now);
+    let reset = send(&mut s, Action::Reset, now);
+    assert!(s
+        .configure(
+            old,
+            Parameters {
+                height_m: 1,
+                location: Location::Mars
+            }
+        )
+        .is_err());
+    assert_eq!(s.snapshot, reset.snapshot);
+    let replay = send(&mut s, Action::Replay, now);
+    check(replay.snapshot.sample, 0.0, 50.0, 0.0);
+    assert_eq!(s.parameters, moon);
+    assert_eq!(s.rate, 0.5);
+    assert!(ffi::impact_time_s(ffi::Model {
+        height_m: 1.0,
+        gravity_m_s2: 0.0
+    })
+    .is_err());
+}
+
+#[test]
+fn all_release_settings_through_cpp() {
+    let mut s = start();
+    let now = Instant::now();
+    let mut worst = [0.0_f64; 3];
+    for (location, g) in [
+        (Location::Earth, 9.81),
+        (Location::Moon, 1.62),
+        (Location::Mars, 3.71),
+    ] {
+        for height_m in 1..=50 {
+            let h = f64::from(height_m);
+            let end = (2.0 * h / g).sqrt();
+            let incident = -(2.0 * g * h).sqrt();
+            let parameters = Parameters { height_m, location };
+            let opening = s
+                .configure(s.snapshot.version, parameters)
+                .unwrap()
+                .unwrap();
+            let version = opening.frame.snapshot.version;
+            assert_eq!(opening.parameters, parameters);
+            assert_eq!(opening.gravity_m_s2, g);
+            assert!((opening.duration_s - end).abs() <= 1e-12 + 1e-12 * end);
+            assert_eq!(version.sequence, 0);
+            assert!(!opening.frame.playing && !opening.frame.contact);
+            check(opening.frame.snapshot.sample, 0.0, h, 0.0);
+            let half = send(&mut s, Action::Seek { time_s: end / 2.0 }, now);
+            check(half.snapshot.sample, end / 2.0, 0.75 * h, incident / 2.0);
+            assert!(opening.trajectory.contains(&half.snapshot.sample));
+            assert!(!half.contact);
+            if height_m == 40 {
+                let one = send(&mut s, Action::Seek { time_s: 1.0 }, now);
+                check(one.snapshot.sample, 1.0, h - g / 2.0, -g);
+            }
+            let exact = ffi::advance(parameters.model(), 0.0, end).unwrap();
+            assert!(exact.contact);
+            check(exact.sample, end, 0.0, incident);
+            assert_eq!(opening.trajectory.last(), Some(&exact.sample));
+            let reset = send(&mut s, Action::Reset, now);
+            let mut events = Vec::new();
+            for index in 1..=82 {
+                let frame = send(&mut s, Action::Step, now);
+                let t = (f64::from(index) / 10.0).min(end);
+                let state = frame.snapshot.sample;
+                let height = h - g * t * t / 2.0;
+                check(state, t, height, -g * t);
+                worst[0] = worst[0].max((state.time_s - t).abs());
+                worst[1] = worst[1].max((state.height_m - height).abs());
+                worst[2] = worst[2].max((state.velocity_m_s + g * t).abs());
+                if frame.contact {
+                    events.push(frame.snapshot.version);
+                }
+                if t == end {
+                    assert_eq!(state, exact.sample);
+                }
+            }
+            assert_eq!(
+                events,
+                [Version {
+                    sequence: (end * 10.0).ceil() as u64,
+                    ..reset.snapshot.version
+                }]
+            );
+        }
+    }
+    println!(
+        "150 drops, 12300 steps. Max absolute errors: {} s, {} m, {} m/s",
+        worst[0], worst[1], worst[2]
+    );
+}
+
+#[test]
+fn timeline_endpoint_survives_ipc() {
+    let mut s = start();
+    for location in [Location::Earth, Location::Moon, Location::Mars] {
+        for height_m in 1..=50 {
+            let parameters = Parameters { height_m, location };
+            let opening = s
+                .configure(s.snapshot.version, parameters)
+                .unwrap()
+                .unwrap();
+            let wire = json!({"type":"seek", "time_s":opening.duration_s}).to_string();
+            let action = serde_json::from_str::<Action>(&wire).unwrap();
+            let end = send(&mut s, action, Instant::now());
+            assert_eq!(end.snapshot.sample.time_s, opening.duration_s);
+            assert!(!end.contact);
+        }
+    }
 }

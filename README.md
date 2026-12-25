@@ -12,12 +12,15 @@ OpenFizika is an open-source physics simulator in early development for
 desktops and classroom whiteboards. The first experiment, **Free fall**, uses
 the same Svelte 5 and TypeScript interface in a browser and a Tauri 2 window.
 
-Play the example or choose **Halfway** to compare the ball with both graphs.
-Halfway through the fall time, the ball is still 30 m above the ground.
-The model starts at rest 40 m above ground on Earth without air resistance.
-The desktop app computes each state in C++. The browser preview interpolates
-the [example CSV](apps/desktop/src/data/README.md) between recorded model
-times. Its intermediate heights are approximate.
+Start at rest 40 m above Earth without air resistance. Set a release height
+from 1 to 50 m in whole metres and choose Earth, Moon or Mars. Each change
+pauses the experiment at release. Reset and replay keep your settings.
+Choose **Halfway** to compare the ball with both graphs. Three quarters of
+the initial height remains, even though the flight times differ.
+
+The desktop app computes each state in C++. The browser preview scales and
+interpolates the [Earth example](apps/desktop/src/data/README.md) for this
+ideal drop. Its intermediate heights are approximate.
 
 ## Run locally
 
@@ -61,10 +64,13 @@ WEBKIT_DISABLE_DMABUF_RENDERER=1 ./src-tauri/target/release/openfizika
 Cargo compiles the [C++20 model](core/README.md) directly through CXX.
 The desktop build needs no prior CMake build or Python installation. The
 executable runs offline. Rust owns the monotonic playback clock, rate and
-frame order. Svelte loads the trajectory once per session and displays each
-accepted state in the scene, readouts and both plots.
+frame order. Rust validates the height and maps each location to its gravity.
+It returns the parameters, duration, trajectory and release state together.
+Svelte uses the latest accepted configuration and one snapshot for the
+scene, readouts and both plots.
 
-Reset and seek pause playback. Only forward motion to first contact emits
+Reset, seek and parameter changes start a paused generation at sequence zero.
+Only forward motion to first contact emits
 an event. The clock stops there and preserves the incident velocity. Replay
 starts a new interval. A native error offers a retry without loading the CSV.
 
@@ -78,6 +84,8 @@ to run CTest and the independent Python checks. They verify signed velocity
 and contact timing. The optional `--desktop-csv` check compares native output
 with all 288 bundled samples.
 
+The Rust tests exercise all 150 settings through CXX, including 82 successive
+0.1 s advances per drop. Browser interpolation is checked separately.
 From `apps/desktop`, check the preview, ordering, bridge and session with
 
 ```sh

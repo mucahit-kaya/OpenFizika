@@ -1,8 +1,8 @@
 export const text = {
   experiment: 'Free fall',
   question: 'How high is the ball halfway through the fall?',
-  nativeSource: 'C++ model · Earth, 40 m',
-  previewSource: 'Browser preview · Interpolated CSV · Earth, 40 m',
+  nativeSource: 'C++ model',
+  previewSource: 'Browser preview · Interpolated CSV',
   nativeError: 'The native experiment could not run.',
   previewError: 'The browser preview could not load.',
   retry: 'Retry',
@@ -14,6 +14,12 @@ export const text = {
   conditions: 'Initial conditions',
   height: 'Height',
   release: 'Release height',
+  lower: 'Decrease release height by 1 m',
+  raise: 'Increase release height by 1 m',
+  location: 'Location',
+  earth: 'Earth',
+  moon: 'Moon',
+  mars: 'Mars',
   gravity: 'Gravity',
   drag: 'Air resistance',
   none: 'None',
@@ -42,3 +48,8 @@ const twoPlaces = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximu
 const threePlaces = new Intl.NumberFormat('en', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
 export const format = (value: number) => twoPlaces.format(value)
 export const formatTime = (seconds: number) => threePlaces.format(seconds)
+
+const axis = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+export const tickLabel = (value: number) => axis.format(value)
+export const ticks = (maximum: number, intervals: number) =>
+  Array.from({ length: intervals + 1 }, (_, i) => maximum * (i / intervals))

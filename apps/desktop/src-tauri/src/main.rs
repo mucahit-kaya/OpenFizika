@@ -3,7 +3,7 @@
 mod bridge;
 mod session;
 
-use session::{Action, Frame, Opening, Session, Version};
+use session::{Action, Frame, Opening, Parameters, Session, Version};
 use std::{sync::Mutex, time::Instant};
 
 type Playback = Mutex<Option<Session>>;
@@ -25,10 +25,25 @@ fn control_drop(
     session.apply(version, action, Instant::now())
 }
 
+#[tauri::command]
+fn configure_drop(
+    state: tauri::State<'_, Playback>,
+    version: Version,
+    parameters: Parameters,
+) -> Result<Option<Opening>, String> {
+    let mut slot = state.lock().map_err(|_| "Playback unavailable")?;
+    let session = slot.as_mut().ok_or("Open the experiment first")?;
+    session.configure(version, parameters)
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Playback::default())
-        .invoke_handler(tauri::generate_handler![open_drop, control_drop])
+        .invoke_handler(tauri::generate_handler![
+            open_drop,
+            control_drop,
+            configure_drop
+        ])
         .run(tauri::generate_context!())
         .expect("failed to run OpenFizika");
 }

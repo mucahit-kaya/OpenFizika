@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { accepts, checkOpening, controls } from '../build/tests/playback.js'
+import { accepts, checkOpening, controls, rangeTime } from '../build/tests/playback.js'
 import { preview } from '../build/tests/data/samples.js'
 
 const raw = readFileSync(new URL('../src/data/earth-40m.csv', import.meta.url), 'utf8')
@@ -72,16 +72,23 @@ test('preview clock uses the preceding rate and stops exactly once', async () =>
 
 function delayed() {
   const calls = [], displayed = [], contacts = [], errors = []
-  const initial = preview(raw).frame
+  const initial = preview(raw)
   const channel = controls(initial, (frame, command) =>
     new Promise((resolve, reject) => calls.push({ frame, command, resolve, reject })),
-    frame => displayed.push(frame), snapshot => contacts.push(snapshot), error => errors.push(error))
+    (frame, parameters) =>
+      new Promise((resolve, reject) => calls.push({ frame, parameters, resolve, reject })),
+    view => displayed.push(view), snapshot => contacts.push(snapshot), error => errors.push(error))
+  async function configure(index, override = {}) {
+    const { frame, parameters, resolve } = calls[index]
+    resolve({ ...await initial.configure(frame, parameters), ...override })
+    await Promise.resolve()
+  }
   async function reply(index, version, flags = {}) {
     const { frame, resolve } = calls[index]
     resolve({ ...frame, contact: false, ...flags, snapshot: { ...frame.snapshot, ...version } })
     await Promise.resolve()
   }
-  return { ...channel, calls, displayed, contacts, errors, reply }
+  return { ...channel, calls, displayed, contacts, errors, reply, configure }
 }
 
 test('one tick in flight, seek bursts coalesce and stale displays stay suppressed', async () => {
@@ -99,7 +106,7 @@ test('one tick in flight, seek bursts coalesce and stale displays stay suppresse
   await c.reply(1, { generation: 1, sequence: 0 })
   assert.deepEqual(c.calls[2].command, seek(0.5))
   await c.reply(2, { generation: 2, sequence: 0, time_s: 0.5 })
-  assert.deepEqual(c.displayed.map(f => f.snapshot.time_s), [0.5])
+  assert.deepEqual(c.displayed.map(view => view.frame.snapshot.time_s), [0.5])
 })
 
 test('late contact survives pause, reset twice and replay without repainting a stale frame', async () => {
@@ -143,4 +150,126 @@ test('invalid playback metadata cannot change the accepted state', async () => {
   await c.reply(0, { sequence: 1 }, { rate: Infinity })
   assert.equal(c.displayed.length, 0)
   assert.equal(c.errors.length, 1)
+})
+
+test('scaled preview keeps exact landmarks and a physical quarter-second trail', async () => {
+  const p = preview(raw)
+  let worst = 0
+  for (const [location, g] of [['earth', 9.81], ['moon', 1.62], ['mars', 3.71]]) {
+    for (let h = 1; h <= 50; h++) {
+      const parameters = { height_m: h, location }
+      const view = await p.configure(p.frame, parameters)
+      checkOpening(view, parameters, p.frame)
+      const { frame, duration_s: t, trajectory, trail } = view
+      const expected = Math.sqrt(2 * h / g)
+      assert.equal(rangeTime(Number(t.toPrecision(15)), t), t)
+      assert.equal(rangeTime(t - 1e-9, t), t - 1e-9)
+      assert.ok(Math.abs(t - expected) <= 1e-12 + 1e-12 * expected)
+      assert.equal(trajectory.length, 288)
+      assert.equal(view.gravity_m_s2, g)
+      assert.equal(frame.snapshot.height_m, h)
+      const half = await p.send(frame, seek(t / 2))
+      assert.ok(Math.abs(half.snapshot.height_m - 0.75 * h) < 1e-12)
+      assert.equal(half.snapshot.time_s, t / 2)
+      const last = await p.send(frame, seek(t))
+      assert.equal(last.snapshot.height_m, 0)
+      assert.equal(last.contact, false)
+      assert.ok(Math.abs(last.snapshot.velocity_m_s + Math.sqrt(2 * h * g)) < 1e-12)
+      const bound = (h / 40) * 9.81 * 0.01 ** 2 / 8
+      for (const time of [trajectory[1].time_s / 2, t * 0.4137, t - 0.0001, ...(h === 40 ? [1] : [])]) {
+        const { snapshot, contact } = await p.send(frame, seek(time))
+        assert.ok(!contact && snapshot.height_m > 0)
+        const error = Math.abs(snapshot.height_m - (h - g * time ** 2 / 2))
+        worst = Math.max(error, worst)
+        assert.ok(error <= bound + 1e-12 && error <= 0.00016)
+        assert.ok(Math.abs(snapshot.velocity_m_s + g * time) < 1e-12)
+      }
+      assert.equal(trail.length, Math.ceil(t * 4))
+      trail.forEach((point, i) => {
+        assert.equal(point.time_s, i / 4)
+        assert.ok(Math.abs(point.height_m - (h - g * point.time_s ** 2 / 2)) <= 0.00016)
+      })
+      let current = frame
+      for (let i = 1; i <= 82; i++) {
+        current = await p.send(current, action('step'))
+        assert.equal(current.contact, i === Math.ceil(expected * 10))
+      }
+      assert.equal(current.snapshot.time_s, t)
+      assert.equal((await p.send(current, action('replay'))).snapshot.height_m, h)
+    }
+  }
+  console.log('Maximum off-grid preview height error (m)', worst)
+})
+
+test('interleaved edits preserve the last height and location and suppress late playback', async () => {
+  const c = delayed()
+  c.request(action('play'))
+  await c.reply(0, { sequence: 1 }, { playing: true, rate: 2 })
+  assert.equal(c.change({ location: 'earth' }), false)
+  assert.equal(c.change({ height_m: 40 }), false)
+  c.request(action('tick'))
+  c.change({ location: 'moon' })
+  for (let height_m = 2; height_m <= 50; height_m++) c.change({ height_m })
+  assert.equal(c.calls.length, 2)
+  await c.reply(1, { sequence: 2, time_s: 1, height_m: 35.095, velocity_m_s: -9.81 })
+  assert.deepEqual(c.calls[2].parameters, { height_m: 50, location: 'moon' })
+  c.change({ height_m: 15 })
+  c.change({ location: 'mars' })
+  c.change({ height_m: 1 })
+  await c.configure(2)
+  assert.equal(c.displayed.length, 1)
+  assert.deepEqual(c.calls[3].parameters, { height_m: 1, location: 'mars' })
+  await c.configure(3)
+  const { parameters, frame, trajectory, duration_s } = c.displayed[1]
+  assert.deepEqual(parameters, c.calls[3].parameters)
+  assert.equal(trajectory[0].height_m, 1)
+  assert.equal(trajectory.at(-1).time_s, duration_s)
+  assert.equal(frame.snapshot.generation, 2)
+  assert.equal(frame.snapshot.sequence, 0)
+  assert.equal(frame.snapshot.height_m, 1)
+  assert.equal(frame.rate, 2)
+  assert.ok(!frame.playing && !frame.contact)
+  assert.deepEqual(c.contacts, [])
+  assert.deepEqual(c.errors, [])
+})
+
+test('Earth to Moon to Earth publishes only a fresh Earth generation', async () => {
+  const c = delayed()
+  c.change({ location: 'moon' })
+  c.change({ location: 'earth' })
+  await c.configure(0)
+  assert.equal(c.displayed.length, 0)
+  await c.configure(1)
+  assert.equal(c.displayed.length, 1)
+  assert.equal(c.displayed[0].frame.snapshot.generation, 2)
+  assert.equal(c.displayed[0].duration_s, end)
+  assert.equal(c.displayed[0].parameters.location, 'earth')
+  c.request(action('reset'))
+  await c.reply(2, { generation: 3 })
+  c.request(action('tick'))
+  await c.reply(3, { generation: 2, sequence: 300 })
+  assert.equal(c.displayed.length, 2)
+  assert.equal(c.errors.length, 1)
+})
+
+test('old releases, mismatched curves and failed configurations cannot replace the view', async () => {
+  for (const fault of ['generation', 'curve', 'parameters', 'error', 'closed']) {
+    const c = delayed()
+    c.request(action('reset'))
+    await c.reply(0, { generation: 1 })
+    c.change({ location: 'moon' })
+    const old = preview(raw)
+    if (fault === 'error') {
+      c.calls[1].reject(new Error('Native failure'))
+      await Promise.resolve()
+    } else {
+      if (fault === 'closed') c.close()
+      await c.configure(1, {
+        generation: { frame: old.frame }, curve: { trajectory: old.trajectory },
+        parameters: { parameters: old.parameters }, closed: {},
+      }[fault])
+    }
+    assert.equal(c.displayed.length, 1)
+    assert.equal(c.errors.length, fault === 'closed' ? 0 : 1)
+  }
 })

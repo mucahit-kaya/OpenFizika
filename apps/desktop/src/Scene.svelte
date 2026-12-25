@@ -1,11 +1,10 @@
 <script lang="ts">
   import type { Sample } from './playback'
-  import { format, text } from './text'
+  import { format, text, tickLabel, ticks } from './text'
 
-  let { samples, startHeight, maxSpeed, sample, vector, trail, guide }: {
-    samples: Sample[]
+  let { trace, startHeight, sample, vector, trail, guide }: {
+    trace: Sample[]
     startHeight: number
-    maxSpeed: number
     sample: Sample
     vector: boolean
     trail: boolean
@@ -20,10 +19,11 @@
   const y = (h: number) => bottom - (h / startHeight) * (bottom - top)
   const ballY = $derived(y(sample.height_m))
   const radius = $derived(width < 400 ? 14 : 18)
-  const trace = $derived(samples.filter(s => Number.isInteger(s.time_s * 4)))
-  const scale = Array.from({ length: 9 }, (_, i) => i * 5)
-  // Keep the tip level with the ball. Only the shaft encodes speed, never distance to ground.
-  const length = $derived(Math.abs(sample.velocity_m_s) / maxSpeed * (bottom - top) * 0.26)
+  const intervals = $derived(startHeight % 8 === 0 && bottom - top >= 270 ? 8 : 4)
+  const scale = $derived(ticks(startHeight, intervals))
+  const marks = $derived(ticks(startHeight, intervals * 5))
+  // The ruler rescales with height. The arrow always uses 26% of its span per 28 m/s.
+  const length = $derived(Math.abs(sample.velocity_m_s) / 28 * (bottom - top) * 0.26)
   const head = $derived(Math.min(6, length))
 </script>
 
@@ -41,13 +41,13 @@
   </defs>
 
   {#each scale as h, i}
-    <line x1="62" x2={width - 16} y1={y(h)} y2={y(h)}
+    <line x1="84" x2={width - 16} y1={y(h)} y2={y(h)}
       stroke="var(--of-secondary)" stroke-opacity={i % 2 ? 0.12 : 0.23} stroke-dasharray="3 5" />
-    <text x="50" y={y(h) + 5} text-anchor="end">{h} m</text>
+    <text x="76" y={y(h) + 5} text-anchor="end">{tickLabel(h)} m</text>
   {/each}
-  <line x1="62" x2="62" y1={top} y2={bottom} stroke="var(--of-secondary)" />
-  {#each Array(41) as _, h}
-    <line x1="62" x2={h % 5 === 0 ? 75 : 68} y1={y(h)} y2={y(h)} stroke="var(--of-secondary)" />
+  <line x1="84" x2="84" y1={top} y2={bottom} stroke="var(--of-secondary)" />
+  {#each marks as h, i}
+    <line x1="84" x2={i % 5 === 0 ? 97 : 90} y1={y(h)} y2={y(h)} stroke="var(--of-secondary)" />
   {/each}
 
   <g transform="translate(0 {bottom + radius})">
@@ -58,7 +58,7 @@
   </g>
 
   {#if guide}
-    <line x1="62" x2={x} y1={ballY} y2={ballY} stroke="var(--of-position)" stroke-dasharray="6 4" stroke-width="1.8" />
+    <line x1="84" x2={x} y1={ballY} y2={ballY} stroke="var(--of-position)" stroke-dasharray="6 4" stroke-width="1.8" />
     <text class="altitude" x={x + radius + 16} y={ballY + 5}>{format(sample.height_m)} m</text>
   {/if}
   {#if trail}

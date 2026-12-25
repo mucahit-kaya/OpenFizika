@@ -101,9 +101,25 @@ main { container: lab / inline-size; }
 .settings, .caption, .actions button { hyphens: auto; overflow-wrap: anywhere; }
 .settings section { padding: var(--of-inset); container-type: inline-size; }
 .settings section + section { border-left: 1px solid var(--of-divider); }
-.settings h2 { margin-bottom: 18px; }
-.settings dl { display: grid; gap: 15px; }
+.settings h2 { margin-bottom: 10px; }
+.settings dl { display: grid; gap: 6px; margin-top: 10px; }
 .settings dl div { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.conditions label, .bounds, .stepper, .locations {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.conditions label { flex-wrap: wrap; }
+.conditions strong { font-size: 1.15em; }
+.stepper { margin-top: 4px; }
+.bounds {
+  margin: -4px calc(var(--of-hit) + 8px) 7px;
+  font-size: .8em;
+  color: var(--of-secondary);
+}
+.locations { gap: 4px; margin-top: 5px; align-items: stretch; }
+.locations button { flex: 1; padding-inline: 3px; }
 dt { color: var(--of-secondary); }
 dd { font-weight: 600; }
 .rates {
@@ -203,7 +219,8 @@ input[type=range] {
       min-height: min(840px, 100dvh - var(--bar) - 86px);
     }
     .settings { display: block; }
-    .settings section { padding: 22px 18px; }
+    .settings section { padding: var(--of-inset); }
+    .experiment, .measurements { max-height: max(580px, min(840px, 100dvh - var(--bar) - 86px)); }
     .settings section + section { border-left: 0; border-top: 1px solid var(--of-divider); }
     .measurements { padding: 20px; gap: 12px; }
   }

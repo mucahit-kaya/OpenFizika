@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Sample } from './playback'
-  import { format, formatTime, text } from './text'
+  import { format, formatTime, text, tickLabel, ticks } from './text'
 
   let { samples, duration, quantity, sample, maximum, unit }: {
     samples: Sample[]
@@ -13,14 +13,15 @@
 
   let width = $state(300)
   let height = $state(160)
-  const left = 52
-  const top = 12
-  const right = $derived(width - 22)
-  const bottom = $derived(height - 43)
+  const left = 62
+  const top = 19
+  const right = $derived(width - 26)
+  const bottom = $derived(height - 54)
   const value = (s: Sample) => quantity === 'height' ? s.height_m : Math.abs(s.velocity_m_s)
   const x = (t: number) => left + (t / duration) * (right - left)
   const y = (v: number) => bottom - (v / maximum) * (bottom - top)
-  const ticks = $derived(quantity === 'height' ? [0, 10, 20, 30, maximum] : [0, 10, 20, maximum])
+  const vertical = $derived(ticks(maximum, bottom - top < 100 ? 2 : 4))
+  const horizontal = $derived(ticks(duration, right - left < 190 ? 2 : 4))
   const curve = $derived(samples.map(s => x(s.time_s) + ',' + y(value(s))).join(' '))
   const cursor = $derived(x(sample.time_s))
   const current = $derived(value(sample))
@@ -37,17 +38,17 @@
       <clipPath id="{quantity}-past"><rect width={cursor} height={height} /></clipPath>
       <clipPath id="{quantity}-future"><rect x={cursor} width={width} height={height} /></clipPath>
     </defs>
-    {#each ticks as tick}
+    {#each vertical as tick}
       <line class="grid" x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
       <text x={left - 8} y={y(tick) + 4} text-anchor="end">
-        {tick === maximum && quantity === 'speed' ? format(tick) : tick}
+        {tickLabel(tick)}
       </text>
     {/each}
-    {#each [0, 1, 2, duration] as t}
+    {#each horizontal as t}
       <line class="grid" x1={x(t)} x2={x(t)} y1={top} y2={bottom} />
-      <text x={x(t)} y={bottom + 17}>{t === duration ? format(t) : t}</text>
+      <text x={x(t)} y={bottom + 22}>{tickLabel(t)}</text>
     {/each}
-    <text x={(left + right) / 2} y={height - 5}>{text.time} (s)</text>
+    <text x={(left + right) / 2} y={height - 7}>{text.time} (s)</text>
     <path d="M {left} {top} V {bottom} H {right}" stroke="var(--of-secondary)" opacity="0.65" fill="none" />
     <g stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="round">
       <polyline points={curve} clip-path="url(#{quantity}-future)" stroke-dasharray="6 4" />

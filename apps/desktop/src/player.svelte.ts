@@ -1,0 +1,151 @@
+import { invoke, isTauri } from '@tauri-apps/api/core'
+import { onDestroy } from 'svelte'
+import {
+  checkOpening, controls, type Action, type Configure, type Frame, type Opening,
+  type Parameters, type Send,
+} from './playback'
+import { text } from './text'
+
+function version({ snapshot }: Frame) {
+  const { run_id, generation, sequence } = snapshot
+  return { run_id, generation, sequence }
+}
+
+const nativeSend: Send = (frame, action) =>
+  invoke('control_drop', { version: version(frame), action })
+
+const nativeConfigure: Configure = (frame, parameters) =>
+  invoke('configure_drop', { version: version(frame), parameters })
+
+async function open(native: boolean) {
+  if (native) {
+    return { ...await invoke<Opening>('open_drop'), send: nativeSend, configure: nativeConfigure }
+  }
+  const { preview } = await import('./data/samples')
+  const csv = await import('./data/earth-40m.csv?raw')
+  return preview(csv.default)
+}
+
+export function createPlayer() {
+  const native = isTauri()
+  let view = $state.raw<Opening>()
+  let error = $state('')
+  let contactId = $state('')
+  let pending = $state(false)
+  let channel: ReturnType<typeof controls> | undefined
+  let animation = 0
+  let destroyed = false
+  let wantsPlay = false
+  let seeking: number | undefined
+  const duration = $derived(view?.duration_s ?? 0)
+  const finished = $derived(view?.frame.snapshot.time_s === duration)
+  const trajectory = $derived(view?.trajectory)
+  const previewTrail = $derived(view?.trail)
+  const trace = $derived(previewTrail ?? trajectory?.filter(s => Number.isInteger(s.time_s * 4)) ?? [])
+
+  function request(action: Action) {
+    cancelAnimationFrame(animation)
+    channel?.request(action)
+  }
+
+  function display(next: Opening) {
+    const { frame } = next
+    if (view?.frame.snapshot.generation !== frame.snapshot.generation && !frame.contact) contactId = ''
+    view = next
+    pending = false
+    seeking = undefined
+    wantsPlay = frame.playing
+    if (frame.playing) {
+      if (document.hidden) pause()
+      else animation = requestAnimationFrame(() => request({ type: 'tick' }))
+    }
+  }
+
+  function pause() {
+    if (!wantsPlay) return
+    wantsPlay = false
+    request({ type: 'pause' })
+  }
+
+  function change(edit: Partial<Parameters>) {
+    if (!channel?.change(edit)) return
+    cancelAnimationFrame(animation)
+    pending = true
+    wantsPlay = false
+    seeking = undefined
+  }
+
+  function fail(reason: unknown) {
+    cancelAnimationFrame(animation)
+    wantsPlay = false
+    error = native ? text.nativeError : text.previewError
+    if (typeof reason === 'string') error += ' ' + reason
+  }
+
+  async function start() {
+    channel?.close()
+    error = ''
+    view = undefined
+    contactId = ''
+    try {
+      const session = await open(native)
+      if (destroyed) return
+      checkOpening(session)
+      channel = controls(session, session.send, session.configure, display, snapshot => {
+        contactId = [snapshot.run_id, snapshot.generation, snapshot.sequence].join('-')
+      }, fail)
+      display(session)
+    } catch (reason) {
+      if (!destroyed) fail(reason)
+    }
+  }
+
+  void start()
+  onDestroy(() => {
+    destroyed = true
+    cancelAnimationFrame(animation)
+    channel?.close()
+  })
+
+  function seek(t: number) {
+    if (pending || !Number.isFinite(t)) return
+    wantsPlay = false
+    seeking = Math.max(0, Math.min(duration, t))
+    request({ type: 'seek', time_s: seeking })
+  }
+
+  return {
+    get source() { return native ? text.nativeSource : text.previewSource },
+    get error() { return error },
+    get frame() { return view?.frame },
+    get parameters() { return view?.parameters },
+    get gravity() { return view?.gravity_m_s2 },
+    get pending() { return pending },
+    get trajectory() { return trajectory ?? [] },
+    get trace() { return trace },
+    get duration() { return duration },
+    get finished() { return finished },
+    get contactId() { return contactId },
+    seek, pause, change, retry: start,
+    adjustHeight(delta: number) {
+      if (channel) change({ height_m: Math.max(1, Math.min(50, channel.desired.height_m + delta)) })
+    },
+    seekBy(delta: number) { seek((seeking ?? view!.frame.snapshot.time_s) + delta) },
+    reset() {
+      wantsPlay = false
+      seeking = 0
+      request({ type: 'reset' })
+    },
+    step() {
+      wantsPlay = false
+      request({ type: 'step' })
+    },
+    setRate(rate: number) { request({ type: 'rate', rate }) },
+    toggle() {
+      if (wantsPlay) return pause()
+      if (document.hidden) return
+      wantsPlay = true
+      request({ type: (seeking ?? view!.frame.snapshot.time_s) === duration ? 'replay' : 'play' })
+    },
+  }
+}

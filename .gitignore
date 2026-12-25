@@ -69,7 +69,6 @@ coverage/
 .#*
 
 # Local notes, test output and backups
-/STEP-04-3.md
 /.codex/
 *.log
 *.log.*

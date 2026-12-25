@@ -3,11 +3,55 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { accepts, checkOpening, controls, rangeTime } from '../build/tests/playback.js'
 import { preview } from '../build/tests/data/samples.js'
+import { formatHeight } from '../build/tests/text.js'
 
 const raw = readFileSync(new URL('../src/data/earth-40m.csv', import.meta.url), 'utf8')
 const end = 2.855686245854129
 const action = type => ({ type })
 const seek = time_s => ({ type: 'seek', time_s })
+
+test('height distinguishes positive sub-centimetre values from signed zero', () => {
+  for (const h of [Number.MIN_VALUE, 0.0048, 0.005, 0.009999999999999998]) {
+    assert.equal(formatHeight(h), '<0.01')
+    assert.equal(formatHeight(h, true), 'less than 0.01')
+  }
+  for (const [h, label] of [[0, '0.00'], [-0, '0.00'], [0.01, '0.01'], [19, '19.00'], [35.095, '35.10']]) {
+    assert.equal(formatHeight(h), label)
+    assert.equal(formatHeight(h, true), label)
+  }
+})
+
+test('19 m Mars preview stays airborne at step 32 and contacts only at step 33', async () => {
+  const p = preview(raw, () => 0)
+  const drop = await p.configure(p.frame, { location: 'mars', height_m: 19 })
+  const t = Math.sqrt(38 / 3.71)
+  const bound = (19 / 40) * 9.81 * 0.01 ** 2 / 8
+  let frame = drop.frame
+  for (let i = 1; i <= 32; i++) {
+    frame = await p.send(frame, action('step'))
+    assert.equal(frame.contact, false)
+  }
+  const s = frame.snapshot
+  assert.ok(Math.abs(s.time_s - 3.2) <= 1e-12 * (1 + 3.2) && s.time_s < drop.duration_s)
+  assert.ok(Math.abs(s.height_m - 0.0048) <= bound)
+  assert.ok(Math.abs(s.velocity_m_s + 11.872) <= 1e-8 + 1e-9 * 11.872)
+  assert.equal(formatHeight(s.height_m), '<0.01')
+  const hit = await p.send(frame, action('step'))
+  assert.ok(hit.contact && !hit.playing)
+  assert.equal(hit.snapshot.sequence, 33)
+  assert.ok(Math.abs(hit.snapshot.time_s - t) <= 1e-12 * (1 + t))
+  assert.equal(hit.snapshot.height_m, 0)
+  assert.equal(formatHeight(hit.snapshot.height_m), '0.00')
+  const later = await p.send(hit, action('step'))
+  assert.equal(later.contact, false)
+  assert.equal(later.snapshot.velocity_m_s, hit.snapshot.velocity_m_s)
+  const replay = await p.send(later, action('replay'))
+  assert.ok(replay.playing && !replay.contact)
+  assert.equal(formatHeight(replay.snapshot.height_m), '19.00')
+  const silent = await p.send(replay, seek(drop.duration_s))
+  assert.ok(!silent.playing && !silent.contact)
+  assert.equal(formatHeight(silent.snapshot.height_m), '0.00')
+})
 
 test('only trusted interval changes establish a generation, ordinary sequences can skip', () => {
   const v = { run_id: 1, generation: 4, sequence: 10 }
@@ -271,5 +315,51 @@ test('old releases, mismatched curves and failed configurations cannot replace t
     }
     assert.equal(c.displayed.length, 1)
     assert.equal(c.errors.length, fault === 'closed' ? 0 : 1)
+  }
+})
+
+test('invalid initial physics or unknown requested location cannot open a view', () => {
+  const opening = preview(raw)
+  assert.throws(() => checkOpening({ ...opening, gravity_m_s2: 1.62 }))
+  const parameters = { height_m: 40, location: 'venus' }
+  assert.throws(() => checkOpening({ ...opening, parameters }, parameters))
+})
+
+test('inconsistent lunar configurations fail once without publishing and can be retried', async t => {
+  const earth = preview(raw)
+  const parameters = { height_m: 40, location: 'moon' }
+  const moon = await earth.configure(earth.frame, parameters)
+  checkOpening(moon, parameters, earth.frame)
+  const mutate = field => moon.trajectory.map((p, i) =>
+    i === 100 ? { ...p, [field]: p[field] + 0.00001 } : p)
+  const faults = {
+    'Earth duration and curve with lunar metadata': {
+      duration_s: earth.duration_s, trajectory: earth.trajectory,
+    },
+    'wrong positive gravity': { gravity_m_s2: 3.71 },
+    'interior height': { trajectory: mutate('height_m') },
+    'interior signed velocity': { trajectory: mutate('velocity_m_s') },
+    'invalid duration': { duration_s: NaN },
+    'stretched duration and timestamps': {
+      duration_s: moon.duration_s * 1.01,
+      trajectory: moon.trajectory.map(p => ({ ...p, time_s: p.time_s * 1.01 })),
+    },
+  }
+  for (const [name, fault] of Object.entries(faults)) {
+    await t.test(name, async () => {
+      const c = delayed()
+      c.change(parameters)
+      await c.configure(0, fault)
+      assert.equal(c.displayed.length, 0)
+      assert.equal(c.contacts.length, 0)
+      assert.equal(c.errors.length, 1)
+      c.request(action('play'))
+      assert.equal(c.calls.length, 1)
+      const retry = delayed()
+      retry.change(parameters)
+      await retry.configure(0)
+      assert.deepEqual(retry.displayed, [moon])
+      assert.equal(retry.errors.length, 0)
+    })
   }
 })

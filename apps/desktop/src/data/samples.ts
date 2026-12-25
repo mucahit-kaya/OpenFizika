@@ -1,4 +1,4 @@
-import type { Action, Configure, Opening, Parameters, Sample, Send } from '../playback'
+import { gravity, type Action, type Configure, type Opening, type Parameters, type Sample, type Send } from '../playback.js'
 
 export function readSamples(raw: string): Sample[] {
   const [header, ...rows] = raw.trim().split(/\r?\n/)
@@ -44,9 +44,9 @@ export function interpolate(samples: Sample[], time: number): Sample {
 // Similarity scaling is specific to release from rest under uniform gravity
 // without drag. Always scale the original fixture, never a previous preview.
 function scaled(reference: Sample[], parameters: Parameters, generation: number, rate: number): Opening {
-  const gravity_m_s2 = { earth: 9.81, moon: 1.62, mars: 3.71 }[parameters.location]
+  const gravity_m_s2 = gravity[parameters.location]
   const r = parameters.height_m / 40
-  const k = Math.sqrt(r * 9.81 / gravity_m_s2)
+  const k = Math.sqrt(r * gravity.earth / gravity_m_s2)
   const trajectory = reference.map(p => ({
     time_s: k * p.time_s,
     height_m: r * p.height_m,

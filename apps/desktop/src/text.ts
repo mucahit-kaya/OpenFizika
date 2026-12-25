@@ -49,6 +49,12 @@ const threePlaces = new Intl.NumberFormat('en', { minimumFractionDigits: 3, maxi
 export const format = (value: number) => twoPlaces.format(value)
 export const formatTime = (seconds: number) => threePlaces.format(seconds)
 
+// Keep a positive height distinct from ground even below display precision.
+export function formatHeight(metres: number, spoken = false) {
+  if (metres > 0 && metres < 0.01) return spoken ? 'less than 0.01' : '<0.01'
+  return format(metres === 0 ? 0 : metres)
+}
+
 const axis = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 export const tickLabel = (value: number) => axis.format(value)
 export const ticks = (maximum: number, intervals: number) =>

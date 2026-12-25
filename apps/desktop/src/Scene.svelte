@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Sample } from './playback'
-  import { format, text, tickLabel, ticks } from './text'
+  import { formatHeight, text, tickLabel, ticks } from './text'
 
   let { trace, startHeight, sample, vector, trail, guide }: {
     trace: Sample[]
@@ -28,7 +28,7 @@
 </script>
 
 <svg class="scene" role="img" bind:clientWidth={width} bind:clientHeight={height}
-  aria-label={text.height + ' ' + format(sample.height_m) + ' m, ' + text.velocity + ' ' + sample.velocity_m_s.toFixed(2) + ' m/s'}>
+  aria-label={text.height + ' ' + formatHeight(sample.height_m, true) + ' m, ' + text.velocity + ' ' + sample.velocity_m_s.toFixed(2) + ' m/s'}>
   <defs>
     <radialGradient id="sphere" cx="32%" cy="25%" r="80%">
       <stop stop-color="var(--of-focus)" />
@@ -59,7 +59,7 @@
 
   {#if guide}
     <line x1="84" x2={x} y1={ballY} y2={ballY} stroke="var(--of-position)" stroke-dasharray="6 4" stroke-width="1.8" />
-    <text class="altitude" x={x + radius + 16} y={ballY + 5}>{format(sample.height_m)} m</text>
+    <text class="altitude" x={x + radius + 16} y={ballY + 5}>{formatHeight(sample.height_m)} m</text>
   {/if}
   {#if trail}
     {#each trace as point}

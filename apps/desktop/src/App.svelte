@@ -5,7 +5,7 @@
   } from '@lucide/svelte'
   import { createPlayer } from './player.svelte.js'
   import { rangeTime } from './playback'
-  import { format, formatTime, text } from './text'
+  import { format, formatHeight, formatTime, text } from './text'
   import Scene from './Scene.svelte'
   import Plot from './Plot.svelte'
 
@@ -17,7 +17,6 @@
   const locations = ['earth', 'moon', 'mars'] as const
   const sample = $derived(player.frame?.snapshot)
   const time = $derived(sample && formatTime(sample.time_s))
-  const height = $derived(sample && format(sample.height_m))
   const speed = $derived(sample && format(Math.abs(sample.velocity_m_s)))
   const samples = $derived(player.trajectory)
   const duration = $derived(player.duration)
@@ -130,7 +129,12 @@
       <section class="experiment panel" aria-label={text.experiment}>
         <dl class="compact">
           <div><dt>{text.time}</dt><dd>{time} s</dd></div>
-          <div><dt>{text.height}</dt><dd class="height">{height} m</dd></div>
+          <div>
+            <dt>{text.height}</dt>
+            <dd class="height" aria-label={formatHeight(sample.height_m, true) + ' m'}>
+              {formatHeight(sample.height_m)} m
+            </dd>
+          </div>
           <div><dt>{text.speed}</dt><dd class="speed">{speed} m/s</dd></div>
         </dl>
         <Scene trace={player.trace} {startHeight} {sample} {...overlays} />

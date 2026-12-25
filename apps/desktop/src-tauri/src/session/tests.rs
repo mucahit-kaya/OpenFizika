@@ -377,3 +377,36 @@ fn timeline_endpoint_survives_ipc() {
         }
     }
 }
+
+#[test]
+fn mars_near_ground_is_airborne_until_step_33() {
+    let mut s = start();
+    let now = Instant::now();
+    let parameters = Parameters {
+        height_m: 19,
+        location: Location::Mars,
+    };
+    s.configure(s.snapshot.version, parameters)
+        .unwrap()
+        .unwrap();
+    let end = (38.0_f64 / 3.71).sqrt();
+    let incident = -(38.0_f64 * 3.71).sqrt();
+    for index in 1..=34 {
+        let frame = send(&mut s, Action::Step, now);
+        assert_eq!(frame.snapshot.version.sequence, index);
+        assert_eq!(frame.contact, index == 33);
+        assert!(!frame.playing);
+        let sample = frame.snapshot.sample;
+        match index {
+            32 => {
+                check(sample, 3.2, 0.0048, -11.872);
+                assert!(sample.time_s < s.end && sample.height_m > 0.0);
+            }
+            33 | 34 => {
+                check(sample, end, 0.0, incident);
+                assert_eq!(sample.height_m, 0.0);
+            }
+            _ => {}
+        }
+    }
+}

@@ -7,7 +7,8 @@ export type Sample = Readonly<{
 export type Version = { run_id: number; generation: number; sequence: number }
 export type Snapshot = Sample & Version
 export type Frame = { snapshot: Snapshot; playing: boolean; rate: number; contact: boolean }
-export type Parameters = Readonly<{ height_m: number; location: 'earth' | 'moon' | 'mars' }>
+export const gravity = { earth: 9.81, moon: 1.62, mars: 3.71 } as const
+export type Parameters = Readonly<{ height_m: number; location: keyof typeof gravity }>
 export type Opening = {
   parameters: Parameters
   gravity_m_s2: number
@@ -54,21 +55,46 @@ function same(a: Parameters, b: Parameters) {
   return a.height_m === b.height_m && a.location === b.location
 }
 
+// Check the supplied rows once per opening, independent of their time grid.
+// The optional preview trail contains interpolated points and is not a source curve.
+function validTrajectory(rows: Sample[], height: number, g: number, duration: number) {
+  if (!Number.isFinite(duration) || duration <= 0 || duration >= 8
+      || rows.length < 3 || rows.length > 802) return false
+
+  // Convert the timestamp tolerance in seconds to metres for the gT² residual.
+  const timeTolerance = 1e-12 + 1e-12 * duration
+  if (Math.abs(g * duration * duration - 2 * height) > 2 * g * duration * timeTolerance) return false
+  const first = rows[0]
+  const last = rows[rows.length - 1]
+  if (first.time_s !== 0 || first.height_m !== height || first.velocity_m_s !== 0
+      || last.time_s !== duration || last.height_m !== 0 || last.velocity_m_s >= 0) return false
+
+  let halfway = false
+  for (const [i, row] of rows.entries()) {
+    const { time_s: t, height_m: h, velocity_m_s: v } = row
+    if (!validPoint(row) || (i > 0 && t <= rows[i - 1].time_s)) return false
+    if (t < duration && h === 0) return false
+    if (Math.abs(v + g * t) > 1e-8 + 1e-9 * g * t) return false // m/s
+    if (Math.abs(h - height - v * t / 2) > 1e-8 + 1e-9 * h) return false // m
+    if (t === duration / 2) {
+      const expected = 0.75 * height
+      halfway = Math.abs(h - expected) <= 1e-8 + 1e-9 * expected
+    }
+  }
+  return halfway
+}
+
 export function checkOpening(
   { parameters, gravity_m_s2, duration_s, trajectory, frame }: Opening,
   expected: Parameters = { height_m: 40, location: 'earth' },
   previous?: Frame,
 ) {
   const { snapshot } = frame
-  const end = trajectory.at(-1)
   if (!same(parameters, expected) || !Number.isInteger(parameters.height_m)
       || parameters.height_m < 1 || parameters.height_m > 50
-      || !Number.isFinite(gravity_m_s2) || gravity_m_s2 <= 0
-      || trajectory.length < 3 || trajectory.length > 802 || trajectory[0].time_s !== 0
-      || trajectory[0].height_m !== parameters.height_m || trajectory[0].velocity_m_s !== 0
-      || !trajectory.every((p, i) => validPoint(p) && (!i || p.time_s > trajectory[i - 1].time_s))
-      || !trajectory.some(p => p.time_s === duration_s / 2)
-      || !end || end.time_s !== duration_s || end.height_m !== 0 || end.velocity_m_s >= 0
+      || typeof parameters.location !== 'string' || !Object.hasOwn(gravity, parameters.location)
+      || gravity_m_s2 !== gravity[parameters.location]
+      || !validTrajectory(trajectory, parameters.height_m, gravity_m_s2, duration_s)
       || !Number.isSafeInteger(snapshot.run_id) || snapshot.run_id < 1
       || snapshot.sequence !== 0 || snapshot.time_s !== 0 || snapshot.velocity_m_s !== 0
       || snapshot.height_m !== parameters.height_m || frame.playing || frame.contact || !validFrame(frame)

@@ -1,6 +1,7 @@
 // Keep Tab and Shift+Tab inside the native dialog, including at the browser chrome.
 export function containTab(event: KeyboardEvent) {
-  if (event.key !== 'Tab' || !(event.currentTarget instanceof HTMLDialogElement)) return
+  // WebKitGTK can report Shift+Tab as key "Unidentified" with code "Tab".
+  if ((event.key !== 'Tab' && event.code !== 'Tab') || !(event.currentTarget instanceof HTMLDialogElement)) return
   const targets = event.currentTarget.querySelectorAll<HTMLElement>('button, [tabindex="0"]')
   const first = targets[0]
   const last = targets[targets.length - 1]

@@ -264,3 +264,109 @@ test('native opens are serialized across experiments and recover after failure',
   assert.equal(await last, 3)
   assert.deepEqual(order, ['drop', 'swing', 'retry'])
 })
+
+test('zero restores the last accepted signed release, even at a moving zero crossing', async () => {
+  const t = trial()
+  for (const degrees of [-60, 1, 60, -1]) {
+    t.channel.configure(pendulumParameters(1, degrees, 'earth'))
+    await flush()
+    await t.send('seek', { time_s: t.view.period_s / 4 })
+    close(t.view.frame.snapshot.angle_rad, 0, 1e-12)
+    for (const location of ['earth', 'moon']) {
+      t.channel.configure(pendulumParameters(2, 0, location))
+      await flush()
+      await t.send('step')
+      assert.equal(t.channel.restoreDegrees, degrees)
+    }
+    const restored = pendulumParameters(2, t.channel.restoreDegrees, 'moon')
+    t.channel.configure(restored)
+    await flush()
+    assert.deepEqual(t.view.parameters, restored)
+    assert.equal(t.view.frame.snapshot.time_s, 0)
+  }
+  assert.deepEqual(t.errors, [])
+  assert.equal(trial().channel.restoreDegrees, 30)
+})
+
+test('superseded and rejected configurations cannot change the remembered release', async () => {
+  const gate = Promise.withResolvers()
+  const t = trial(api => ({ ...api, async configure(...args) {
+    await gate.promise
+    const next = await api.configure(...args)
+    if (args[1].length_m === 2) next.frame.snapshot.angle_rad = 7
+    return next
+  } }))
+  t.channel.configure(pendulumParameters(1, -60, 'earth'))
+  t.channel.configure(pendulumParameters(1, 0, 'earth'))
+  assert.equal(t.channel.restoreDegrees, 30)
+  gate.resolve()
+  await flush()
+  assert.equal(t.view.period_s, null)
+  assert.equal(t.channel.restoreDegrees, 30)
+  t.channel.configure(pendulumParameters(2, 10, 'earth'))
+  await flush()
+  assert.equal(t.errors.length, 1)
+  assert.equal(t.channel.restoreDegrees, 30)
+})
+
+for (const delayed of ['play', 'tick', 'window']) {
+  test('one guide pause waits behind a delayed ' + delayed + ' and preserves the accepted window', async () => {
+    const gate = Promise.withResolvers(), commands = []
+    const t = trial(api => ({
+      ...api,
+      async control(v, action) {
+        commands.push(action.type)
+        const reply = await api.control(v, action)
+        if (action.type === delayed) await gate.promise
+        return reply
+      },
+      async window(...args) {
+        const reply = await api.window(...args)
+        await gate.promise
+        return reply
+      },
+    }))
+    assert.equal(t.channel.pause(), false)
+    assert.deepEqual(commands, [])
+    await t.send('play')
+    if (delayed !== 'play') {
+      t.set(delayed === 'window' ? 20.25 : .25)
+      await t.send('tick')
+    }
+    const before = t.view
+    assert.equal(t.channel.pause(), true)
+    assert.equal(t.channel.pause(), false)
+    assert.equal(t.view, before)
+    gate.resolve()
+    await flush()
+    assert.equal(t.channel.pause(), false)
+    assert.deepEqual(commands, delayed === 'play' ? ['play', 'pause'] : ['play', 'tick', 'pause'])
+    assert.notEqual(t.view.frame, before.frame)
+    assert.equal(t.view.frame.playing, false)
+    assert.equal(t.view.frame.snapshot.time_s, delayed === 'play' ? 0 : delayed === 'window' ? 20.25 : .25)
+    if (delayed === 'window') assert.equal(t.view.window.start_s, 10)
+    else assert.equal(t.view.window, before.window)
+    assert.deepEqual(t.errors, [])
+  })
+}
+
+test('a failed or disposed guide pause cannot publish a successful pause', async () => {
+  for (const dispose of [false, true]) {
+    const gate = Promise.withResolvers()
+    const t = trial(api => ({ ...api, async control(v, action) {
+      if (action.type === 'pause') await gate.promise
+      return api.control(v, action)
+    } }))
+    await t.send('play')
+    assert.equal(t.channel.pause(), true)
+    if (dispose) {
+      t.channel.close()
+      gate.resolve()
+    } else gate.reject(new Error('Pause failed'))
+    await flush()
+    assert.equal(t.errors.length, dispose ? 0 : 1)
+    assert.equal(t.views.length, 1)
+    assert.equal(t.view.frame.playing, true)
+    assert.equal(t.channel.pause(), false)
+  }
+})

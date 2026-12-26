@@ -266,6 +266,9 @@ input[type=range] {
   .board { width: var(--of-hit); padding-inline: 0; }
   .title { margin-left: 0; padding-left: 0; border: 0; }
 }
+@container toolbar (max-width: 17em) {
+  .toolbar h1 { font-size: 1em; }
+}
 @media (max-width: 499px) {
   :root { --bar: calc(2 * var(--of-hit) + 24px); }
   .toolbar {
@@ -330,7 +333,6 @@ input[type=range] {
   .toolbar .board { width: var(--of-hit); padding-inline: 0; }
 }
 @media (max-width: 499px) {
-  .toolbar:not(:has(.guide-trigger)) .title { grid-column: 2 / -1; }
   .toolbar .board { width: auto; }
   .toolbar .board span { display: inline; }
 }

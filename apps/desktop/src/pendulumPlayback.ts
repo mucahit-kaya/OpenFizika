@@ -166,6 +166,8 @@ export function connect(opening: Opening, api: Transport, preview: boolean,
   frozen: () => Curve | undefined = () => undefined) {
   let current = opening
   let desired = opening.parameters
+  let wantsPlay = opening.frame.playing
+  let lastRelease = opening.parameters.initial_angle_rad
   let closed = false, busy = false
   let clearTrail = false
   const queue: Command[] = []
@@ -186,6 +188,9 @@ export function connect(opening: Opening, api: Transport, preview: boolean,
         }
         clearTrail ||= cmd.type === 'configure' || cmd.type === 'reset' || cmd.type === 'seek'
         if (!closed && !queue.length) {
+          // Only a published configuration can become the restore target.
+          const release = current.parameters.initial_angle_rad
+          if (release !== 0) lastRelease = release
           display(current, clearTrail)
           clearTrail = false
         }
@@ -198,6 +203,8 @@ export function connect(opening: Opening, api: Transport, preview: boolean,
 
   function send(command: Command) {
     if (closed || (busy && command.type === 'tick')) return
+    // Track intent even while a Play acknowledgement or a window is in flight.
+    if (command.type !== 'tick' && command.type !== 'rate') wantsPlay = command.type === 'play'
     if ((command.type === 'configure' || command.type === 'seek') && queue.at(-1)?.type === command.type) queue.pop()
     queue.push(command)
     void drain()
@@ -205,6 +212,13 @@ export function connect(opening: Opening, api: Transport, preview: boolean,
   return {
     send,
     get desired() { return desired },
+    get wantsPlay() { return !closed && wantsPlay },
+    get restoreDegrees() { return Math.round(lastRelease * 180 / Math.PI) },
+    pause() {
+      if (closed || !wantsPlay) return false
+      send({ type: 'pause' })
+      return true
+    },
     configure(p: PendulumParameters) {
       if (sameSettings(desired, p)) return false
       desired = p

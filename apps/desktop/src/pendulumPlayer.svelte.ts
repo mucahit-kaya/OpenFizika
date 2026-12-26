@@ -27,7 +27,7 @@ export function pendulumPlayer() {
   let pending = $state(false)
   let trailStart = $state(0)
   let channel: ReturnType<typeof connect> | undefined
-  let animation = 0, disposed = false, wantsPlay = false
+  let animation = 0, disposed = false
   let runId: number | undefined
   let seeking: number | undefined
   let frozen: Opening['window'] | undefined
@@ -35,6 +35,7 @@ export function pendulumPlayer() {
   function release() {
     cancelAnimationFrame(animation)
     channel?.close()
+    channel = undefined
     frozen = undefined
     if (native && runId !== undefined) void invoke('close_experiment', { runId }).catch(() => {})
     runId = undefined
@@ -42,7 +43,6 @@ export function pendulumPlayer() {
 
   function fail(reason: unknown) {
     release()
-    wantsPlay = false
     error = (reason instanceof Error ? reason.message : reason) === 'pendulum_range'
       ? 'range' : native ? 'nativeError' : 'previewError'
   }
@@ -53,9 +53,10 @@ export function pendulumPlayer() {
   }
 
   function pause() {
-    if (!wantsPlay) return
-    wantsPlay = false
-    request({ type: 'pause' })
+    if (!channel?.pause()) return
+    cancelAnimationFrame(animation)
+    // A queued Play may still have the original paused frame on screen.
+    return view?.frame
   }
 
   function display(next: Opening, clearTrail: boolean) {
@@ -63,8 +64,7 @@ export function pendulumPlayer() {
     if (clearTrail) trailStart = next.frame.snapshot.time_s
     pending = false
     seeking = undefined
-    wantsPlay = next.frame.playing
-    if (wantsPlay) {
+    if (next.frame.playing) {
       if (document.hidden) pause()
       else animation = requestAnimationFrame(() => request({ type: 'tick' }))
     }
@@ -99,13 +99,11 @@ export function pendulumPlayer() {
     cancelAnimationFrame(animation)
     pending = true
     frozen = undefined
-    wantsPlay = false
     seeking = undefined
   }
 
   function seek(t: number) {
     if (!view || pending) return
-    wantsPlay = false
     seeking = t
     request({ type: 'seek', time_s: t })
   }
@@ -117,6 +115,7 @@ export function pendulumPlayer() {
     get trailStart() { return trailStart },
     get error() { return error },
     get pending() { return pending },
+    get restoreDegrees() { return channel?.restoreDegrees },
     adjust(key: 'length' | 'degrees', delta: number) {
       if (!channel) return
       const p = channel.desired
@@ -130,12 +129,11 @@ export function pendulumPlayer() {
       seek(Math.min(view.window.end_s, Math.max(view.window.start_s, t)))
     },
     setRate(rate: number) { request({ type: 'rate', rate }) },
-    step() { wantsPlay = false; request({ type: 'step' }) },
-    reset() { frozen = undefined; wantsPlay = false; seeking = 0; request({ type: 'reset' }) },
+    step() { request({ type: 'step' }) },
+    reset() { frozen = undefined; seeking = 0; request({ type: 'reset' }) },
     toggle() {
-      if (wantsPlay) return pause()
+      if (channel?.wantsPlay) return pause()
       if (document.hidden) return
-      wantsPlay = true
       request({ type: 'play' })
     },
   }

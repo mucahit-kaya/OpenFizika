@@ -97,6 +97,9 @@
   @media (max-width: 480px) {
     h2 :global(svg) { display: none; }
   }
+  @media (max-width: 390px) {
+    h2 { font-size: 1em; }
+  }
   .body {
     overflow-y: auto;
     overscroll-behavior: contain;

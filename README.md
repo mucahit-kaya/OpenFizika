@@ -23,14 +23,17 @@ Use **Landscape** under **Display** to show or hide the illustrative background.
 Choose Türkçe, English or Deutsch on first launch. Use the language button
 next to the theme button to switch languages without interrupting playback.
 
-Open the book beside **Free fall** for three optional [guided activities](docs/education/free-fall.md).
-Opening the guide pauses a running drop. Return to the experiment and select
-**Play** to continue.
-
 In **Simple pendulum**, choose a length, release angle and location.
 **First crossing** pauses at the first passage through the lowest point.
 Compare the angle and signed angular velocity on the two graphs. The arrow
-shows tangential velocity. At 0° the bob stays still and has no measured period.
+shows tangential velocity. Released from rest at 0°, the bob stays still
+and has no measured period. **Restore angle** recalls the last nonzero release.
+
+Open the book beside either experiment for three optional activities.
+Predict, try the controls, then reopen the same activity to reveal the explanation.
+Opening the guide pauses playback. Return to the experiment and select **Play**
+to resume. Teacher notes cover [Free fall](docs/education/free-fall.md)
+and [Simple pendulum](docs/education/simple-pendulum.md).
 
 The desktop computes each state in C++. The labelled browser preview
 interpolates [offline samples](apps/desktop/src/data/README.md) from a

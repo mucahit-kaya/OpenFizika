@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Activity, Clock3, Eye, Gauge, Minus, Plus, SlidersHorizontal, Timer } from '@lucide/svelte'
+  import { Activity, BookOpen, Clock3, Eye, Gauge, Minus, Plus, SlidersHorizontal, Timer } from '@lucide/svelte'
   import type { ViewProps } from './LabShell.svelte'
   import { locations } from './locations'
   import { pendulumTitle } from './experiments'
@@ -7,6 +7,10 @@
   import { pendulumText } from './pendulumText'
   import { peakSpeed, signedDomain } from './pendulum'
   import { pendulumPlayer } from './pendulumPlayer.svelte'
+  import type { Frame } from './pendulumPlayback'
+  import { guide } from './guide'
+  import type { PendulumActivity } from './pendulumGuide'
+  import PendulumGuide from './PendulumGuide.svelte'
   import PendulumScene from './PendulumScene.svelte'
   import PlaybackBar from './PlaybackBar.svelte'
   import ScientificPlot from './ScientificPlot.svelte'
@@ -23,7 +27,13 @@
   const periodText = $derived(period ? formatTime(period) + ' s' : labels.equilibrium)
   const degrees = (a: number) => a * 180 / Math.PI
   const release = $derived(Math.round(degrees(p?.initial_angle_rad ?? 0)))
-  let restore = $state(30)
+  const target = $derived(release ? 0 : player.restoreDegrees)
+  const targetText = $derived((target && target > 0 ? '+' : '') + target + '°')
+  const shortcut = $derived(release ? labels.zero : labels.restore + ' · ' + targetText)
+  let guideButton: HTMLButtonElement
+  let guideOpen = $state(false)
+  let activity = $state<PendulumActivity>('length')
+  let interrupted = $state.raw<Frame>()
   const overlays = $state({ arc: true, vector: true, trail: true, landscape: true })
   const keys = ['arc', 'vector', 'trail', 'landscape'] as const
   const range = $derived(view?.window)
@@ -40,15 +50,34 @@
     return rows.slice(Math.max(0, i - 14), i).filter(row => row.time_s >= after && row.time_s < s!.time_s)
   })
 
-  function equilibrium() {
-    if (release) restore = release
-    player.change({ degrees: release ? 0 : restore })
+  function openGuide() {
+    if (guideOpen || document.querySelector('dialog[open]')) return
+    interrupted = player.pause()
+    guideOpen = true
+  }
+
+  function closeGuide() {
+    guideOpen = false
+    interrupted = undefined
+    if (guideButton?.isConnected && document.activeElement !== guideButton) guideButton.focus({ preventScroll: true })
   }
 </script>
 
 <svelte:document onvisibilitychange={() => { if (document.hidden) player.pause() }} />
 
-{@render layout(content, player.preview ? { label: text.preview, description: labels.preview } : undefined)}
+{#snippet tools()}
+  <button bind:this={guideButton} class="guide-trigger icon" aria-haspopup="dialog"
+    aria-label={guide[locale].title} title={guide[locale].title} onclick={openGuide}>
+    <BookOpen />
+  </button>
+{/snippet}
+
+{@render layout(content, player.preview ? { label: text.preview, description: labels.preview } : undefined, tools)}
+
+{#if guideOpen}
+  <PendulumGuide {locale} bind:activity preview={player.preview} close={closeGuide}
+    paused={!!interrupted && !!view && view.frame !== interrupted && !view.frame.playing && !player.error} />
+{/if}
 
 {#snippet slider(key: 'length' | 'degrees', label: string, value: number, min: number, max: number, reading: string)}
   <label for={key}>{label}<strong>{reading}</strong></label>
@@ -81,8 +110,8 @@
           {@render slider('degrees', labels.release, release, -60, 60, (release > 0 ? '+' : '') + release + '°')}
           <div class="angle-bounds">
             <span>−60°</span>
-            <button aria-label={release ? labels.zero : labels.restore} title={release ? labels.zero : labels.restore}
-              onclick={equilibrium}>{release ? 0 : restore}°</button>
+            <button aria-label={shortcut} title={shortcut} disabled={player.pending || target === undefined}
+              onclick={() => player.change({ degrees: target })}>{targetText}</button>
             <span>+60°</span>
           </div>
           <div id="location">{text.location}</div>

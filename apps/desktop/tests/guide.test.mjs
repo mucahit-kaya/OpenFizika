@@ -4,8 +4,28 @@ import test from 'node:test'
 import { preview } from '../build/tests/data/samples.js'
 import { activities, examples, explanation, guide } from '../build/tests/guide.js'
 import { locales } from '../build/tests/locale.js'
+import { containTab } from '../build/tests/dialog.js'
 
 const raw = readFileSync(new URL('../src/data/earth-40m.csv', import.meta.url), 'utf8')
+
+test('guide focus wraps on Tab and on WebKitGTK Shift+Tab without trapping other keys', t => {
+  const first = { focus() { document.activeElement = first } }
+  const last = { focus() { document.activeElement = last } }
+  globalThis.document = { activeElement: first }
+  globalThis.HTMLDialogElement = class {
+    querySelectorAll() { return [first, last] }
+  }
+  t.after(() => { delete globalThis.document; delete globalThis.HTMLDialogElement })
+  let prevented = 0
+  const event = { currentTarget: new HTMLDialogElement(), preventDefault() { prevented++ } }
+  containTab({ ...event, key: 'Unidentified', code: 'Tab', shiftKey: true })
+  assert.equal(document.activeElement, last)
+  containTab({ ...event, key: 'Tab', shiftKey: false })
+  assert.equal(document.activeElement, first)
+  containTab({ ...event, key: 'Unidentified', code: 'KeyA', shiftKey: true })
+  assert.equal(document.activeElement, first)
+  assert.equal(prevented, 2)
+})
 
 function checkCopy(actual, reference) {
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(reference).sort())

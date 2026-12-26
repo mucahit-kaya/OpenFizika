@@ -192,7 +192,7 @@ for (const [locale, height, speed, velocity, time, spoken] of [
   })
 }
 
-test('the pendulum uses its own localized preview, with no free-fall guide or fallback badge', async t => {
+test('the pendulum shows one book, no open guide and only the applicable preview badge', async t => {
   const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
   const { pendulumText } = await vite.ssrLoadModule('/src/pendulumText.ts')
   t.after(() => { delete globalThis.window; delete globalThis.isTauri })
@@ -204,7 +204,38 @@ test('the pendulum uses its own localized preview, with no free-fall guide or fa
       assert.ok(body.includes(pendulumText[locale].loading))
       assert.equal(body.includes(pendulumText[locale].preview), !native)
       assert.equal(body.includes('role="note"'), !native)
-      assert.doesNotMatch(body, /guide-trigger|CSV|class="intro"/)
+      assert.equal(body.match(/guide-trigger/g)?.length, 1)
+      assert.ok(body.includes('aria-label="' + guide[locale].title + '"'))
+      assert.doesNotMatch(body, /id="guide-title"|CSV|class="intro"/)
+    }
+  }
+})
+
+test('the pendulum guide shows just the selected prediction, with source and pause notes when applicable', async () => {
+  const { default: PendulumGuide } = await vite.ssrLoadModule('/src/PendulumGuide.svelte')
+  const { activities, exerciseFor, lessons } = await vite.ssrLoadModule('/src/pendulumGuide.ts')
+  const { pendulumText } = await vite.ssrLoadModule('/src/pendulumText.ts')
+  for (const locale of ['tr', 'en', 'de']) {
+    for (const activity of activities) {
+      for (const preview of [true, false]) {
+        for (const paused of [true, false]) {
+          const props = { locale, activity, preview, paused, close() {} }
+          const { body } = render(PendulumGuide, { props })
+          assert.ok(body.includes(lessons[locale].intro))
+          assert.equal(body.includes(guide[locale].paused), paused)
+          assert.equal(body.includes(pendulumText[locale].preview), preview)
+          assert.doesNotMatch(body, /CSV|role="math"|undefined/)
+          assert.match(body, /aria-expanded="false"/)
+          for (const id of activities) {
+            const item = exerciseFor(locale, id)
+            assert.ok(body.includes(item.title))
+            for (const line of [item.predict, ...item.steps, item.observe]) {
+              assert.equal(body.includes(line), id === activity)
+            }
+            for (const hidden of [item.answer, item.reason, item.transfer]) assert.ok(!body.includes(hidden))
+          }
+        }
+      }
     }
   }
 })

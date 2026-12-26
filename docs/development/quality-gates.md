@@ -68,8 +68,9 @@ days. There is no release job.
 | ubuntu-24.04-arm | AArch64 | arm64 | aarch64 |
 
 Use the [local prerequisites](../../README.md#local-linux-packages) plus
-Python 3, dpkg-deb, rpm, rpm2cpio, cpio, binutils, desktop-file-utils and
-sha256sum. From the repository root, choose unused build and staging paths.
+Python 3, dpkg-deb, rpm, bsdtar (libarchive-tools on Ubuntu), binutils,
+desktop-file-utils and sha256sum. From the repository root, choose unused
+build and staging paths.
 Keep the Vite notices from this build available for the byte comparison.
 
 ```sh
@@ -95,14 +96,23 @@ paths. Record OS, architecture, byte size, version and digest. Use
 `dpkg-deb --info "$deb"`, `dpkg-deb --contents "$deb"`, `rpm -qpi "$rpm"`,
 `rpm -qp --requires "$rpm"`, `rpm -qpl "$rpm"` and `rpm -qp --scripts "$rpm"`.
 Check the executable mode, icon, both desktop actions, MIT license, generated
-notices and absence of unexpected payloads or install hooks. Extract each
-package to its own fresh private directory with `dpkg-deb -x "$deb" "$scratch"`
-or `rpm2cpio "$rpm" | (cd "$scratch" && cpio -idm --no-absolute-filenames)`.
+notices and absence of unexpected payloads or install hooks. Extract the DEB
+with `dpkg-deb -x "$deb" "$scratch"` in a fresh private directory. For the
+unsigned RPM, check its digests before extracting it into a separate empty
+directory. Stop on any error.
+
+```sh
+work=$(mktemp -d) &&
+  mkdir "$work/rpmdb" "$work/payload" &&
+  rpm --dbpath "$work/rpmdb" -K "$rpm" &&
+  bsdtar --no-same-owner --no-same-permissions -xf "$rpm" -C "$work/payload"
+```
+
 Inspect the program and bundled GStreamer plugin with `readelf -hW -lW -dW`.
 Validate the rendered launcher with `desktop-file-validate`.
 
 The owner observed a black window on ordinary launch of the original
-installed 0.1.0 Ubuntu amd64 DEB. Each of the two [per-launch workarounds](../../README.md#linux-startup)
+installed 0.1.0 Ubuntu amd64 DEB. Each of the two [per-launch workarounds](../../website/docs/linux.md#graphics)
 worked independently. This suggests a graphics-path issue without identifying
 a particular GPU or driver fault. Keep ordinary startup on that hardware open
 until tested again. Record virtual-display results separately.
@@ -121,7 +131,7 @@ until tested again. Record virtual-display results separately.
   Choose **Always use it**, restart normally and check compatibility without
   a prompt. Start explicitly again and try keeping the choice, then restoring
   defaults on a subsequent explicit launch. Verify the next normal process
-  runs without the override. Check the [preference file](../../README.md#linux-startup)
+  runs without the override. Check the [preference file](../../website/docs/linux.md#graphics)
   only in a disposable profile. Test malformed data, write failure, and
   inherited WebKit overrides independently. Verify no false success, global
   change or automatic restart. Record the time to visible content and input.

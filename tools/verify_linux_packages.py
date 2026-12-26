@@ -68,11 +68,10 @@ def unpack_rpm(package, root, arch):
     print(package.name, ", ".join(dependencies))
     for option in ("--scripts", "--triggers"):
         require(not output(*query, option, package), f"Unexpected RPM {option}")
-    with tempfile.TemporaryFile() as archive:
-        subprocess.run(["rpm2cpio", package], stdout=archive, check=True)
-        archive.seek(0)
-        subprocess.run(["cpio", "-idm", "--quiet", "--no-absolute-filenames"],
-                       stdin=archive, cwd=root, check=True)
+    require(shutil.which("bsdtar"), "RPM extraction requires bsdtar (libarchive-tools on Ubuntu)")
+    subprocess.run(["rpm", "--dbpath", database, "-K", package], check=True)
+    subprocess.run(["bsdtar", "--no-same-owner", "--no-same-permissions",
+                    "-xf", package.resolve(), "-C", root], check=True)
 
 
 def check_launcher(path):

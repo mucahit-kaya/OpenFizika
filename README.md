@@ -69,6 +69,8 @@ separate dataset for each experiment.
 
 ## Run locally
 
+See [OpenFizika Docs](website/README.md) to preview the technical documentation locally.
+
 Use Node.js 22.12 or later in the 22.x series and npm. From a fresh checkout,
 install the locked dependencies and start the browser development server.
 

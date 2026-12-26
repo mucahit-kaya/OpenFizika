@@ -1,0 +1,16 @@
+{
+  "name": "openfizika-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "docs:dev": "node scripts/assets.mjs && vitepress dev docs --host 127.0.0.1 --port 5174 --strictPort",
+    "docs:build": "node scripts/assets.mjs && vitepress build docs",
+    "docs:preview": "vitepress preview docs --host 127.0.0.1 --port 4174",
+    "docs:test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "katex": "^0.16.22",
+    "parse5": "^8.0.0",
+    "vitepress": "1.6.4"
+  }
+}

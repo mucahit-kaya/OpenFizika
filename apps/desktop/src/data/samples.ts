@@ -1,4 +1,5 @@
-import { gravity, type Action, type Configure, type Opening, type Parameters, type Sample, type Send } from '../playback.js'
+import { gravity } from '../locations.js'
+import type { Action, Configure, Opening, Parameters, Sample, Send } from '../playback.js'
 
 export function readSamples(raw: string): Sample[] {
   const [header, ...rows] = raw.trim().split(/\r?\n/)

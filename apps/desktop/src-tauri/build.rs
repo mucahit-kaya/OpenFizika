@@ -4,20 +4,22 @@ fn main() {
     tauri_build::build();
 
     let core = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../core");
-    let source = core.join("src/free_fall.cpp");
+    let sources = ["src/free_fall.cpp", "src/simple_pendulum.cpp"];
     cxx_build::bridge("src/bridge.rs")
         .file("src/bridge.cpp")
-        .file(&source)
+        .files(sources.map(|file| core.join(file)))
         .include(core.join("include"))
         .std("c++20")
-        .compile("openfizika_drop");
+        .compile("openfizika_models");
 
     for file in ["src/bridge.rs", "src/bridge.hpp", "src/bridge.cpp"] {
         println!("cargo:rerun-if-changed={file}");
     }
-    println!("cargo:rerun-if-changed={}", source.display());
-    println!(
-        "cargo:rerun-if-changed={}",
-        core.join("include/openfizika/free_fall.hpp").display()
-    );
+    for file in sources.into_iter().chain([
+        "src/pendulum_rk4.hpp",
+        "include/openfizika/free_fall.hpp",
+        "include/openfizika/simple_pendulum.hpp",
+    ]) {
+        println!("cargo:rerun-if-changed={}", core.join(file).display());
+    }
 }

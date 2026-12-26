@@ -1,31 +1,34 @@
 # <img src="apps/desktop/src-tauri/icons/icon.png" width="24" height="24" alt=""> OpenFizika
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](core/README.md)
-![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8D8.svg)
-![Rust edition 2021](https://img.shields.io/badge/Rust%20edition-2021-B7410E.svg)
-![Svelte 5](https://img.shields.io/badge/Svelte-5-FF3E00.svg)
-![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg)
-[![Validation: Python 3.10+](https://img.shields.io/badge/Validation-Python%203.10%2B-blue.svg)](#verification)
+OpenFizika is an open-source physics simulator for desktops and classroom boards.
+Run experiments offline, read synchronized graphs and explore guided activities
+in English, Turkish or German.
 
-OpenFizika is an open-source physics simulator in early development for
-desktops and classroom whiteboards. The first experiment, **Free fall**, uses
-the same Svelte 5 and TypeScript interface in a browser and a Tauri 2 window.
+**Documentation** · [English](https://mucahit-kaya.github.io/OpenFizika/) · [Türkçe](https://mucahit-kaya.github.io/OpenFizika/tr/) · [Deutsch](https://mucahit-kaya.github.io/OpenFizika/de/) · [Local preview](website/README.md)
 
-Start at rest 40 m above Earth without air resistance. Set a release height
-from 1 to 50 m in whole metres and choose Earth, Moon or Mars. Each change
-pauses the experiment at release. Reset and replay keep your settings.
-Choose **Halfway** to compare the ball with both graphs. Three quarters of
-the initial height remains, even though the flight times differ.
+![OpenFizika's experiment table with Free fall and Simple pendulum](docs/screenshots/table.png)
 
-The desktop app computes each state in C++. The browser preview scales and
-interpolates the [Earth example](apps/desktop/src/data/README.md) for this
-ideal drop. Its intermediate heights are approximate.
+## Two experiments to try
+
+| Experiment | Try it | What to look for |
+| --- | --- | --- |
+| [Free fall](docs/education/free-fall.md) | Drop a ball from 40 m and choose **Halfway**. | After half the time, the ball is still 30 m above the ground. |
+| [Simple pendulum](docs/education/simple-pendulum.md) | Keep the location and nonzero release angle fixed. Change the length from 0.50 m to 2.00 m. | The period doubles. |
+
+Repeat on Earth, the Moon and Mars. Open the book in either experiment for a guided activity.
+
+<details>
+<summary>Gallery and experiment screenshots</summary>
+
+![Gallery view](docs/screenshots/gallery.png)
+![Free fall at half the fall time](docs/screenshots/free-fall.png)
+![Pendulum at its first crossing with negative angular velocity](docs/screenshots/simple-pendulum.png)
+
+</details>
 
 ## Run locally
 
-Use Node.js 22.12 or later in the 22.x series and npm. From a fresh checkout,
-install the locked dependencies and start the browser development server.
+For the browser preview, use Node.js 22.x (22.12 or later) and npm.
 
 ```sh
 cd apps/desktop
@@ -33,92 +36,29 @@ npm ci
 npm run dev
 ```
 
-Open [the experiment](http://127.0.0.1:5173). To use the native window, first
-stop the standalone server with Ctrl+C. Install Rust and Cargo (1.93.1 or a
-compatible newer release) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
-for your platform. Ubuntu builds need a C++20 compiler, pkg-config, WebKitGTK 4.1
-and GTK 3 development files. From `apps/desktop`, run the local CLI.
+Open [the preview](http://127.0.0.1:5173). It interpolates [recorded samples](apps/desktop/src/data/README.md).
+The offline desktop app computes each state in [C++20](core/README.md).
+To run it, stop the preview, install the [native prerequisites](website/docs/development.md)
+and run `npm run tauri dev` from `apps/desktop`.
 
-```sh
-npm run tauri dev
-```
+### Local Linux packages
 
-This command starts Vite on the same address. Open that URL in a browser
-alongside the native window. Each window has its own playback position.
+The 0.1.0 packages are previews. See the [Linux guide](website/docs/linux.md)
+for DEB and RPM builds, architectures and installation.
 
-For a browser build, run `npm run build` then `npm run preview` and open
-http://127.0.0.1:4173. Use `npm run tauri -- build --no-bundle` to build the
-desktop executable without an installer.
+### Linux startup
 
-On Linux, if the window stays blank and WebKit reports `Failed to create GBM
-buffer`, disable its DMA-BUF renderer for that launch. Use either command
-from `apps/desktop` for development or for an existing release build.
-
-```sh
-WEBKIT_DISABLE_DMABUF_RENDERER=1 npm run tauri dev
-WEBKIT_DISABLE_DMABUF_RENDERER=1 ./src-tauri/target/release/openfizika
-```
-
-## Architecture
-
-Cargo compiles the [C++20 model](core/README.md) directly through CXX.
-The desktop build needs no prior CMake build or Python installation. The
-executable runs offline. Rust owns the monotonic playback clock, rate and
-frame order. Rust validates the height and maps each location to its gravity.
-It returns the parameters, duration, trajectory and release state together.
-Svelte uses the latest accepted configuration and one snapshot for the
-scene, readouts and both plots.
-
-Reset, seek and parameter changes start a paused generation at sequence zero.
-Only forward motion to first contact emits
-an event. The clock stops there and preserves the incident velocity. Replay
-starts a new interval. A native error offers a retry without loading the CSV.
-
-See the [architecture decisions](docs/decisions/README.md) and the
-[OpenFizika design system](docs/design/OpenFizika-Design-System.md).
+If the installed app opens a blank window, close it and run `/usr/bin/openfizika --compatibility`.
+The [Linux guide](website/docs/linux.md) explains how to remember this choice, restore defaults and diagnose graphics issues.
 
 ## Verification
 
-Follow the [core build and validation instructions](core/README.md#verification)
-to run CTest and the independent Python checks. They verify signed velocity
-and contact timing. The optional `--desktop-csv` check compares native output
-with all 288 bundled samples.
+See the [development guide](website/docs/development.md) for frontend and Rust checks,
+the [physics reference](core/README.md#verification) for numerical tests and the
+[quality checklist](docs/development/quality-gates.md) for package verification.
 
-The Rust tests exercise all 150 settings through CXX, including 82 successive
-0.1 s advances per drop. Browser interpolation is checked separately.
-From `apps/desktop`, check the preview, ordering, bridge and session with
+The desktop build includes notices for [Lucide](https://lucide.dev/license) and other dependencies.
 
-```sh
-npm test
-npm run check
-npm run build
-cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-cargo check --manifest-path src-tauri/Cargo.toml --locked
-cargo test --manifest-path src-tauri/Cargo.toml --locked
-```
+[Contributing](CONTRIBUTING.md) · [Architecture decisions](docs/decisions/README.md) · [MIT License](LICENSE) © 2026 Mücahit Kaya
 
-The separate fixture checks use only the Python 3.10+ standard library.
-Run them from the repository root.
-
-```sh
-python tools/quality_gate.py
-```
-
-Use `python tools/quality_gate.py --json` for machine-readable results.
-Run `python tools/check_skills.py` or `python tools/check_contracts.py` for
-individual results. The [development checks](docs/development/quality-gates.md)
-cover reference cases and contract examples.
-
-## Contributing
-
-See the [contribution guide](CONTRIBUTING.md) for reporting bugs, proposing
-experiments and documenting scientific checks. [ADR-006](docs/decisions/ADR-006-distribution-and-updates.md)
-describes the planned distribution and update channels.
-
-## License
-
-[MIT](LICENSE) © 2026 Mücahit Kaya
-
-The interface uses [Lucide icons](https://lucide.dev/license), including
-[Atom](https://lucide.dev/icons/atom) in the toolbar. Vite includes the
-third-party license notices in `dist/THIRD-PARTY-NOTICES.md`.
+Made in Istanbul with ❤️

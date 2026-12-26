@@ -29,4 +29,128 @@ A trusted reset or seek pauses playback and establishes a new generation at sequ
 
 The thirteen examples exercise a small Python specification. They establish expectations for future implementations. A pass covers the development fixtures only.
 
-Once native targets exist, compare independent fixtures with C++ outputs and run bridge tests. Check rendering, synchronized plots and state preservation across theme and board mode changes against the [OpenFizika design system](../design/OpenFizika-Design-System.md). Measure actual hit areas of at least 46 × 46 CSS pixels in standard mode and 60 × 60 in board mode. Record physical hardware results independently.
+## Native physics
+
+The separate physics job runs on pull requests and pushes to main. The portable gate remains compiler-independent. Run the following in a Python environment with CMake and a C++20 compiler available.
+
+```sh
+cmake -S core -B build/core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/core --parallel 2
+ctest --test-dir build/core --output-on-failure --no-tests=error
+python validation/validate_free_fall.py build/core/drop_probe --desktop-csv apps/desktop/src/data/earth-40m.csv
+python -m unittest discover -s validation -p 'test_*.py' -v
+python validation/validate_pendulum.py build/core/pendulum_probe
+```
+
+Compare signed samples at the requested simulation times. Check [pendulum](../experiments/simple-pendulum.md) period, phase and energy separately. The validator rejects altered direction, missing rows, shifted timestamps and a corrupted period. The [core instructions](../../core/README.md#pendulum-samples) explain how to inspect individual samples.
+
+## Desktop checks
+
+Run the [frontend and bridge tests](../../README.md#verification) separately. Check rendering, synchronized plots and state preservation across theme and board mode changes against the [OpenFizika design system](../design/OpenFizika-Design-System.md). Measure actual hit areas of at least 46 × 46 CSS pixels in standard mode and 60 × 60 in board mode. Record physical hardware results independently.
+
+The frontend job runs on pull requests and pushes to main. From `apps/desktop`
+with Node 22.22.1, run `npm ci --no-audit --no-fund`, `npm run check`,
+`npm test` and `npm run build`. Server-rendered tests cannot verify native
+pointer hit areas.
+
+### Linux package checks
+
+The [package workflow](../../.github/workflows/linux-packages.yml) runs for
+relevant pull requests into `main`. [Manual dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
+requires the workflow on the default branch. Each [native runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+builds once with Node 22.22.1 and Rust 1.93.1. The four short-lived artifacts
+are named by format, architecture and checked-out SHA and retained for seven
+days. There is no release job.
+
+| Runner | ELF | DEB | RPM |
+| --- | --- | --- | --- |
+| ubuntu-24.04 | x86-64 | amd64 | x86_64 |
+| ubuntu-24.04-arm | AArch64 | arm64 | aarch64 |
+
+Use the [local prerequisites](../../README.md#local-linux-packages) plus
+Python 3, dpkg-deb, rpm, bsdtar (libarchive-tools on Ubuntu), binutils,
+desktop-file-utils and sha256sum. From the repository root, choose unused
+build and staging paths.
+Keep the Vite notices from this build available for the byte comparison.
+
+```sh
+export CARGO_TARGET_DIR="$PWD/apps/desktop/src-tauri/target/linux-preview"
+(cd apps/desktop && npm run build:linux)
+python3 tools/verify_linux_packages.py "$CARGO_TARGET_DIR/release/bundle" --stage build/linux-artifacts
+```
+
+`--stage` inspects both bundles and generates a relative SHA-256 manifest
+beside each copy. To check **existing** manifests without regenerating them,
+run the following. For one downloaded artifact, use only the corresponding
+`sha256sum` command inside its extracted directory. A matching checksum
+detects changed bytes but cannot establish publisher identity.
+
+```sh
+python3 tools/verify_linux_packages.py build/linux-artifacts --check
+(cd build/linux-artifacts/deb && sha256sum --check *.deb.sha256)
+(cd build/linux-artifacts/rpm && sha256sum --check *.rpm.sha256)
+```
+
+For manual diagnosis set `deb` and `rpm` to the respective absolute package
+paths. Record OS, architecture, byte size, version and digest. Use
+`dpkg-deb --info "$deb"`, `dpkg-deb --contents "$deb"`, `rpm -qpi "$rpm"`,
+`rpm -qp --requires "$rpm"`, `rpm -qpl "$rpm"` and `rpm -qp --scripts "$rpm"`.
+Check the executable mode, icon, both desktop actions, MIT license, generated
+notices and absence of unexpected payloads or install hooks. Extract the DEB
+with `dpkg-deb -x "$deb" "$scratch"` in a fresh private directory. For the
+unsigned RPM, check its digests before extracting it into a separate empty
+directory. Stop on any error.
+
+```sh
+work=$(mktemp -d) &&
+  mkdir "$work/rpmdb" "$work/payload" &&
+  rpm --dbpath "$work/rpmdb" -K "$rpm" &&
+  bsdtar --no-same-owner --no-same-permissions -xf "$rpm" -C "$work/payload"
+```
+
+Inspect the program and bundled GStreamer plugin with `readelf -hW -lW -dW`.
+Validate the rendered launcher with `desktop-file-validate`.
+
+The owner observed a black window on ordinary launch of the original
+installed 0.1.0 Ubuntu amd64 DEB. Each of the two [per-launch workarounds](../../website/docs/linux.md#graphics)
+worked independently. This suggests a graphics-path issue without identifying
+a particular GPU or driver fault. Keep ordinary startup on that hardware open
+until tested again. Record virtual-display results separately.
+
+### Step 14.4 installation and device checks
+
+- [ ] Keep separate evidence for build, package inspection, installation,
+  visible startup, input and removal. For extraction tests run
+  `"$scratch/usr/bin/openfizika"` offline outside the checkout with a disposable
+  profile. For the compatibility action append `--compatibility` to that same
+  absolute path. Verify `readlink -f "/proc/$pid/exe"` and target only its window.
+- [ ] With no inherited overrides, check a fresh normal start uses system
+  defaults. On explicit compatibility launch check language selection precedes
+  a single localized prompt on Home. Test Tab in both directions, focus
+  return, Escape, close and **Just this once**. None should save a choice.
+  Choose **Always use it**, restart normally and check compatibility without
+  a prompt. Start explicitly again and try keeping the choice, then restoring
+  defaults on a subsequent explicit launch. Verify the next normal process
+  runs without the override. Check the [preference file](../../website/docs/linux.md#graphics)
+  only in a disposable profile. Test malformed data, write failure, and
+  inherited WebKit overrides independently. Verify no false success, global
+  change or automatic restart. Record the time to visible content and input.
+- [ ] In separate clean, compatible disposable systems install each local
+  package through its package manager. Check dependency resolution, launch
+  normally and via the compatibility action, then test offline Home, each
+  experiment, playback and return. Check an upgrade if available. Remove
+  `open-fizika` and check for leftover package files and menu entries.
+- [ ] In WebKitGTK and separately in Chromium, press and release at measured
+  coordinates. Margins, headers, gaps and the skyline must stay on Home.
+  Each thumbnail, graph, row, Open button and Gallery card must open the
+  correct experiment once, paused at zero. Drag across rows to cancel.
+  Check keyboard focus on return and Gallery credit visibility at 1280×720,
+  1280×721 and 1280×760. Repeat with enlarged text and allow scrolling.
+- [ ] On real Fedora Asahi Remix hardware record `uname -m` and
+  `getconf PAGESIZE`. Check the RPM requirements against available packages
+  including [WebKitGTK 4.1](https://packages.fedoraproject.org/pkgs/webkitgtk/webkit2gtk4.1/).
+  For 16 KiB pages check every PT_LOAD in both `openfizika` and
+  `libgsttauriasset.so` for alignment of at least 0x4000 and equal file
+  offset and virtual address modulo 16384. Record any warnings and test
+  rendering and input natively. An Ubuntu ARM64 build alone cannot certify
+  this system.

@@ -1,0 +1,4 @@
+.vp-doc .katex-display {
+  overflow-x: auto;
+  padding-block: 0.4em;
+}

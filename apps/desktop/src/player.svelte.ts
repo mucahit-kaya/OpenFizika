@@ -1,10 +1,10 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
-import { onDestroy } from 'svelte'
+import { openNative } from './opens'
+import { onMount } from 'svelte'
 import {
   checkOpening, controls, type Action, type Configure, type Frame, type Opening,
   type Parameters, type Send,
 } from './playback'
-import { text } from './text'
 
 function version({ snapshot }: Frame) {
   const { run_id, generation, sequence } = snapshot
@@ -19,7 +19,7 @@ const nativeConfigure: Configure = (frame, parameters) =>
 
 async function open(native: boolean) {
   if (native) {
-    return { ...await invoke<Opening>('open_drop'), send: nativeSend, configure: nativeConfigure }
+    return { ...await openNative(() => invoke<Opening>('open_drop')), send: nativeSend, configure: nativeConfigure }
   }
   const { preview } = await import('./data/samples')
   const csv = await import('./data/earth-40m.csv?raw')
@@ -27,12 +27,17 @@ async function open(native: boolean) {
 }
 
 export function createPlayer() {
-  const native = isTauri()
+  const native = typeof window !== 'undefined' && isTauri()
   let view = $state.raw<Opening>()
-  let error = $state('')
+  let error = $state<'nativeError' | 'previewError'>()
   let contactId = $state('')
   let pending = $state(false)
   let channel: ReturnType<typeof controls> | undefined
+  let runId: number | undefined
+  function release() {
+    if (native && runId !== undefined) void invoke('close_experiment', { runId }).catch(() => {})
+    runId = undefined
+  }
   let animation = 0
   let destroyed = false
   let wantsPlay = false
@@ -62,9 +67,10 @@ export function createPlayer() {
   }
 
   function pause() {
-    if (!wantsPlay) return
+    if (!wantsPlay) return false
     wantsPlay = false
     request({ type: 'pause' })
+    return true
   }
 
   function change(edit: Partial<Parameters>) {
@@ -75,36 +81,40 @@ export function createPlayer() {
     seeking = undefined
   }
 
-  function fail(reason: unknown) {
+  function fail() {
     cancelAnimationFrame(animation)
     wantsPlay = false
-    error = native ? text.nativeError : text.previewError
-    if (typeof reason === 'string') error += ' ' + reason
+    error = native ? 'nativeError' : 'previewError'
   }
 
   async function start() {
     channel?.close()
-    error = ''
+    release()
+    error = undefined
     view = undefined
     contactId = ''
     try {
       const session = await open(native)
-      if (destroyed) return
+      runId = session.frame.snapshot.run_id
+      if (destroyed) return release()
       checkOpening(session)
       channel = controls(session, session.send, session.configure, display, snapshot => {
         contactId = [snapshot.run_id, snapshot.generation, snapshot.sequence].join('-')
       }, fail)
       display(session)
-    } catch (reason) {
-      if (!destroyed) fail(reason)
+    } catch {
+      if (!destroyed) fail()
     }
   }
 
-  void start()
-  onDestroy(() => {
-    destroyed = true
-    cancelAnimationFrame(animation)
-    channel?.close()
+  onMount(() => {
+    void start()
+    return () => {
+      destroyed = true
+      cancelAnimationFrame(animation)
+      channel?.close()
+      release()
+    }
   })
 
   function seek(t: number) {
@@ -115,7 +125,7 @@ export function createPlayer() {
   }
 
   return {
-    get source() { return native ? text.nativeSource : text.previewSource },
+    preview: !native,
     get error() { return error },
     get frame() { return view?.frame },
     get parameters() { return view?.parameters },

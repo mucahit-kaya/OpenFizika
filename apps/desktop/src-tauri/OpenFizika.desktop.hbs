@@ -1,0 +1,21 @@
+[Desktop Entry]
+Categories={{categories}}
+{{#if comment}}
+Comment={{comment}}
+{{/if}}
+Exec={{exec}}{{exec_arg}}
+StartupWMClass={{exec}}
+Icon={{icon}}
+Name={{name}}
+Terminal=false
+Type=Application
+{{#if mime_type}}
+MimeType={{mime_type}}
+{{/if}}
+Actions=Compatibility;
+
+[Desktop Action Compatibility]
+Name=Open in compatibility mode
+Name[tr]=Uyumluluk modunda aç
+Name[de]=Im Kompatibilitätsmodus öffnen
+Exec={{exec}} --compatibility{{exec_arg}}

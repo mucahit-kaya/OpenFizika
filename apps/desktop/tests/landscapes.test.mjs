@@ -1,0 +1,369 @@
+import assert from 'node:assert/strict'
+import { after, test } from 'node:test'
+import { createServer } from 'vite'
+
+// Use a single Svelte runtime for the component and the renderer. No HTTP listener.
+const vite = await createServer({
+  server: { middlewareMode: true, hmr: false, watch: null },
+  appType: 'custom',
+  optimizeDeps: { noDiscovery: true, include: [] },
+})
+after(() => vite.close())
+const { default: Scene } = await vite.ssrLoadModule('/src/Scene.svelte')
+const { render } = await vite.ssrLoadModule('svelte/server')
+
+function scene(location, landscape, startHeight, sample, locale = 'en') {
+  const props = { locale, location, landscape, startHeight, sample, trace: [], vector: true, guide: true, trail: true }
+  return render(Scene, { props }).body
+}
+
+function reading(svg) {
+  const ball = svg.match(/<circle [^>]*class="ball"[^>]*>/)?.[0]
+  assert.ok(ball)
+  const label = svg.match(/<svg [^>]*aria-label="([^"]+)"/)?.[1]
+  assert.ok(label)
+  return { ball, label }
+}
+
+const drawings = { earth: 'earth-water', moon: 'home-sea', mars: 'mars-air' }
+for (const [location, g] of [['earth', 9.81], ['moon', 1.62], ['mars', 3.71]]) {
+  test(location + ' selects one local landscape without changing the half-time measurement', () => {
+    const t = Math.sqrt(80 / g) / 2
+    const sample = { time_s: t, height_m: 30, velocity_m_s: -g * t }
+    const on = scene(location, true, 40, sample)
+    const off = scene(location, false, 40, sample)
+    assert.deepEqual(reading(on), reading(off))
+    assert.match(reading(on).label, /^Height 30\.00 m,/)
+    assert.match(on, /<g [^>]*aria-hidden="true"[^>]*pointer-events="none"/)
+    for (const [body, id] of Object.entries(drawings)) {
+      assert.equal(on.includes(`id="${id}"`), body === location)
+      assert.ok(!off.includes(`id="${id}"`))
+    }
+    const ids = [...on.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])
+    assert.equal(new Set(ids).size, ids.length)
+    for (const [, ref] of on.matchAll(/(?:href="|url\()#([^")]+)/g)) assert.ok(ids.includes(ref), ref)
+    assert.doesNotMatch(on, /<(?:image|animate|foreignObject)\b|(?:href="|url\()https?:/)
+  })
+}
+
+test('Mars preserves the positive 19 m drop reading and the terminal zero', () => {
+  const airborne = { time_s: 3.2, height_m: 0.0048, velocity_m_s: -11.872 }
+  const impact = { time_s: Math.sqrt(38 / 3.71), height_m: 0, velocity_m_s: -Math.sqrt(38 * 3.71) }
+  for (const enabled of [true, false]) {
+    const before = scene('mars', enabled, 19, airborne)
+    assert.match(before, /&lt;0\.01 m/)
+    assert.match(reading(before).label, /less than 0\.01 m/)
+    assert.match(reading(scene('mars', enabled, 19, impact)).label, /^Height 0\.00 m,/)
+  }
+})
+
+test('the app renders in English without a window or saved user state', async () => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  const { body } = render(App)
+  assert.ok(body.includes('data-mode="table"'))
+  assert.match(body, /<table /)
+  assert.ok(body.includes('Free fall') && body.includes('Simple pendulum'))
+  assert.doesNotMatch(body, /Loading free fall|guide-trigger|id="experiment-heading"/)
+  assert.ok(body.includes('Change language · English'))
+  assert.ok(body.includes('Choose your language'))
+  assert.doesNotMatch(body, /graphics-title/)
+})
+
+for (const [locale, always, once, restore, keep, cost] of [
+  ['tr', 'Her zaman kullan', 'Yalnız bu kez', 'Sistem ayarlarına dön', 'Uyumluluk modunu koru', 'performansını'],
+  ['en', 'Always use it', 'Just this once', 'Restore system defaults', 'Keep compatibility mode', 'performance'],
+  ['de', 'Immer verwenden', 'Nur dieses Mal', 'Systemeinstellungen wiederherstellen',
+    'Kompatibilitätsmodus beibehalten', 'Grafikleistung'],
+]) {
+  test(locale + ' distinguishes a one-time graphics choice from restoring the next launch', async () => {
+    const { default: Prompt } = await vite.ssrLoadModule('/src/GraphicsPrompt.svelte')
+    const show = choice => render(Prompt, { props: { locale, choice, done() {} } }).body
+    const remember = show('remember')
+    const reset = show('restore')
+    for (const body of [remember, reset]) {
+      assert.match(body, /<dialog\b/)
+      assert.ok(body.includes('aria-labelledby="graphics-title"'))
+      assert.ok(body.includes('aria-describedby="graphics-detail"'))
+      assert.equal(body.match(/<button\b/g)?.length, 3)
+      assert.doesNotMatch(body, /undefined|WEBKIT_|graphics\.json/)
+    }
+    assert.ok(remember.includes(always) && remember.includes(once) && remember.includes(cost))
+    assert.ok(reset.includes(restore) && reset.includes(keep))
+    assert.ok(!reset.includes(always) && !remember.includes(restore))
+    if (locale === 'tr') {
+      assert.ok(remember.includes('OpenFizika her açılışta uyumluluk modunu kullansın mı?'))
+    }
+  })
+}
+
+test('table rows have one matching native Open action each and no stretched overlay', async () => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  const { experiments } = await vite.ssrLoadModule('/src/experiments.ts')
+  const { default: css } = await vite.ssrLoadModule('/src/home.css?raw')
+  const { body } = render(App)
+  const tbody = body.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/)?.[1]
+  assert.ok(tbody)
+  const rows = [...tbody.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)]
+  const actions = rows.map(([, row]) => {
+    const buttons = row.match(/<button\b[^>]*>/g) ?? []
+    assert.equal(buttons.length, 1)
+    return {
+      id: buttons[0].match(/\bdata-open="([^"]+)"/)?.[1],
+      label: buttons[0].match(/\baria-label="([^"]+)"/)?.[1],
+    }
+  })
+  assert.deepEqual(actions, experiments.filter(e => e.status === 'runnable').map(e => ({
+    id: e.id, label: 'Open · ' + e.title('en'),
+  })))
+  // WebKitGTK can position a stretched pseudo-element outside its table row.
+  assert.doesNotMatch(css, /\.of-row::?after\b/, 'Open must not overlay other rows or the home screen')
+})
+
+test('home remembers only a valid view and tolerates blocked storage', async () => {
+  const { readMode, saveMode } = await vite.ssrLoadModule('/src/home.ts')
+  const key = 'openfizika.homeView.v1'
+  const store = new Map([['openfizika.locale.v1', 'de']])
+  const browser = { localStorage: { getItem: k => store.get(k), setItem: (k, v) => store.set(k, v) } }
+  assert.equal(readMode(), 'table')
+  for (const invalid of ['', 'A', ' Gallery ', 'constructor', null]) {
+    store.set(key, invalid)
+    assert.equal(readMode(browser), 'table')
+  }
+  for (const mode of ['gallery', 'table']) {
+    saveMode(browser, mode)
+    assert.equal(readMode(browser), mode)
+    assert.equal(store.get(key), mode)
+    assert.equal(store.get('openfizika.locale.v1'), 'de')
+  }
+  const fail = () => { throw Error('Storage disabled') }
+  for (const blocked of [{ get localStorage() { return fail() } }, { localStorage: { getItem: fail, setItem: fail } }]) {
+    assert.equal(readMode(blocked), 'table')
+    assert.doesNotThrow(() => saveMode(blocked, 'gallery'))
+  }
+})
+
+test('both home views expose each runnable experiment once in every language', async t => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  const { experiments } = await vite.ssrLoadModule('/src/experiments.ts')
+  const { homeText, modes } = await vite.ssrLoadModule('/src/home.ts')
+  t.after(() => { delete globalThis.window })
+  assert.deepEqual(modes, ['table', 'gallery'])
+  const runnable = experiments.filter(x => x.status === 'runnable')
+  for (const locale of ['tr', 'en', 'de']) {
+    for (const mode of modes) {
+      globalThis.window = { localStorage: {
+        getItem: key => ({ 'openfizika.locale.v1': locale, 'openfizika.homeView.v1': mode })[key],
+      } }
+      const { body } = render(App)
+      assert.equal(body.includes('<table '), mode === 'table')
+      assert.equal(body.includes('class="of-gallery"'), mode === 'gallery')
+      const switches = [...body.matchAll(/<button [^>]*data-mode="([^"]+)"[^>]*aria-pressed="(true|false)"/g)]
+      assert.deepEqual(switches.map(m => [m[1], m[2]]), modes.map(v => [v, String(v === mode)]))
+      assert.deepEqual([...body.matchAll(/data-open="([^"]+)"/g)].map(m => m[1]), runnable.map(e => e.id))
+      for (const entry of runnable) {
+        assert.ok(body.includes(entry.title(locale)))
+        assert.ok(body.includes(homeText[locale].question[entry.id]))
+      }
+      const ids = [...body.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])
+      assert.equal(new Set(ids).size, ids.length)
+      assert.match(body, /Made in Istanbul with/)
+      assert.doesNotMatch(body, /<select|guide-trigger|role="status"|<animate|<foreignObject/)
+    }
+  }
+})
+
+const { default: Guide } = await vite.ssrLoadModule('/src/FreeFallGuide.svelte')
+const { guide, activities } = await vite.ssrLoadModule('/src/guide.ts')
+const retiredQuestions = {
+  tr: 'Düşüş süresinin yarısında top yerden ne kadar yüksekte?',
+  en: 'How high is the ball halfway through the fall?',
+  de: 'Wie hoch ist der Ball nach der halben Fallzeit noch über dem Boden?',
+}
+
+for (const [locale, preview, halfway, explanation] of [
+  ['tr', 'Önizleme', 'Sürenin yarısı', 'düşüş süresinin ortasına'],
+  ['en', 'Preview', 'Halfway', 'fall time'],
+  ['de', 'Vorschau', 'Halbe Fallzeit', 'Fallzeit'],
+]) {
+  test(locale + ' identifies only the browser preview and keeps the half-time action', async t => {
+    const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+    const { messages } = await vite.ssrLoadModule('/src/text.ts')
+    const { text } = messages[locale]
+    assert.equal(text.halfway, halfway)
+    assert.ok(text.halfwayLabel.includes(explanation))
+    assert.match(text.previewDescription, /CSV/)
+    assert.match(text.previewDescription, /interpol/i)
+
+    // Render both environments without mounting or starting a playback session.
+    t.after(() => {
+      delete globalThis.window
+      delete globalThis.isTauri
+    })
+    globalThis.window = { localStorage: { getItem: () => locale } }
+    for (const native of [false, true]) {
+      globalThis.isTauri = native
+      const { body } = render(App, { props: { experimentId: 'free-fall' } })
+      assert.doesNotMatch(body, /class="intro"|C\+\+|id="guide-title"/)
+      assert.ok(!body.includes(retiredQuestions[locale]))
+      assert.ok(body.includes('aria-label="' + guide[locale].title + '"'))
+      assert.ok(!body.includes(guide[locale].intro))
+      assert.equal(body.includes('role="note"'), !native)
+      assert.equal(body.includes('>' + preview + '<'), !native)
+      assert.equal(body.includes('aria-describedby="preview-description"'), !native)
+      assert.equal(body.includes('id="preview-description"'), !native)
+      assert.equal(body.includes(text.previewDescription), !native)
+    }
+  })
+
+  test(locale + ' guide starts with one prediction and no disclosed solution', async () => {
+    const { messages } = await vite.ssrLoadModule('/src/text.ts')
+    const copy = guide[locale]
+    for (const activity of activities) {
+      for (const preview of [true, false]) {
+        const props = { locale, activity, preview, paused: false, close() {} }
+        const { body } = render(Guide, { props })
+        assert.ok(body.includes(copy.intro))
+        assert.equal(body.includes(messages[locale].text.previewDescription), preview)
+        assert.equal(body.includes(copy.clockTip), activity === 'where')
+        assert.ok(!body.includes(copy.paused))
+        for (const id of activities) {
+          assert.ok(body.includes(copy[id].title))
+          for (const key of ['predict', 'try', 'observe']) {
+            assert.equal(body.includes(copy[id][key]), id === activity)
+          }
+          assert.ok(!body.includes(copy[id].transfer))
+        }
+        assert.ok(body.includes('aria-expanded="false"'))
+        assert.doesNotMatch(body, /√|role="math"/)
+        assert.ok(!body.includes(copy.next))
+      }
+    }
+  })
+}
+
+test('unknown IDs never mount the player or its loading shell', async () => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  for (const experimentId of ['missing', 'constructor']) {
+    const { body } = render(App, { props: { experimentId } })
+    assert.doesNotMatch(body, /<main|role="status"|<header|<dialog/)
+  }
+})
+
+test('a second view renders signed and stationary plots without a drop timeline', async () => {
+  const { default: LabShell } = await vite.ssrLoadModule('/src/LabShell.svelte')
+  const { default: View } = await vite.ssrLoadModule('/tests/SecondView.svelte')
+  const { body } = render(LabShell, { props: { View, title: () => 'Second view' } })
+  assert.match(body, /Test angle -1\.00 rad, 12\.000 s/)
+  assert.match(body, /Test angle 0\.00 rad, 12\.000 s/)
+  assert.doesNotMatch(body, /NaN|Infinity|type="range"|Replay|Halfway|Landscape/)
+  const ids = [...body.matchAll(/<clipPath[^>]*\bid="([^"]+)"/g)].map(m => m[1])
+  assert.equal(ids.length, 4)
+  assert.equal(new Set(ids).size, 4)
+  for (const id of ids) assert.ok(body.includes('url(#' + id + ')'))
+  const lines = [...body.matchAll(/<line\b[^>]*>/g)].map(m => m[0])
+  const cursors = lines.filter(line => line.includes('cursor'))
+  assert.equal(cursors.length, 2)
+  for (const cursor of cursors) assert.match(cursor, /x1="168"/)
+  assert.ok(lines.some(line => line.includes('zero') && line.includes('y1="62.5"')))
+})
+
+const { default: Plot } = await vite.ssrLoadModule('/src/Plot.svelte')
+for (const [locale, height, speed, velocity, time, spoken] of [
+  ['en', 'Height', 'Speed', 'Vertical velocity', 'Time', 'less than 0.01 metres'],
+  ['tr', 'Yükseklik', 'Sürat', 'Düşey hız', 'Zaman', '0,01 metreden az'],
+  ['de', 'Höhe', 'Tempo', 'Vertikalgeschwindigkeit', 'Zeit', 'weniger als 0,01 Meter'],
+]) {
+  test(locale + ' scene and charts distinguish signed velocity from speed and speak one height unit', () => {
+    const sample = { time_s: 3.2, height_m: 0.0048, velocity_m_s: -11.872 }
+    const duration = Math.sqrt(38 / 3.71)
+    const impact = { time_s: duration, height_m: 0, velocity_m_s: -3.71 * duration }
+    const samples = [{ time_s: 0, height_m: 19, velocity_m_s: 0 }, sample, impact]
+    const decimal = locale === 'en' ? '.' : ','
+    const value = '11' + decimal + '87 m/s'
+    const clock = '3' + decimal + '200 s'
+    const visible = '&lt;0' + decimal + '01'
+    const svg = scene('mars', true, 19, sample, locale)
+    assert.ok(svg.includes(visible + ' m'))
+    assert.equal(reading(svg).label, height + ' ' + spoken + ', ' + velocity + ' -' + value)
+    for (const quantity of ['height', 'speed']) {
+      const isHeight = quantity === 'height'
+      const props = { locale, quantity, samples, sample, duration,
+        maximum: isHeight ? 19 : -impact.velocity_m_s, unit: isHeight ? 'm' : 'm/s' }
+      const { body } = render(Plot, { props })
+      const title = isHeight ? height : speed
+      const label = title + ' ' + (isHeight ? spoken : value) + ', ' + clock
+      assert.ok(body.includes('aria-label="' + label + '"'))
+      assert.ok(body.includes(time + ' (s)'))
+      if (isHeight) assert.ok(body.includes(visible))
+    }
+  })
+}
+
+test('the pendulum shows one book, no open guide and only the applicable preview badge', async t => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  const { pendulumText } = await vite.ssrLoadModule('/src/pendulumText.ts')
+  t.after(() => { delete globalThis.window; delete globalThis.isTauri })
+  for (const locale of ['tr', 'en', 'de']) {
+    globalThis.window = { localStorage: { getItem: () => locale } }
+    for (const native of [true, false]) {
+      globalThis.isTauri = native
+      const { body } = render(App, { props: { experimentId: 'simple-pendulum' } })
+      assert.ok(body.includes(pendulumText[locale].loading))
+      assert.equal(body.includes(pendulumText[locale].preview), !native)
+      assert.equal(body.includes('role="note"'), !native)
+      assert.equal(body.match(/guide-trigger/g)?.length, 1)
+      assert.ok(body.includes('aria-label="' + guide[locale].title + '"'))
+      assert.doesNotMatch(body, /id="guide-title"|CSV|class="intro"/)
+    }
+  }
+})
+
+test('the pendulum guide shows just the selected prediction, with source and pause notes when applicable', async () => {
+  const { default: PendulumGuide } = await vite.ssrLoadModule('/src/PendulumGuide.svelte')
+  const { activities, exerciseFor, lessons } = await vite.ssrLoadModule('/src/pendulumGuide.ts')
+  const { pendulumText } = await vite.ssrLoadModule('/src/pendulumText.ts')
+  for (const locale of ['tr', 'en', 'de']) {
+    for (const activity of activities) {
+      for (const preview of [true, false]) {
+        for (const paused of [true, false]) {
+          const props = { locale, activity, preview, paused, close() {} }
+          const { body } = render(PendulumGuide, { props })
+          assert.ok(body.includes(lessons[locale].intro))
+          assert.equal(body.includes(guide[locale].paused), paused)
+          assert.equal(body.includes(pendulumText[locale].preview), preview)
+          assert.doesNotMatch(body, /CSV|role="math"|undefined/)
+          assert.match(body, /aria-expanded="false"/)
+          for (const id of activities) {
+            const item = exerciseFor(locale, id)
+            assert.ok(body.includes(item.title))
+            for (const line of [item.predict, ...item.steps, item.observe]) {
+              assert.equal(body.includes(line), id === activity)
+            }
+            for (const hidden of [item.answer, item.reason, item.transfer]) assert.ok(!body.includes(hidden))
+          }
+        }
+      }
+    }
+  }
+})
+
+test('the scene projects signed release, tangents and equilibrium with local references', async () => {
+  const { default: PendulumScene } = await vite.ssrLoadModule('/src/PendulumScene.svelte')
+  for (const [a, w] of [[Math.PI/6, 0], [0, -1.62], [0, 1.62], [0, 0]]) {
+    const props = {
+      locale: 'en', arc: true, trail: true, vector: true, landscape: true,
+      parameters: { initial_angle_rad: a || w ? Math.PI/6 : 0, length_m: 1, location: 'earth' },
+      sample: { time_s: 0, angle_rad: a, angular_velocity_rad_s: w }, history: [],
+    }
+    const svg = render(PendulumScene, { props }).body
+    assert.doesNotMatch(svg, /NaN|Infinity|Ground/)
+    assert.equal(svg.includes('class="tangent"'), w !== 0)
+    if (w) assert.ok(svg.includes('scale(' + Math.sign(w) + ' 1)'))
+    const bob = svg.match(/<circle [^>]*class="bob"[^>]*>/)[0]
+    const cx = Number(bob.match(/cx="([^"]+)"/)[1])
+    assert.equal(a ? cx > 200 : cx === 200, true)
+    const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])
+    assert.equal(new Set(ids).size, ids.length)
+    for (const [, ref] of svg.matchAll(/(?:href="|url\()#([^")]+)/g)) assert.ok(ids.includes(ref))
+  }
+})

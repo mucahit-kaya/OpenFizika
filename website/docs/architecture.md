@@ -1,0 +1,21 @@
+# Architecture {#architecture}
+
+**Svelte → Tauri / Rust → CXX → C++20**
+
+## Native desktop {#native}
+
+A Svelte control sends a typed Tauri command. Rust validates parameters, owns the monotonic clock and sequences requests for one active run. CXX carries SI values into the C++20 model. Rust returns a snapshot. Svelte rejects stale replies before updating the scene, readings and both cursors together.
+
+Rust keeps one active session. Each opening gets a new run ID. Seeking or resetting starts a paused generation. A run ID, generation and sequence together prevent late responses from replacing current readings.
+
+CXX passes values with explicit units. The C++ pendulum persists for one configuration. Its 20 s plot window advances without resetting elapsed time. On native failure the app offers a retry and stays on the native path.
+
+## Browser preview {#preview}
+
+The labelled preview scales and interpolates a 40 m Earth drop table. The pendulum uses its own quarter-cycle samples and symmetry. Intermediate values are approximate. Python checks the reference data offline and is absent from both runtimes.
+
+## Static documentation {#docs}
+
+VitePress renders this documentation from Markdown. The equations, screenshots and local text search are independent of the desktop runtime. No preview tables are loaded.
+
+English sources · [ADR-002](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/decisions/ADR-002-desktop-architecture.md) · [CXX](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/apps/desktop/src-tauri/src/bridge.rs) · [Preview](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/apps/desktop/src/data/README.md)

@@ -9,14 +9,20 @@
 [![Validation: Python 3.10+](https://img.shields.io/badge/Validation-Python%203.10%2B-blue.svg)](#verification)
 
 OpenFizika is an open-source physics simulator in early development for
-desktops and classroom whiteboards. On the home screen, choose **Table** to
-see the graphs for each experiment or **Gallery** for larger illustrations.
-The app starts in Table view and remembers your choice when local storage is available.
+desktops and classroom whiteboards. Choose Türkçe, English or Deutsch,
+then open **Free fall** or **Simple pendulum** from Table or Gallery.
 
-Select **Free fall** or **Simple pendulum** to open a paused experiment at
-its default settings. **Back to main menu** ends the current run and returns
-focus to the same experiment. The view, language, theme and board mode stay
-the same as you move between screens.
+**Quick start** · With Node 22.12+ in the 22.x series, run
+`cd apps/desktop && npm ci && npm run dev` from the repository root.
+Open [the browser preview](http://127.0.0.1:5173) or follow the
+[native setup](#run-locally).
+
+**[OpenFizika Wiki](website/README.md)** · For interactive lessons at four levels,
+the user guide and technical documentation, run
+`cd website && npm ci && npm run docs:dev` from the root and open
+[English](http://127.0.0.1:5174/OpenFizika/),
+[Türkçe](http://127.0.0.1:5174/OpenFizika/tr/) or
+[Deutsch](http://127.0.0.1:5174/OpenFizika/de/).
 
 ![Table view lists Free fall and Simple pendulum with their graph labels above the Istanbul skyline.](docs/screenshots/table.png)
 
@@ -41,22 +47,6 @@ the same as you move between screens.
 
 </details>
 
-In **Free fall**, start at rest 40 m above Earth without air resistance. Set a release height
-from 1 to 50 m in whole metres and choose Earth, Moon or Mars. Each change
-pauses the experiment at release. Reset and replay keep your settings.
-Choose **Halfway** to compare the ball with both graphs. Three quarters of
-the initial height remains, even though the flight times differ.
-Use **Landscape** under **Display** to show or hide the illustrative background.
-
-Choose Türkçe, English or Deutsch on first launch. Use the language button
-next to the theme button to switch languages without interrupting playback.
-
-In **Simple pendulum**, choose a length, release angle and location.
-**First crossing** pauses at the first passage through the lowest point.
-Compare the angle and signed angular velocity on the two graphs. The arrow
-shows tangential velocity. Released from rest at 0°, the bob stays still
-and has no measured period. **Restore angle** recalls the last nonzero release.
-
 Open the book beside either experiment for three optional activities.
 Predict, try the controls, then reopen the same activity to reveal the explanation.
 Opening the guide pauses playback. Return to the experiment and select **Play**
@@ -69,16 +59,7 @@ separate dataset for each experiment.
 
 ## Run locally
 
-Use Node.js 22.12 or later in the 22.x series and npm. From a fresh checkout,
-install the locked dependencies and start the browser development server.
-
-```sh
-cd apps/desktop
-npm ci
-npm run dev
-```
-
-Open [the experiment](http://127.0.0.1:5173). To use the native window, first
+For the native window, follow the browser quick start above, then
 stop the standalone server with Ctrl+C. Install Rust and Cargo (1.93.1 or a
 compatible newer release) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 for your platform. Ubuntu builds need a C++20 compiler, pkg-config, WebKitGTK 4.1

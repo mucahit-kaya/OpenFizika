@@ -13,5 +13,6 @@ are tracked separately. Each record identifies any proposed details.
 | [ADR-005](ADR-005-agent-skills.md) | Project skills and independent verification | Accepted |
 | [ADR-006](ADR-006-distribution-and-updates.md) | Distribution and update strategy | Accepted |
 | [ADR-007](ADR-007-experiment-foundation.md) | Shared experiment interface and simple pendulum | Proposed |
+| [ADR-008](ADR-008-documentation-site.md) | Multilingual documentation site | Proposed |
 
 Use the [ADR template](ADR-template.md) for future decisions and preserve the history of earlier records.

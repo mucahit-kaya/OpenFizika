@@ -1,0 +1,59 @@
+name: Documentation
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/docs.yml'
+      - 'website/**'
+      - 'docs/screenshots/**'
+      - 'apps/desktop/src/data/**'
+      - 'apps/desktop/src/locations.ts'
+      - 'apps/desktop/src/pendulum.ts'
+      - 'apps/desktop/src/pendulumPlayback.ts'
+      - 'apps/desktop/src/playback.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.1'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npx --no-install playwright install chromium --only-shell
+      - run: npm run docs:build
+      - run: npm run docs:test
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          path: website/docs/.vitepress/dist
+
+  deploy:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

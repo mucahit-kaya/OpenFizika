@@ -1,0 +1,22 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "bundle": {
+    "active": true,
+    "targets": ["deb"],
+    "category": "Education",
+    "publisher": "Mücahit Kaya",
+    "homepage": "https://github.com/mucahit-kaya/OpenFizika",
+    "license": "MIT",
+    "shortDescription": "Offline physics experiments for classrooms",
+    "longDescription": "Explore free fall and the simple pendulum with interactive controls, synchronized graphs and guided activities in Turkish, English and German.",
+    "linux": {
+      "deb": {
+        "section": "education",
+        "files": {
+          "/usr/share/doc/openfizika/LICENSE": "../../../LICENSE",
+          "/usr/share/doc/openfizika/THIRD-PARTY-NOTICES.md": "../dist/THIRD-PARTY-NOTICES.md"
+        }
+      }
+    }
+  }
+}

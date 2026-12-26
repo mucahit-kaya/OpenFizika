@@ -47,3 +47,27 @@ Compare signed samples at the requested simulation times. Check [pendulum](../ex
 ## Desktop checks
 
 Run the [frontend and bridge tests](../../README.md#verification) separately. Check rendering, synchronized plots and state preservation across theme and board mode changes against the [OpenFizika design system](../design/OpenFizika-Design-System.md). Measure actual hit areas of at least 46 × 46 CSS pixels in standard mode and 60 × 60 in board mode. Record physical hardware results independently.
+
+The frontend job runs on pull requests and pushes to main. From `apps/desktop`
+with Node 22.22.1, run `npm ci --no-audit --no-fund`, `npm run check`,
+`npm test` and `npm run build`. Server-rendered tests cannot verify native
+pointer hit areas.
+
+### Linux DEB preview
+
+- [ ] Follow the [local build instructions](../../README.md#local-linux-deb-preview).
+  Record the OS, architecture, version, byte size and SHA-256. Inspect the
+  dependencies, executable permissions, desktop entry, icon, MIT license and
+  generated third-party notices. Check for stray files and install scripts.
+- [ ] Extract with `dpkg-deb -x "$deb" "$scratch"` into a fresh private directory.
+  Run `"$scratch/usr/bin/openfizika"` offline with a disposable profile, outside
+  the checkout. Verify the process path and target only its window.
+- [ ] In WebKitGTK and separately in Chromium, press and release at measured
+  coordinates. Margins, headers, gaps and the skyline must stay on Home.
+  Each thumbnail, graph, row, Open button and Gallery card must open the
+  correct experiment once, paused at zero. Drag across rows to cancel.
+  Check keyboard focus on return and Gallery credit visibility at 1280×720,
+  1280×721 and 1280×760. Repeat with enlarged text and allow scrolling.
+- [ ] In a compatible disposable system, check a clean installation, offline
+  launch and removal. Record these separately from extraction. Check an
+  upgrade when an earlier package is available.

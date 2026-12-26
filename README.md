@@ -18,6 +18,29 @@ its default settings. **Back to main menu** ends the current run and returns
 focus to the same experiment. The view, language, theme and board mode stay
 the same as you move between screens.
 
+![Table view lists Free fall and Simple pendulum with their graph labels above the Istanbul skyline.](docs/screenshots/table.png)
+
+<details>
+<summary>Gallery view</summary>
+
+![Illustrated cards show a falling ball above a lake and a pendulum on the Moon.](docs/screenshots/gallery.png)
+
+</details>
+
+<details>
+<summary>Free fall · Halfway</summary>
+
+![Halfway through a 40 m drop on Earth, the ball is 30 m high. Both graph cursors mark 1.428 s.](docs/screenshots/free-fall.png)
+
+</details>
+
+<details>
+<summary>Simple pendulum · First crossing</summary>
+
+![A 1 m pendulum released at +30° on Earth swings left through zero at 0.510 s with angular velocity −1.6213 rad/s.](docs/screenshots/simple-pendulum.png)
+
+</details>
+
 In **Free fall**, start at rest 40 m above Earth without air resistance. Set a release height
 from 1 to 50 m in whole metres and choose Earth, Moon or Mars. Each change
 pauses the experiment at release. Reset and replay keep your settings.
@@ -80,6 +103,29 @@ from `apps/desktop` for development or for an existing release build.
 WEBKIT_DISABLE_DMABUF_RENDERER=1 npm run tauri dev
 WEBKIT_DISABLE_DMABUF_RENDERER=1 ./src-tauri/target/release/openfizika
 ```
+
+### Local Linux DEB preview
+
+With the native prerequisites above and Debian packaging tools available,
+run these commands from `apps/desktop`. The optional [DEB configuration](apps/desktop/src-tauri/tauri.deb.conf.json)
+keeps bundling disabled for ordinary builds. The package build runs Vite first.
+
+```sh
+npm run build:deb
+cd src-tauri/target/release/bundle/deb
+deb=OpenFizika_0.1.0_amd64.deb
+sha256sum "$deb" > "$deb.sha256"
+sha256sum --check "$deb.sha256"
+dpkg-deb --info "$deb"
+dpkg-deb --contents "$deb"
+```
+
+The example filename is for amd64. The screenshots above come from the
+extracted package on Ubuntu 26.04.1 LTS. Extraction tests the bundled app.
+Clean installation and removal require a separate [package check](docs/development/quality-gates.md#linux-deb-preview).
+This local preview adds no APT source or in-app updater. To update a
+standalone installation, install a newer DEB manually with the system
+package manager.
 
 ## Architecture
 

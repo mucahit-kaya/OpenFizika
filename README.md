@@ -9,9 +9,14 @@
 [![Validation: Python 3.10+](https://img.shields.io/badge/Validation-Python%203.10%2B-blue.svg)](#verification)
 
 OpenFizika is an open-source physics simulator in early development for
-desktops and classroom whiteboards. Choose **Free fall** or **Simple pendulum**
-from the experiment selector in the header. Each switch opens a paused
-experiment at its default settings. Language, theme and board mode stay the same.
+desktops and classroom whiteboards. On the home screen, choose **Table** to
+see the graphs for each experiment or **Gallery** for larger illustrations.
+The app starts in Table view and remembers your choice when local storage is available.
+
+Select **Free fall** or **Simple pendulum** to open a paused experiment at
+its default settings. **Back to main menu** ends the current run and returns
+focus to the same experiment. The view, language, theme and board mode stay
+the same as you move between screens.
 
 In **Free fall**, start at rest 40 m above Earth without air resistance. Set a release height
 from 1 to 50 m in whole metres and choose Earth, Moon or Mars. Each change

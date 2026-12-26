@@ -60,9 +60,88 @@ test('Mars preserves the positive 19 m drop reading and the terminal zero', () =
 test('the app renders in English without a window or saved user state', async () => {
   const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
   const { body } = render(App)
-  assert.ok(body.includes('Loading free fall…'))
+  assert.ok(body.includes('data-mode="table"'))
+  assert.match(body, /<table /)
+  assert.ok(body.includes('Free fall') && body.includes('Simple pendulum'))
+  assert.doesNotMatch(body, /Loading free fall|guide-trigger|id="experiment-heading"/)
   assert.ok(body.includes('Change language · English'))
   assert.ok(body.includes('Choose your language'))
+})
+
+test('table rows have one matching native Open action each and no stretched overlay', async () => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  const { experiments } = await vite.ssrLoadModule('/src/experiments.ts')
+  const { default: css } = await vite.ssrLoadModule('/src/home.css?raw')
+  const { body } = render(App)
+  const tbody = body.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/)?.[1]
+  assert.ok(tbody)
+  const rows = [...tbody.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)]
+  const actions = rows.map(([, row]) => {
+    const buttons = row.match(/<button\b[^>]*>/g) ?? []
+    assert.equal(buttons.length, 1)
+    return {
+      id: buttons[0].match(/\bdata-open="([^"]+)"/)?.[1],
+      label: buttons[0].match(/\baria-label="([^"]+)"/)?.[1],
+    }
+  })
+  assert.deepEqual(actions, experiments.filter(e => e.status === 'runnable').map(e => ({
+    id: e.id, label: 'Open · ' + e.title('en'),
+  })))
+  // WebKitGTK can position a stretched pseudo-element outside its table row.
+  assert.doesNotMatch(css, /\.of-row::?after\b/, 'Open must not overlay other rows or the home screen')
+})
+
+test('home remembers only a valid view and tolerates blocked storage', async () => {
+  const { readMode, saveMode } = await vite.ssrLoadModule('/src/home.ts')
+  const key = 'openfizika.homeView.v1'
+  const store = new Map([['openfizika.locale.v1', 'de']])
+  const browser = { localStorage: { getItem: k => store.get(k), setItem: (k, v) => store.set(k, v) } }
+  assert.equal(readMode(), 'table')
+  for (const invalid of ['', 'A', ' Gallery ', 'constructor', null]) {
+    store.set(key, invalid)
+    assert.equal(readMode(browser), 'table')
+  }
+  for (const mode of ['gallery', 'table']) {
+    saveMode(browser, mode)
+    assert.equal(readMode(browser), mode)
+    assert.equal(store.get(key), mode)
+    assert.equal(store.get('openfizika.locale.v1'), 'de')
+  }
+  const fail = () => { throw Error('Storage disabled') }
+  for (const blocked of [{ get localStorage() { return fail() } }, { localStorage: { getItem: fail, setItem: fail } }]) {
+    assert.equal(readMode(blocked), 'table')
+    assert.doesNotThrow(() => saveMode(blocked, 'gallery'))
+  }
+})
+
+test('both home views expose each runnable experiment once in every language', async t => {
+  const { default: App } = await vite.ssrLoadModule('/src/App.svelte')
+  const { experiments } = await vite.ssrLoadModule('/src/experiments.ts')
+  const { homeText, modes } = await vite.ssrLoadModule('/src/home.ts')
+  t.after(() => { delete globalThis.window })
+  assert.deepEqual(modes, ['table', 'gallery'])
+  const runnable = experiments.filter(x => x.status === 'runnable')
+  for (const locale of ['tr', 'en', 'de']) {
+    for (const mode of modes) {
+      globalThis.window = { localStorage: {
+        getItem: key => ({ 'openfizika.locale.v1': locale, 'openfizika.homeView.v1': mode })[key],
+      } }
+      const { body } = render(App)
+      assert.equal(body.includes('<table '), mode === 'table')
+      assert.equal(body.includes('class="of-gallery"'), mode === 'gallery')
+      const switches = [...body.matchAll(/<button [^>]*data-mode="([^"]+)"[^>]*aria-pressed="(true|false)"/g)]
+      assert.deepEqual(switches.map(m => [m[1], m[2]]), modes.map(v => [v, String(v === mode)]))
+      assert.deepEqual([...body.matchAll(/data-open="([^"]+)"/g)].map(m => m[1]), runnable.map(e => e.id))
+      for (const entry of runnable) {
+        assert.ok(body.includes(entry.title(locale)))
+        assert.ok(body.includes(homeText[locale].question[entry.id]))
+      }
+      const ids = [...body.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])
+      assert.equal(new Set(ids).size, ids.length)
+      assert.match(body, /Made in Istanbul with/)
+      assert.doesNotMatch(body, /<select|guide-trigger|role="status"|<animate|<foreignObject/)
+    }
+  }
 })
 
 const { default: Guide } = await vite.ssrLoadModule('/src/FreeFallGuide.svelte')
@@ -95,7 +174,7 @@ for (const [locale, preview, halfway, explanation] of [
     globalThis.window = { localStorage: { getItem: () => locale } }
     for (const native of [false, true]) {
       globalThis.isTauri = native
-      const { body } = render(App)
+      const { body } = render(App, { props: { experimentId: 'free-fall' } })
       assert.doesNotMatch(body, /class="intro"|C\+\+|id="guide-title"/)
       assert.ok(!body.includes(retiredQuestions[locale]))
       assert.ok(body.includes('aria-label="' + guide[locale].title + '"'))

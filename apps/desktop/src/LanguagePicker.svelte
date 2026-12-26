@@ -5,10 +5,11 @@
   import { locales, names, type Locale } from './locale'
   import { messages } from './text'
 
-  let { locale, prompt, choose }: {
+  let { locale, prompt, choose, visibility }: {
     locale: Locale
     prompt: () => boolean
     choose: (locale: Locale) => void
+    visibility?: (open: boolean) => void
   } = $props()
   const text = $derived(messages[locale].text)
   const label = $derived(text.changeLanguage + ' · ' + names[locale])
@@ -18,6 +19,7 @@
   function open() {
     if (document.querySelector('dialog[open]')) return
     dialog.showModal()
+    visibility?.(true)
     dialog.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
   }
 
@@ -38,6 +40,7 @@
 <dialog bind:this={dialog} aria-labelledby="language-heading" onkeydown={containTab}
   onclose={() => {
     if (trigger?.isConnected && document.activeElement !== trigger) trigger.focus({ preventScroll: true })
+    visibility?.(false)
   }}>
   <div class="top">
     <div class="brand"><span class="logo"><Atom size={25} /></span>OpenFizika</div>

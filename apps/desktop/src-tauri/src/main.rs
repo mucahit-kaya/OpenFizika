@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod bridge;
+#[cfg(target_os = "linux")]
+mod graphics;
 mod session;
 
 use session::{pendulum, Action, Frame, Lab, Opening, Parameters, Version};
@@ -78,9 +80,18 @@ fn configure_drop(
 }
 
 fn main() {
-    tauri::Builder::default()
+    #[cfg(target_os = "linux")]
+    let graphics = graphics::startup();
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "linux")]
+    let builder = builder.manage(graphics);
+    builder
         .manage(Playback::default())
         .invoke_handler(tauri::generate_handler![
+            #[cfg(target_os = "linux")]
+            graphics::graphics_prompt,
+            #[cfg(target_os = "linux")]
+            graphics::answer_graphics,
             open_drop,
             control_drop,
             configure_drop,

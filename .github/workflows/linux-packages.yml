@@ -1,0 +1,97 @@
+name: Linux packages
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/linux-packages.yml
+      - apps/desktop/**
+      - core/**
+      - docs/design/openfizika-tokens.css
+      - tools/verify_linux_packages.py
+      - LICENSE
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            cpu: x86_64
+            node: x64
+            deb: amd64
+            rpm: x86_64
+          - runner: ubuntu-24.04-arm
+            cpu: aarch64
+            node: arm64
+            deb: arm64
+            rpm: aarch64
+    runs-on: ${{ matrix.runner }}
+    container: ubuntu:24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUSTUP_TOOLCHAIN: '1.93.1'
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - name: Install build and inspection tools in the job container
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git curl wget file rustup build-essential pkg-config \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            libssl-dev librsvg2-dev libxdo-dev patchelf \
+            python3 binutils desktop-file-utils dpkg-dev rpm rpm2cpio cpio
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.1'
+          package-manager-cache: false
+      - name: Verify native toolchain
+        run: |
+          test "$(uname -m)" = "${{ matrix.cpu }}"
+          test "$(dpkg --print-architecture)" = "${{ matrix.deb }}"
+          test "$(node -p process.arch)" = "${{ matrix.node }}"
+          test "$(node --version)" = v22.22.1
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          rustc -vV | grep -Fx "host: ${{ matrix.cpu }}-unknown-linux-gnu"
+          rustc -vV | grep -Fx "release: $RUSTUP_TOOLCHAIN"
+          pkg-config --modversion gtk+-3.0 webkit2gtk-4.1
+          c++ -std=c++20 -x c++ -fsyntax-only - <<< 'static_assert(__cplusplus >= 202002L);'
+      - name: Build both packages
+        working-directory: apps/desktop
+        run: |
+          sha256sum package-lock.json src-tauri/Cargo.lock > "$RUNNER_TEMP/locks.sha256"
+          npm ci --no-audit --no-fund
+          npm run build:linux
+          sha256sum --check "$RUNNER_TEMP/locks.sha256"
+      - name: Inspect payloads and stage checksums
+        run: |
+          python3 tools/verify_linux_packages.py apps/desktop/src-tauri/target/release/bundle --stage build/linux-artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OpenFizika-deb-${{ matrix.deb }}-${{ github.sha }}
+          path: |
+            build/linux-artifacts/deb/*.deb
+            build/linux-artifacts/deb/*.deb.sha256
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OpenFizika-rpm-${{ matrix.rpm }}-${{ github.sha }}
+          path: |
+            build/linux-artifacts/rpm/*.rpm
+            build/linux-artifacts/rpm/*.rpm.sha256
+          if-no-files-found: error
+          retention-days: 7

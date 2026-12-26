@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "bundle": {
     "active": true,
-    "targets": ["deb"],
+    "targets": ["deb", "rpm"],
     "category": "Education",
     "publisher": "Mücahit Kaya",
     "homepage": "https://github.com/mucahit-kaya/OpenFizika",
@@ -12,6 +12,16 @@
     "linux": {
       "deb": {
         "section": "education",
+        "desktopTemplate": "OpenFizika.desktop.hbs",
+        "files": {
+          "/usr/share/doc/openfizika/LICENSE": "../../../LICENSE",
+          "/usr/share/doc/openfizika/THIRD-PARTY-NOTICES.md": "../dist/THIRD-PARTY-NOTICES.md"
+        }
+      },
+      "rpm": {
+        "release": "1",
+        "depends": ["gtk3", "webkit2gtk4.1", "glib2", "libsoup3", "gstreamer1", "dbus-libs", "libstdc++"],
+        "desktopTemplate": "OpenFizika.desktop.hbs",
         "files": {
           "/usr/share/doc/openfizika/LICENSE": "../../../LICENSE",
           "/usr/share/doc/openfizika/THIRD-PARTY-NOTICES.md": "../dist/THIRD-PARTY-NOTICES.md"

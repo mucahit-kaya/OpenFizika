@@ -66,7 +66,35 @@ test('the app renders in English without a window or saved user state', async ()
   assert.doesNotMatch(body, /Loading free fall|guide-trigger|id="experiment-heading"/)
   assert.ok(body.includes('Change language · English'))
   assert.ok(body.includes('Choose your language'))
+  assert.doesNotMatch(body, /graphics-title/)
 })
+
+for (const [locale, always, once, restore, keep, cost] of [
+  ['tr', 'Her zaman kullan', 'Yalnız bu kez', 'Sistem ayarlarına dön', 'Uyumluluk modunu koru', 'performansını'],
+  ['en', 'Always use it', 'Just this once', 'Restore system defaults', 'Keep compatibility mode', 'performance'],
+  ['de', 'Immer verwenden', 'Nur dieses Mal', 'Systemeinstellungen wiederherstellen',
+    'Kompatibilitätsmodus beibehalten', 'Grafikleistung'],
+]) {
+  test(locale + ' distinguishes a one-time graphics choice from restoring the next launch', async () => {
+    const { default: Prompt } = await vite.ssrLoadModule('/src/GraphicsPrompt.svelte')
+    const show = choice => render(Prompt, { props: { locale, choice, done() {} } }).body
+    const remember = show('remember')
+    const reset = show('restore')
+    for (const body of [remember, reset]) {
+      assert.match(body, /<dialog\b/)
+      assert.ok(body.includes('aria-labelledby="graphics-title"'))
+      assert.ok(body.includes('aria-describedby="graphics-detail"'))
+      assert.equal(body.match(/<button\b/g)?.length, 3)
+      assert.doesNotMatch(body, /undefined|WEBKIT_|graphics\.json/)
+    }
+    assert.ok(remember.includes(always) && remember.includes(once) && remember.includes(cost))
+    assert.ok(reset.includes(restore) && reset.includes(keep))
+    assert.ok(!reset.includes(always) && !remember.includes(restore))
+    if (locale === 'tr') {
+      assert.ok(remember.includes('OpenFizika her açılışta uyumluluk modunu kullansın mı?'))
+    }
+  })
+}
 
 test('table rows have one matching native Open action each and no stretched overlay', async () => {
   const { default: App } = await vite.ssrLoadModule('/src/App.svelte')

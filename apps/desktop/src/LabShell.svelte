@@ -10,7 +10,10 @@
 </script>
 
 <script lang="ts">
+  import { onMount } from 'svelte'
+  import { invoke, isTauri } from '@tauri-apps/api/core'
   import { ArrowLeft, Atom, Moon, Presentation, Sun } from '@lucide/svelte'
+  import GraphicsPrompt, { type GraphicsChoice } from './GraphicsPrompt.svelte'
   import { initialLanguage, saveLanguage } from './locale'
   import { homeText, readMode, saveMode, type EntryId, type HomeMode } from './home'
   import Home from './Home.svelte'
@@ -34,6 +37,19 @@
 
   // The first-launch prompt belongs to the window, across all views.
   let promptPending = initial.prompt
+  let choosingLanguage = $state(initial.prompt)
+  let graphics = $state<GraphicsChoice | null>(null)
+
+  // Only the first Home can offer the startup choice, even if IPC is delayed.
+  let firstHome = true
+  onMount(() => {
+    if (View || !isTauri() || !navigator.platform.startsWith('Linux')) return
+    void invoke<GraphicsChoice | null>('graphics_prompt').then(choice => {
+      if (firstHome && (choice === 'remember' || choice === 'restore')) graphics = choice
+    }).catch(() => { /* An unavailable preference must not block Home. */ })
+    return () => { firstHome = false }
+  })
+
   function takePrompt() {
     const pending = promptPending
     promptPending = false
@@ -78,7 +94,8 @@
           title={text.board} onclick={() => board = !board}>
           <Presentation /><span>{text.board}</span>
         </button>
-        <LanguagePicker {locale} prompt={takePrompt} choose={chooseLanguage} />
+        <LanguagePicker {locale} prompt={takePrompt} choose={chooseLanguage}
+          visibility={open => choosingLanguage = open} />
         <button class="icon of-theme" aria-label={dark ? text.light : text.dark}
           title={dark ? text.light : text.dark} onclick={() => dark = !dark}>
           {#if dark}<Sun />{:else}<Moon />{/if}
@@ -105,6 +122,12 @@
 {:else if navigate}
   <div class="of-start">
     {@render header()}
-    <Home {locale} {mode} {change} open={navigate} />
+    <Home {locale} {mode} {change} open={id => {
+      firstHome = false
+      navigate?.(id)
+    }} />
+    {#if graphics && !choosingLanguage}
+      <GraphicsPrompt {locale} choice={graphics} done={() => graphics = null} />
+    {/if}
   </div>
 {/if}

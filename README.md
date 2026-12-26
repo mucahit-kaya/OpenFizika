@@ -95,37 +95,56 @@ For a browser build, run `npm run build` then `npm run preview` and open
 http://127.0.0.1:4173. Use `npm run tauri -- build --no-bundle` to build the
 desktop executable without an installer.
 
-On Linux, if the window stays blank and WebKit reports `Failed to create GBM
-buffer`, disable its DMA-BUF renderer for that launch. Use either command
-from `apps/desktop` for development or for an existing release build.
+### Local Linux packages
 
-```sh
-WEBKIT_DISABLE_DMABUF_RENDERER=1 npm run tauri dev
-WEBKIT_DISABLE_DMABUF_RENDERER=1 ./src-tauri/target/release/openfizika
-```
-
-### Local Linux DEB preview
-
-With the native prerequisites above and Debian packaging tools available,
-run these commands from `apps/desktop`. The optional [DEB configuration](apps/desktop/src-tauri/tauri.deb.conf.json)
-keeps bundling disabled for ordinary builds. The package build runs Vite first.
+Ordinary builds keep bundling disabled. With the native prerequisites above
+and locked desktop dependencies, choose **one** command in `apps/desktop`.
+The shared [package configuration](apps/desktop/src-tauri/tauri.packages.conf.json)
+applies only to these commands.
 
 ```sh
 npm run build:deb
-cd src-tauri/target/release/bundle/deb
-deb=OpenFizika_0.1.0_amd64.deb
-sha256sum "$deb" > "$deb.sha256"
-sha256sum --check "$deb.sha256"
-dpkg-deb --info "$deb"
-dpkg-deb --contents "$deb"
+npm run build:rpm
+npm run build:linux
 ```
 
-The example filename is for amd64. The screenshots above come from the
-extracted package on Ubuntu 26.04.1 LTS. Extraction tests the bundled app.
-Clean installation and removal require a separate [package check](docs/development/quality-gates.md#linux-deb-preview).
-This local preview adds no APT source or in-app updater. To update a
-standalone installation, install a newer DEB manually with the system
-package manager.
+The last command builds both formats in one Vite and Cargo pass on the
+native host. Look under `src-tauri/target/release/bundle/{deb,rpm}` or the
+equivalent `release/bundle` in your `CARGO_TARGET_DIR`. Follow the
+[package checks](docs/development/quality-gates.md#linux-package-checks)
+to generate and independently verify checksums. The screenshots above are
+from the earlier extracted Ubuntu amd64 DEB.
+
+These are local previews. Installing `open-fizika` adds no update repository
+or in-app updater. Use the system package manager to install newer standalone
+packages manually. See [ADR-006](docs/decisions/ADR-006-distribution-and-updates.md).
+
+### Linux startup
+
+After installation, launch OpenFizika normally or run `/usr/bin/openfizika`.
+The app uses the system graphics defaults unless you opt in. If the window
+stays blank, close it and choose **Open in compatibility mode** from the
+launcher's context menu, or run the same action from a terminal.
+
+```sh
+/usr/bin/openfizika --compatibility
+```
+
+After the language choice, **Just this once**, Escape or closing the dialog
+uses compatibility mode for this run only. **Always use it** remembers the
+choice for future launches. This disables WebKit's DMA-BUF renderer for
+OpenFizika and may reduce graphics performance. To undo the choice, launch
+with `--compatibility` again, select **Restore system defaults** and reopen
+the app normally. The current session continues without restarting.
+
+The Linux preference is stored in
+`$XDG_CONFIG_HOME/io.github.mucahit-kaya.openfizika/graphics.json`, using
+`$HOME/.config` if the config root is unset, empty or relative. If either
+WebKit override below is inherited, OpenFizika respects it and skips the
+prompt. For a one-off diagnostic use
+`WEBKIT_DISABLE_DMABUF_RENDERER=1 /usr/bin/openfizika`. As a last resort,
+try a separate launch with `WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika`.
+Never combine these flags or set them globally.
 
 ## Architecture
 

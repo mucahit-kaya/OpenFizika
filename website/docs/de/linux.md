@@ -26,6 +26,20 @@ Bleibt das Fenster unter Linux schwarz, schließe die App. Nutze, falls vorhande
 /usr/bin/openfizika --compatibility
 ```
 
-**Nur dieses Mal** oder Escape lässt den nächsten Start unverändert. **Immer verwenden** speichert die Wahl. Das kann die Grafikleistung senken. Zum Aufheben den Befehl erneut ausführen, **Systemeinstellungen wiederherstellen** wählen und normal starten. Vorgegebene WebKit-Grafikvariablen unterdrücken diese Abfrage.
+Der Kompatibilitätsmodus deaktiviert den DMA-BUF-Renderer von WebKit. Das kann die Grafikleistung senken. Für eine einzelne Sitzung wähle nach der Sprachauswahl **Nur dieses Mal**, drücke Escape oder schließe den Dialog.
+
+**Immer verwenden** speichert deine Wahl in `$XDG_CONFIG_HOME/io.github.mucahit-kaya.openfizika/graphics.json`. Ist `XDG_CONFIG_HOME` nicht gesetzt, leer oder ein relativer Pfad, verwendet OpenFizika stattdessen `$HOME/.config`. Um die Einstellung zu löschen, führe `/usr/bin/openfizika --compatibility` erneut aus und wähle **Systemeinstellungen wiederherstellen**. Die Änderung gilt ab dem nächsten normalen Start.
+
+Ist eine der beiden folgenden WebKit-Variablen bereits gesetzt, übernimmt OpenFizika diese Vorgabe ohne Rückfrage und lässt die gespeicherte Wahl unverändert. Schließe für einen einmaligen Test die App und nutze ein Terminal, in dem keine der beiden Variablen gesetzt ist. Kombiniere die beiden Optionen nie und setze sie nicht global.
+
+```sh
+WEBKIT_DISABLE_DMABUF_RENDERER=1 /usr/bin/openfizika
+```
+
+Bleibt das Fenster leer, schließe die App. Versuche als letzten Ausweg einen separaten Start mit diesem Befehl.
+
+```sh
+WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
+```
 
 Englische Quellen · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/decisions/ADR-006-distribution-and-updates.md)

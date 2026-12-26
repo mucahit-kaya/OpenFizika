@@ -26,6 +26,20 @@ Linux’ta pencere siyah kalırsa uygulamayı kapatın. Varsa başlatıcının u
 /usr/bin/openfizika --compatibility
 ```
 
-**Yalnız bu kez** veya Escape sonraki açılışı değiştirmez. **Her zaman kullan** tercihi kaydeder. Grafik performansı düşebilir. Geri almak için komutu yineleyin, **Sistem ayarlarına dön**’ü seçin ve uygulamayı normal açın. WebKit çizim ayarları ortamdan geliyorsa bu soru gösterilmez.
+Uyumluluk modu WebKit’in DMA-BUF görüntüleyicisini devre dışı bırakır. Bu, grafik performansını düşürebilir. Modu tek oturumda kullanmak için dil seçiminden sonra **Yalnız bu kez** düğmesine basın, Escape tuşunu kullanın veya iletişim kutusunu kapatın.
+
+**Her zaman kullan** seçeneği tercihinizi `$XDG_CONFIG_HOME/io.github.mucahit-kaya.openfizika/graphics.json` dosyasına kaydeder. `XDG_CONFIG_HOME` tanımsızsa, boşsa veya göreli bir yolsa OpenFizika bunun yerine `$HOME/.config` dizinini kullanır. Tercihi silmek için `/usr/bin/openfizika --compatibility` komutunu yeniden çalıştırın ve **Sistem ayarlarına dön** düğmesine basın. Değişiklik bir sonraki normal açılışta geçerli olur.
+
+Aşağıdaki WebKit değişkenlerinden biri ortamda zaten tanımlıysa OpenFizika o ayarı kullanır, soru sormaz ve kayıtlı tercihinizi değiştirmez. Tek seferlik bir deneme için uygulamayı kapatın ve iki değişkenin de tanımlı olmadığı bir terminal kullanın. Bu ayarları birlikte kullanmayın. İkisini de yalnızca tek bir çalıştırma için tanımlayın, sistem genelinde etkinleştirmeyin.
+
+```sh
+WEBKIT_DISABLE_DMABUF_RENDERER=1 /usr/bin/openfizika
+```
+
+Pencere hâlâ boşsa uygulamayı kapatın. Son çare olarak ayrı bir denemede şu komutu çalıştırın.
+
+```sh
+WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
+```
 
 İngilizce kaynaklar · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/decisions/ADR-006-distribution-and-updates.md)

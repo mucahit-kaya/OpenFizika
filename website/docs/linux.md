@@ -26,6 +26,20 @@ If the Linux window stays black, close the app and use the launcher’s compatib
 /usr/bin/openfizika --compatibility
 ```
 
-**Just this once** or Escape leaves the next start unchanged. **Always use it** remembers the choice, which may reduce graphics performance. To undo, run the command again, choose **Restore system defaults** and restart normally. Inherited WebKit rendering overrides suppress this prompt.
+Compatibility mode disables WebKit’s DMA-BUF renderer and may reduce graphics performance. After choosing a language, select **Just this once**, press Escape or close the dialog to use it for this session only.
+
+**Always use it** saves the choice in `$XDG_CONFIG_HOME/io.github.mucahit-kaya.openfizika/graphics.json`. If `XDG_CONFIG_HOME` is unset, empty or relative, OpenFizika uses `$HOME/.config` instead. To clear the preference, run `/usr/bin/openfizika --compatibility` again and select **Restore system defaults**. The change takes effect the next time you start the app normally.
+
+If either WebKit variable below is already set, OpenFizika respects it, skips the prompt and leaves your saved choice unchanged. For a one-time diagnostic, close the app and use a terminal where neither variable is set. Never combine these flags or set them globally.
+
+```sh
+WEBKIT_DISABLE_DMABUF_RENDERER=1 /usr/bin/openfizika
+```
+
+Only if the window stays blank, close the app and try this separate launch as a last resort.
+
+```sh
+WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
+```
 
 English sources · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/decisions/ADR-006-distribution-and-updates.md)

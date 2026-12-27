@@ -1,4 +1,4 @@
-"""Promote verified Linux packages to an unpublished GitHub release. Python 3.11+."""
+"""Promote one verified desktop build set to an unpublished GitHub release. Python 3.11+."""
 
 import hashlib
 import io
@@ -48,20 +48,26 @@ def package_names(version):
         "deb-arm64": f"OpenFizika_{version}_arm64.deb",
         "rpm-x86_64": f"OpenFizika-{version}-{rev}.x86_64.rpm",
         "rpm-aarch64": f"OpenFizika-{version}-{rev}.aarch64.rpm",
+        "windows-x64": f"OpenFizika_{version}_x64-setup.exe",
+        "windows-arm64": f"OpenFizika_{version}_arm64-setup.exe",
+        "macos-universal": f"OpenFizika_{version}_universal.dmg",
     }
 
 
 def validate_source(run, built, target):
     require(run["repository"]["full_name"] == (run.get("head_repository") or {}).get("full_name") == REPO,
             "Only same-repository candidates can be promoted")
-    # A reusable workflow shares the run ID and event of its caller.
-    source = {"pull_request": "quality.yml", "workflow_dispatch": "linux-packages.yml"}.get(run["event"])
-    require(source, "Expected a pull request or manual main build")
-    require(run["path"] == f".github/workflows/{source}"
-            and run["workflow_id"] == api(f"actions/workflows/{source}")["id"],
-            "Wrong package workflow for this event")
+    require(run["event"] in {"pull_request", "workflow_dispatch"}, "Expected a PR or manual main build")
+    require(run["path"] == ".github/workflows/quality.yml"
+            and run["workflow_id"] == api("actions/workflows/quality.yml")["id"],
+            "Wrong package workflow. Choose the full Quality checks run.")
     require(run["status"] == "completed" and run["conclusion"] == "success" and run["run_attempt"] == 1,
             "Use a successful first attempt to avoid mixed or replaced artifacts")
+    jobs = api(f"actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
+    passed = {job["name"] for job in jobs if job["conclusion"] == "success"}
+    require({"quality", "physics", "frontend", "release-preview"} <= passed,
+            "Missing required checks or the complete release preview")
+    require(api("git/ref/heads/main")["object"]["sha"] == target, "main has advanced")
     if run["event"] == "workflow_dispatch":
         require(run["head_branch"] == "main" and run["head_sha"] == built == target,
                 "Manual packages must come from this exact main commit")
@@ -80,23 +86,25 @@ def validate_source(run, built, target):
             "Wait for successful main Quality checks")
 
 
-def candidates(run_id, names):
+def candidates(run_id, names, *, linux_only=False):
     response = api(f"actions/runs/{run_id}/artifacts?per_page=100")
     items = response["artifacts"]
-    # Windows and macOS jobs can finish before, during or after the Linux preview.
-    # Accept only their exact names for this commit and never download them here.
     count = len(items)
-    require(response["total_count"] == count and 4 <= count <= 7
+    require(response["total_count"] == count and 0 < count <= len(names)
             and len({a["id"] for a in items}) == count
             and len({a["name"] for a in items}) == count
-            and all((a.get("workflow_run") or {}).get("id", int(run_id)) == int(run_id)
-                    for a in items), "Expected four distinct artifacts for Linux from one run")
+            and all((a.get("workflow_run") or {}).get("id") == int(run_id) for a in items),
+            "Expected distinct artifacts from one run")
     by_name = {item["name"]: item for item in items}
     built = items[0]["name"].rsplit("-", 1)[-1]
     require(re.fullmatch("[0-9a-f]{40}", built), "Invalid artifact commit")
     expected = {f"OpenFizika-{key}-{built}": filename for key, filename in names.items()}
-    other = {f"OpenFizika-{kind}-{built}" for kind in ("windows-x64", "windows-arm64", "macos-universal")}
-    require(set(by_name) - other == set(expected), "Wrong format, architecture or mixed commits")
+    if linux_only:
+        # A partial PR may still be uploading its other platform. Never promote this subset.
+        require(by_name.keys() <= expected.keys(), "Unexpected artifact or mixed commits")
+        expected = {k: v for k, v in expected.items() if v.endswith((".deb", ".rpm"))}
+        by_name = {k: v for k, v in by_name.items() if k in expected}
+    require(expected.keys() == by_name.keys(), "Missing or mismatched package archives")
     result = []
     for name, filename in expected.items():
         item = by_name[name]
@@ -127,8 +135,9 @@ def read_pair(item, filename):
     return {filename: package, sidecar: checksum}
 
 
-def prepare(run_id, target, names, destination=None):
-    built, items = candidates(run_id, names)
+def prepare(run_id, target, names, destination=None, *, linux_only=False):
+    require(not linux_only or destination is None, "A partial preview cannot be promoted")
+    built, items = candidates(run_id, names, linux_only=linux_only)
     if destination is None:
         require(built == target, "Unexpected preview commit")
     else:
@@ -137,13 +146,17 @@ def prepare(run_id, target, names, destination=None):
         validate_source(run, built, target)
         destination.mkdir()
     hashes = {}
-    summary(f"### Linux packages · run {run_id}\n\nBuild commit {built}\n")
+    summary(f"### {len(items)} packages · run {run_id}\n\nBuild commit {built}\n")
     for item, name in items:
         for filename, data in read_pair(item, name).items():
             hashes[filename] = digest(data)
             if destination is not None:
                 (destination / filename).write_bytes(data)
         summary(f"- {name} — SHA-256 {hashes[name]}")
+    if destination is not None:
+        current = api(f"actions/runs/{run_id}")
+        require(current["run_attempt"] == 1 and current["status"] == "completed"
+                and current["conclusion"] == "success", "Source run changed during verification")
     return hashes
 
 
@@ -159,10 +172,33 @@ def releases(tag):
         page += 1
 
 
+def release_notes(version, run_id):
+    sections = [
+        f"Packages from [Quality checks](https://github.com/{REPO}/actions/runs/{run_id}). "
+        "Verify each download's SHA-256 against its matching `.sha256` file before installation.",
+        "## Choose your download\n\n"
+        "- Linux — DEB (amd64 or arm64) and RPM (x86_64 or aarch64). "
+        "For a blank window, choose Compatibility mode in the launcher or run "
+        "`openfizika --compatibility`. [Linux help](https://mucahit-kaya.github.io/OpenFizika/linux.html)\n"
+        "- Windows — unsigned NSIS installers for x64 and ARM64. SmartScreen or school policy may block them.\n"
+        "- macOS — one universal DMG for Apple Silicon and Intel. "
+        "The app is ad-hoc signed and has no Apple notarization. Respect device security policies.",
+    ]
+    if version == "0.1.0":
+        sections.append(
+            "## Manual tests on earlier v0.1.0 previews\n\n"
+            "- Ubuntu on an iMac (DEB amd64) — opened in compatibility mode.\n"
+            "- Fedora Asahi Remix (RPM aarch64) — installed and ran successfully.\n"
+            "- macOS on Apple Silicon M2 (universal DMG) — ran after approval in Privacy & Security.\n\n"
+            "These results apply to the preview builds tested on those devices.")
+    return "\n\n".join(sections) + "\n\n"
+
+
 def create_draft(run_id, target, version, names, directory, hashes):
     tag = "v" + version
     allowed = {entry for name in names.values() for entry in (name, name + ".sha256")}
-    require(set(hashes) == allowed == {f.name for f in directory.iterdir()}, "Expected exactly eight files")
+    require(len(allowed) == 14 and set(hashes) == allowed == {f.name for f in directory.iterdir()},
+            "Expected exactly seven packages and seven SHA-256 files")
     for path in directory.iterdir():
         require(path.is_file() and not path.is_symlink() and digest(path.read_bytes()) == hashes[path.name],
                 f"Staging mismatch for {path.name}")
@@ -170,10 +206,7 @@ def create_draft(run_id, target, version, names, directory, hashes):
     refs = api(f"git/matching-refs/tags/{tag}")
     require(not any(ref["ref"] == f"refs/tags/{tag}" for ref in refs), "Tag already exists")
     require(api("git/ref/heads/main")["object"]["sha"] == target, "main has advanced")
-    notes = (f"Linux packages from https://github.com/{REPO}/actions/runs/{run_id}.\n\n"
-             "Check the matching SHA-256 file before installation. If the window stays blank, "
-             "use the launcher's compatibility action or run `openfizika --compatibility`.\n\n"
-             "Installation and troubleshooting: https://mucahit-kaya.github.io/OpenFizika/linux.html")
+    notes = release_notes(version, run_id)
     subprocess.run(["gh", "release", "create", tag, "--repo", REPO, "--draft", "--target", target,
                     "--title", f"OpenFizika {tag}", "--generate-notes", "--notes", notes,
                     *[str(directory / name) for name in sorted(allowed)]], check=True, timeout=180)
@@ -182,7 +215,7 @@ def create_draft(run_id, target, version, names, directory, hashes):
     draft = matches[0]
     require(draft["draft"] and draft["target_commitish"] == target, "Inspect the release target and state")
     assets = draft["assets"]
-    require(len(assets) == 8 and all(a["state"] == "uploaded" for a in assets)
+    require(len(assets) == len(allowed) and all(a["state"] == "uploaded" for a in assets)
             and {a["name"]: a["digest"] for a in assets} == {n: "sha256:" + h for n, h in hashes.items()},
             "Draft incomplete. Check all assets before publication.")
     summary(f"Draft only: {draft['html_url']}\n\nReview installation coverage before publishing.")
@@ -190,13 +223,19 @@ def create_draft(run_id, target, version, names, directory, hashes):
 
 def main():
     mode, = sys.argv[1:]
-    require(mode in {"preview", "prepare", "draft"}, "Expected preview, prepare or draft")
+    require(mode in {"linux-preview", "preview", "prepare", "draft"}, "Unknown release command")
     target = os.environ["GITHUB_SHA"]
-    if mode == "preview":
+    if mode in {"preview", "linux-preview"}:
         version = json.loads((TAURI / "tauri.conf.json").read_text())["version"]
-        prepare(os.environ["GITHUB_RUN_ID"], target, package_names(version))
-        summary(f"\nTest these exact packages. Once main matches, use version v{version} "
-                f"and this run ID {os.environ['GITHUB_RUN_ID']} in Release.")
+        run_id = os.environ["GITHUB_RUN_ID"]
+        prepare(run_id, target, package_names(version), linux_only=mode == "linux-preview")
+        if mode == "linux-preview":
+            summary("\nLinux preview only. Release requires a full Quality checks run.")
+        elif os.environ["GITHUB_RUN_ATTEMPT"] != "1":
+            summary("\nRetried build. Start a fresh full run before release.")
+        else:
+            summary(f"\nTest these exact packages. After a matching merge or manual main build, "
+                    f"use v{version} and run ID {run_id} in Release.")
         return
     require(os.environ["GITHUB_REF"] == "refs/heads/main"
             and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch", "Manual main releases only")
@@ -217,4 +256,4 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, KeyError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
-        raise SystemExit(f"Linux release stopped: {error}") from error
+        raise SystemExit(f"Desktop release stopped: {error}") from error

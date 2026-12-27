@@ -112,6 +112,10 @@ def verify(root):
         require((volume / "Applications").readlink() == Path("/Applications"), "Invalid Applications link")
         inspect_app(volume / "OpenFizika.app", built_executable,
                     root, version, config["minimumSystemVersion"])
+        # Signing changes bytes without necessarily changing a slice's Mach-O UUID.
+        executable = Path("OpenFizika.app/Contents/MacOS/openfizika")
+        require(read(volume / executable) == read(bundle / "macos" / executable),
+                "Mounted executable differs from the signed app")
 
     require(read(image) == data, "DMG changed during verification")
     out = root / "build/macos-artifacts"

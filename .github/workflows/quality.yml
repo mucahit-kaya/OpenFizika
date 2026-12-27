@@ -1,6 +1,7 @@
 name: Quality checks
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -31,10 +32,17 @@ jobs:
           python-version: '3.12'
       - run: python tools/quality_gate.py
       - run: python -m unittest discover -s tools -p 'test_*.py'
-      - name: Check package inputs in the PR merge
+      - name: Select package jobs
         id: scope
-        if: github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft
-        run: python tools/ci_paths.py >> "$GITHUB_OUTPUT"
+        if: >-
+          (github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft) ||
+          (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            printf '%s\n' linux=true windows=true macos=true >> "$GITHUB_OUTPUT"
+          else
+            python tools/ci_paths.py >> "$GITHUB_OUTPUT"
+          fi
 
   physics:
     runs-on: ubuntu-latest
@@ -76,6 +84,8 @@ jobs:
       contents: read
       actions: read
     uses: ./.github/workflows/linux-packages.yml
+    with:
+      full_set: ${{ needs.quality.outputs.windows == 'true' && needs.quality.outputs.macos == 'true' }}
 
   windows:
     needs: [quality, physics, frontend]
@@ -90,3 +100,22 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/macos-packages.yml
+
+  release-preview:
+    needs: [linux, windows, macos]
+    if: >-
+      ${{ !cancelled() && needs.linux.result == 'success' &&
+          needs.windows.result == 'success' && needs.macos.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the seven archives and report candidate checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/desktop_release.py preview

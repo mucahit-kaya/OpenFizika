@@ -8,14 +8,14 @@ SHARED = {
     b"LICENSE",
     b"docs/design/openfizika-tokens.css",
     b".github/workflows/quality.yml",
+    b".github/workflows/release.yml",
+    b"tools/desktop_release.py",
+    b"tools/test_desktop_release.py",
     b"tools/ci_paths.py",
     b"tools/test_ci_paths.py",
 }
 LINUX = {
     b".github/workflows/linux-packages.yml",
-    b".github/workflows/release.yml",
-    b"tools/linux_release.py",
-    b"tools/test_linux_release.py",
     b"tools/verify_linux_packages.py",
     b"apps/desktop/src-tauri/tauri.packages.conf.json",
     b"apps/desktop/src-tauri/OpenFizika.desktop.hbs",

@@ -8,21 +8,21 @@ on:
         type: string
         required: true
       run_id:
-        description: 'Tested run ID (PR Quality checks or manual Linux packages on main)'
+        description: 'Tested Quality checks run ID with all seven packages (PR or manual main)'
         type: string
         required: true
 
 permissions: {}
 
 concurrency:
-  group: openfizika-linux-draft
+  group: openfizika-desktop-draft
   cancel-in-progress: false
 
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       actions: read
       contents: read
@@ -39,11 +39,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
           RUN_ID: ${{ inputs.run_id }}
-        run: python3 tools/linux_release.py prepare
+        run: python3 tools/desktop_release.py prepare
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: bundle
         with:
-          name: verified-linux-${{ github.run_attempt }}
+          name: verified-desktop-${{ github.run_attempt }}
           path: ${{ runner.temp }}/release-assets/
           if-no-files-found: error
           retention-days: 1
@@ -52,23 +52,29 @@ jobs:
     needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Require the verified bundle ID and checksum manifest
+        env:
+          BUNDLE_ID: ${{ needs.verify.outputs.artifact_id }}
+          HASHES: ${{ needs.verify.outputs.hashes }}
+        run: |
+          [[ "$BUNDLE_ID" =~ ^[1-9][0-9]*$ && -n "$HASHES" ]]
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact_id }}
           merge-multiple: true
           path: ${{ runner.temp }}/release-assets/
           digest-mismatch: error
-      - name: Create an unpublished draft and check all eight assets
+      - name: Create an unpublished draft and check all 14 assets
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
           RUN_ID: ${{ inputs.run_id }}
           EXPECTED_HASHES: ${{ needs.verify.outputs.hashes }}
-        run: python3 tools/linux_release.py draft
+        run: python3 tools/desktop_release.py draft

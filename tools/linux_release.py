@@ -83,10 +83,10 @@ def validate_source(run, built, target):
 def candidates(run_id, names):
     response = api(f"actions/runs/{run_id}/artifacts?per_page=100")
     items = response["artifacts"]
-    # Windows jobs can finish before, during or after the Linux preview.
+    # Windows and macOS jobs can finish before, during or after the Linux preview.
     # Accept only their exact names for this commit and never download them here.
     count = len(items)
-    require(response["total_count"] == count and 4 <= count <= 6
+    require(response["total_count"] == count and 4 <= count <= 7
             and len({a["id"] for a in items}) == count
             and len({a["name"] for a in items}) == count
             and all((a.get("workflow_run") or {}).get("id", int(run_id)) == int(run_id)
@@ -95,8 +95,8 @@ def candidates(run_id, names):
     built = items[0]["name"].rsplit("-", 1)[-1]
     require(re.fullmatch("[0-9a-f]{40}", built), "Invalid artifact commit")
     expected = {f"OpenFizika-{key}-{built}": filename for key, filename in names.items()}
-    windows = {f"OpenFizika-windows-{arch}-{built}" for arch in ("x64", "arm64")}
-    require(set(by_name) - windows == set(expected), "Wrong format, architecture or mixed commits")
+    other = {f"OpenFizika-{kind}-{built}" for kind in ("windows-x64", "windows-arm64", "macos-universal")}
+    require(set(by_name) - other == set(expected), "Wrong format, architecture or mixed commits")
     result = []
     for name, filename in expected.items():
         item = by_name[name]

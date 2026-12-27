@@ -65,7 +65,7 @@ back to draft cancels in-progress packaging. Pushes to `main` run separately.
 | Draft PR, PR to another branch or push to main | Skip |
 | README, website or validation-only PR | Skip. Documentation keeps its own checks. |
 | Ready PR into main with package inputs | After all three checks pass |
-| Manual Linux or Windows packages run on main | Build and verify the selected main commit |
+| Manual Linux, Windows or macOS package run on main | Build and verify the selected main commit |
 
 [Package selection](../../tools/ci_paths.py) compares the checked-out PR merge
 with its first parent, including deletions and both sides of renames. A missing
@@ -73,6 +73,53 @@ parent fails the quality job. Marking a draft ready checks the full PR again.
 For a new platform, add its inputs to the selector and a caller job with the
 same three dependencies. Reuse shared inputs and keep platform-specific build
 steps in the corresponding workflow.
+
+### macOS package checks
+
+[macOS packages](../../.github/workflows/macos-packages.yml) builds one
+`OpenFizika_<version>_universal.dmg` on an Apple Silicon runner after the
+required checks or on manual dispatch from `main`. Both Rust targets compile
+the same C++ core. The job tests the arm64 sessions and also runs the x86_64
+session tests through Rosetta when available. It never installs Rosetta.
+
+The [DMG settings](../../apps/desktop/src-tauri/tauri.dmg.conf.json) target
+macOS 11.0 with updated WebKit (see the [Vite browser baseline](https://vite.dev/guide/build)
+and [Safari 16.4 availability](https://developer.apple.com/documentation/safari-release-notes/safari-16_4-release-notes)).
+This is a build target. Record the OS versions actually tested separately.
+The preview uses an [ad-hoc app signature](https://v2.tauri.app/distribute/sign/macos/).
+It has no Developer ID or Apple notarization. Gatekeeper or school policy can
+block it. Leave system security settings in place and record any warning.
+
+To reproduce on a Mac with Xcode Command Line Tools, Node 22.22.1, Rust
+1.93.1 via rustup and Python 3.11+, start at the repository root in a fresh
+checkout without signing credentials. CI mode skips Finder automation.
+
+```bash
+export RUSTUP_TOOLCHAIN=1.93.1
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+cd apps/desktop
+npm ci --no-audit --no-fund
+CI=true npm run build:macos
+cd ../..
+python3 tools/verify_macos_package.py
+```
+
+The [verifier](../../tools/verify_macos_package.py) verifies the image,
+mounts it read-only and inspects the actual app, both Mach-O architectures,
+signatures, identifier, versions, icon, license, third-party notices and
+Applications link. It compares the executable to the signed build, then
+detaches the volume. Start with an empty `build/macos-artifacts` directory.
+The `OpenFizika-macos-universal-<sha>` artifact contains the DMG and its
+`.dmg.sha256` for seven days. The Linux preview still selects its own four
+archives from a shared run. This job does not create a release.
+
+Before distribution, test the same checked image on Apple Silicon and Intel
+when available. Compare the SHA-256 with the run summary. Record model, CPU,
+macOS and WebKit versions, launch warnings, copying to Applications and
+offline launch. Check all three languages, both home views, guides, return
+navigation, the default 30 m halfway reading and 0.510 s first crossing.
+Check relaunch and removal on a test profile. Keep Rosetta results separate
+from physical Intel tests. Mark missing device checks as unverified.
 
 ### Windows package checks
 

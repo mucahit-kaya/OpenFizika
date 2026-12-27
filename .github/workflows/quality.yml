@@ -20,6 +20,7 @@ jobs:
     outputs:
       linux: ${{ steps.scope.outputs.linux }}
       windows: ${{ steps.scope.outputs.windows }}
+      macos: ${{ steps.scope.outputs.macos }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,3 +83,10 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/windows-packages.yml
+
+  macos:
+    needs: [quality, physics, frontend]
+    if: needs.quality.outputs.macos == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/macos-packages.yml

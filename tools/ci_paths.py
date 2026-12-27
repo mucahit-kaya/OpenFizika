@@ -28,18 +28,24 @@ WINDOWS = {
     b"apps/desktop/src-tauri/icons/icon.ico",
     b"apps/desktop/src-tauri/.cargo/config.toml",
 }
+MACOS = {
+    b".github/workflows/macos-packages.yml",
+    b"tools/verify_macos_package.py",
+    b"tools/test_macos_package.py",
+    b"apps/desktop/src-tauri/tauri.dmg.conf.json",
+}
+PLATFORMS = {"linux": LINUX, "windows": WINDOWS, "macos": MACOS}
+SPECIFIC = {path: name for name, paths in PLATFORMS.items() for path in paths}
 
 
 def package_scope(paths):
-    shared = linux = windows = False
+    selected = dict.fromkeys(PLATFORMS, False)
     for path in paths:
-        if path in LINUX:
-            linux = True
-        elif path in WINDOWS:
-            windows = True
+        if path in SPECIFIC:
+            selected[SPECIFIC[path]] = True
         elif path in SHARED or path.startswith((b"apps/desktop/", b"core/")):
-            shared = True
-    return {"linux": shared or linux, "windows": shared or windows}
+            return dict.fromkeys(PLATFORMS, True)
+    return selected
 
 
 def changed_paths(repo="."):

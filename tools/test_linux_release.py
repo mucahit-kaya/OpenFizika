@@ -151,6 +151,23 @@ class LinuxReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.candidates("14", self.names)
 
+    def test_macos_is_optional_and_never_promoted_by_linux(self):
+        listing = self.api["actions/runs/14/artifacts?per_page=100"]
+        expected = release.prepare("14", TESTED, self.names)
+        for i, kind in enumerate(("macos-universal", "windows-x64", "windows-arm64"), 4):
+            self.items.insert(0, dict(id=i, name=f"OpenFizika-{kind}-{TESTED}"))
+            listing["total_count"] = len(self.items)
+            self.assertEqual(release.prepare("14", TESTED, self.names), expected)
+        self.assertEqual(release.prepare("14", MERGE, self.names, self.folder), expected)
+        self.assertEqual(len(list(self.folder.iterdir())), 8)
+        for bad in (f"macos-universal-{TIP}", f"macos-arm64-{TESTED}", f"windows-x64-{TESTED}"):
+            with patch.dict(self.items[2], name="OpenFizika-" + bad), self.assertRaises(ValueError):
+                release.candidates("14", self.names)
+        self.items.pop()
+        listing["total_count"] -= 1
+        with self.assertRaises(ValueError):
+            release.candidates("14", self.names)
+
     def test_modified_bytes_and_unexpected_member(self):
         name = next(iter(self.names.values()))
         with self.assertRaisesRegex(ValueError, "Archive digest"):

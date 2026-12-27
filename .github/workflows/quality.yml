@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+
+# Only supersede work for this PR. Keep every push to main independent.
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -11,22 +17,30 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    outputs:
+      linux: ${{ steps.scope.outputs.linux }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: python tools/quality_gate.py
+      - run: python -m unittest discover -s tools -p 'test_*.py'
+      - name: Check package inputs in the PR merge
+        id: scope
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft
+        run: python tools/ci_paths.py >> "$GITHUB_OUTPUT"
 
   physics:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: cmake -S core -B build/core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -42,13 +56,21 @@ jobs:
       run:
         working-directory: apps/desktop
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '22.22.1'
       - run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: npm test
       - run: npm run build
+
+  linux:
+    needs: [quality, physics, frontend]
+    if: needs.quality.outputs.linux == 'true'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/linux-packages.yml

@@ -30,7 +30,7 @@ class LinuxReleaseTests(unittest.TestCase):
         self.names = release.package_names(VERSION)
         self.run = dict(id=14, event="pull_request", head_sha=TIP, workflow_id=7,
                         repository=dict(full_name=release.REPO), head_repository=dict(full_name=release.REPO),
-                        path=".github/workflows/linux-packages.yml", status="completed",
+                        path=".github/workflows/quality.yml", status="completed",
                         conclusion="success", run_attempt=1)
         self.commit = dict(parents=[dict(sha="0" * 40), dict(sha=TIP)], tree=dict(sha="e" * 40))
         self.quality = dict(head_sha=MERGE, path=".github/workflows/quality.yml", conclusion="success")
@@ -39,7 +39,8 @@ class LinuxReleaseTests(unittest.TestCase):
                            size_in_bytes=len(self.raw[i]), digest="sha256:" + release.digest(self.raw[i]))
                       for i, key in enumerate(self.names)]
         self.api = {
-            "actions/workflows/linux-packages.yml": dict(id=7),
+            "actions/workflows/quality.yml": dict(id=7),
+            "actions/workflows/linux-packages.yml": dict(id=8),
             "actions/runs/14": self.run,
             "actions/runs/14/artifacts?per_page=100": dict(total_count=4, artifacts=self.items),
             f"git/commits/{TESTED}": self.commit,
@@ -87,10 +88,24 @@ class LinuxReleaseTests(unittest.TestCase):
         self.write.assert_called_once()
 
     def test_manual_main_requires_exact_commit(self):
-        self.run.update(event="workflow_dispatch", head_sha=MERGE, head_branch="main")
+        self.run.update(event="workflow_dispatch", head_sha=MERGE, head_branch="main",
+                        workflow_id=8, path=".github/workflows/linux-packages.yml")
         release.validate_source(self.run, MERGE, MERGE)
         with self.assertRaises(ValueError):
             release.validate_source(self.run, TESTED, MERGE)
+
+    def test_run_must_match_both_workflow_and_event(self):
+        for changes in (dict(path=".github/workflows/linux-packages.yml"),
+                        dict(path=".github/workflows/linux-packages.yml", workflow_id=8),
+                        dict(event="workflow_dispatch", head_branch="main", head_sha=MERGE)):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "Wrong package workflow"):
+                release.validate_source({**self.run, **changes}, TESTED, MERGE)
+
+    def test_quality_only_run_has_no_candidate(self):
+        self.api["actions/runs/14/artifacts?per_page=100"] = dict(total_count=0, artifacts=[])
+        with self.assertRaisesRegex(ValueError, "four distinct artifacts"):
+            release.prepare("14", MERGE, self.names, self.folder)
+        self.write.assert_not_called()
 
     def test_unrelated_or_untrusted_run(self):
         for key, bad in dict(workflow_id=8, event="push", conclusion="failure", head_sha=MERGE,

@@ -53,15 +53,37 @@ with Node 22.22.1, run `npm ci --no-audit --no-fund`, `npm run check`,
 `npm test` and `npm run build`. Server-rendered tests cannot verify native
 pointer hit areas.
 
+### CI and package selection
+
+[Quality checks](../../.github/workflows/quality.yml) runs `quality`, `physics`
+and `frontend` on PRs and pushes to `main`. Keep these required job names
+unconditional. New runs for the same PR cancel older ones. A conversion
+back to draft cancels in-progress packaging. Pushes to `main` run separately.
+
+| Event | Desktop packages |
+| --- | --- |
+| Draft PR, PR to another branch or push to main | Skip |
+| README, website or validation-only PR | Skip. Documentation keeps its own checks. |
+| Ready PR into main with package inputs | After all three checks pass |
+| Manual Linux packages run on main | Build and verify the selected main commit |
+
+[Package selection](../../tools/ci_paths.py) compares the checked-out PR merge
+with its first parent, including deletions and both sides of renames. A missing
+parent fails the quality job. Marking a draft ready checks the full PR again.
+For a new platform, add its inputs to the selector and a caller job with the
+same three dependencies. Reuse shared inputs and keep platform-specific build
+steps in the corresponding workflow.
+
 ### Linux package checks
 
-The [package workflow](../../.github/workflows/linux-packages.yml) runs for
-relevant pull requests into `main`. [Manual dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
-requires the workflow on the default branch. Each [native runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+The [package workflow](../../.github/workflows/linux-packages.yml) runs inside
+the PR's **Quality checks** run or via [manual dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
+on `main`. Each [native runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 builds once with Node 22.22.1 and Rust 1.93.1. The four short-lived artifacts
 are named by format, architecture and checked-out SHA and retained for seven
 days. The read-only preview job verifies all four archives, displays the
-package hashes and tests the draft workflow offline. See [Drafting a Linux
+package hashes and never publishes. Offline release tests run in `quality`
+on PRs and in the preview job on manual builds. See [Drafting a Linux
 release](#drafting-a-linux-release) for the manual handoff.
 
 | Runner | ELF | DEB | RPM |
@@ -162,8 +184,10 @@ until tested again. Record virtual-display results separately.
 Follow [ADR-006](../decisions/ADR-006-distribution-and-updates.md). Use a
 same-repository PR into `main` and keep the three desktop versions in sync.
 
-1. Before merging, wait for **Quality checks** and **Linux packages**. Record
-   the numeric run ID from the Linux packages URL (`/actions/runs/<id>`).
+1. Before merging, open the PR's **Quality checks** run. Wait for both Linux
+   builds and the preview. The three required checks can finish earlier.
+   Use the numeric ID of that run (`/actions/runs/<id>`). A run that skipped
+   packaging has no release candidate.
    Check each downloaded package against the digest in the preview summary.
    Record the tested hardware, installation, offline startup and compatibility
    results for each intended target. Retest any changed candidate.
@@ -172,8 +196,8 @@ same-repository PR into `main` and keep the three desktop versions in sync.
    tree and both parents, with the PR tip as the second parent. If the base
    changes, refresh the PR and test again before merging.
 3. On GitHub choose **Actions → Release → Run workflow**, select `main` and
-   enter the version (for example `v0.1.0`) and the tested Linux packages
-   run ID. The separate [Release workflow](../../.github/workflows/release.yml)
+   enter the version (for example `v0.1.0`) and the run ID from step 1.
+   The separate [Release workflow](../../.github/workflows/release.yml)
    checks archive and package hashes. Only the draft job can write releases.
    It attaches four packages and four checksum files without rebuilding.
 4. Review the draft, its target commit, generated notes and all eight assets.
@@ -188,5 +212,5 @@ test that exact run. A manual build is eligible only for that commit.
 A failed upload can leave a partial draft. Inspect it before taking further
 action. Automation never overwrites an existing tag, draft or release.
 
-For an offline check of the release helpers use Python 3.11+ and run
-`python3 -m unittest discover -s tools -p 'test_linux_release.py'`.
+For offline CI and release tests use Git and Python 3.11+ and run
+`python3 -m unittest discover -s tools -p 'test_*.py'`.

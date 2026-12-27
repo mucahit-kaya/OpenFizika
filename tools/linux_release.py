@@ -54,16 +54,18 @@ def package_names(version):
 def validate_source(run, built, target):
     require(run["repository"]["full_name"] == (run.get("head_repository") or {}).get("full_name") == REPO,
             "Only same-repository candidates can be promoted")
-    workflow = api("actions/workflows/linux-packages.yml")
-    require(run["workflow_id"] == workflow["id"] and run["path"] == ".github/workflows/linux-packages.yml",
-            "Wrong package workflow")
+    # A reusable workflow shares the run ID and event of its caller.
+    source = {"pull_request": "quality.yml", "workflow_dispatch": "linux-packages.yml"}.get(run["event"])
+    require(source, "Expected a pull request or manual main build")
+    require(run["path"] == f".github/workflows/{source}"
+            and run["workflow_id"] == api(f"actions/workflows/{source}")["id"],
+            "Wrong package workflow for this event")
     require(run["status"] == "completed" and run["conclusion"] == "success" and run["run_attempt"] == 1,
             "Use a successful first attempt to avoid mixed or replaced artifacts")
     if run["event"] == "workflow_dispatch":
         require(run["head_branch"] == "main" and run["head_sha"] == built == target,
                 "Manual packages must come from this exact main commit")
     else:
-        require(run["event"] == "pull_request", "Expected a pull request or manual main build")
         # A PR run reports the branch tip, but checkout tests a synthetic merge.
         tested = api(f"git/commits/{built}")
         merged = api(f"git/commits/{target}")
@@ -188,8 +190,8 @@ def main():
     if mode == "preview":
         version = json.loads((TAURI / "tauri.conf.json").read_text())["version"]
         prepare(os.environ["GITHUB_RUN_ID"], target, package_names(version))
-        summary(f"\nTest these exact packages. After merge, use version v{version} "
-                f"and Linux packages run ID {os.environ['GITHUB_RUN_ID']} in Release.")
+        summary(f"\nTest these exact packages. Once main matches, use version v{version} "
+                f"and this run ID {os.environ['GITHUB_RUN_ID']} in Release.")
         return
     require(os.environ["GITHUB_REF"] == "refs/heads/main"
             and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch", "Manual main releases only")

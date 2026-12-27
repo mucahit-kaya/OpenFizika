@@ -105,8 +105,11 @@ python tools/verify_windows_packages.py $arch
 ```
 
 The [verifier](../../tools/verify_windows_packages.py) reads the NSIS archive
-without launching it. It compares the app, license and third-party notices
-with the build inputs. The installer stub can be x86. The embedded
+without launching it. The license and third-party notices must match exactly.
+For the unsigned app it reproduces [Tauri's NSIS marker change](https://github.com/tauri-apps/tauri/blob/e8a798648533627cda58889c09ec970a47e56dc8/crates/tauri-bundler/src/bundle.rs#L42-L100)
+on the build output in memory and compares every byte with the packaged copy.
+Revisit this check when upgrading the bundler or adding code signing.
+The installer stub can be x86. The embedded
 `openfizika.exe` must be a 64-bit GUI executable of the requested architecture.
 Use an empty `build/windows-artifacts` directory for the installer and its
 `.exe.sha256`. CI also tests native Rust and C++ sessions before uploading

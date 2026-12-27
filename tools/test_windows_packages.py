@@ -18,6 +18,7 @@ def application(machine):
     struct.pack_into("<H", data, 148, 240)
     struct.pack_into("<H", data, 152, 0x20B)
     struct.pack_into("<H", data, 220, 2)
+    data.extend(b"__TAURI_BUNDLE_TYPE_VAR_UNK")
     return bytes(data)
 
 
@@ -47,6 +48,9 @@ class WindowsPackages(unittest.TestCase):
         for path in (self.root / "LICENSE", desktop / "dist/THIRD-PARTY-NOTICES.md",
                      release / "openfizika.exe"):
             path.write_bytes(self.payload[path.name])
+        # Model the packaged copy separately from the original build output.
+        original = self.payload["openfizika.exe"]
+        self.payload["openfizika.exe"] = original.removesuffix(b"_UNK") + b"_NSS"
         setup.write_bytes(application(0x14C))  # x86 stub, independent of the installed app
         return setup
 
@@ -82,11 +86,35 @@ class WindowsPackages(unittest.TestCase):
             verify(self.root, "arm64")
         self.assertFalse(self.out.exists())
 
-    def test_patched_application_payload_is_validated(self):
+    def test_only_the_nsis_marker_may_differ(self):
         setup = self.build()
-        self.payload["openfizika.exe"] += b"bundler metadata"
-        verify(self.root, "arm64")
+        key = "openfizika.exe"
+        original = (setup.parents[2] / key).read_bytes()
+        packed = self.payload[key]
+        changed = packed[:430] + bytes([packed[430] ^ 1]) + packed[431:]
+        for bad in (original, packed.replace(b"_NSS", b"_MSI"), changed,
+                    packed + b"bundler metadata", packed[:-1]):
+            with patch.dict(self.payload, {key: bad}), self.assertRaisesRegex(ValueError, "mismatched"):
+                verify(self.root, "arm64")
+        self.assertFalse(self.out.exists())
+
+    def test_only_first_marker_is_patched(self):
+        setup = self.build("x64")
+        app = setup.parents[2] / "openfizika.exe"
+        extra = b"__TAURI_BUNDLE_TYPE_VAR_UNK"
+        app.write_bytes(app.read_bytes() + extra)
+        self.payload[app.name] += extra
+        verify(self.root, "x64")
         self.assertTrue((self.out / setup.name).exists())
+
+    def test_unknown_bundler_layout_fails_closed(self):
+        setup = self.build()
+        app = setup.parents[2] / "openfizika.exe"
+        app.write_bytes(app.read_bytes().replace(b"_UNK", b"_XYZ"))
+        self.payload[app.name] = app.read_bytes()
+        with self.assertRaisesRegex(ValueError, "Missing Tauri bundle marker"):
+            verify(self.root, "arm64")
+        self.assertFalse(self.out.exists())
 
     def test_extra_or_mislabeled_installer(self):
         setup = self.build()

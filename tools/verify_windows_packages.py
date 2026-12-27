@@ -64,10 +64,17 @@ def verify(root, arch):
         raise ValueError("Invalid Windows installer")
     for path in (release / "openfizika.exe", root / "LICENSE", desktop / "dist/THIRD-PARTY-NOTICES.md"):
         contents = member(setup, path.name)
-        if not contents or (path.name != "openfizika.exe" and contents != path.read_bytes()):
-            raise ValueError(f"Missing or mismatched installer payload: {path.name}")
+        expected = path.read_bytes()
         if path.name == "openfizika.exe":
             check_application(contents, arch)
+            # Tauri CLI 2.13.1 patches the first bundle marker, then restores
+            # the original on disk (tauri-bundler/src/bundle.rs, patch_binary).
+            marker = b"__TAURI_BUNDLE_TYPE_VAR_UNK"
+            if marker not in expected:
+                raise ValueError("Missing Tauri bundle marker in the build output")
+            expected = expected.replace(marker, b"__TAURI_BUNDLE_TYPE_VAR_NSS", 1)
+        if not contents or contents != expected:
+            raise ValueError(f"Missing or mismatched installer payload: {path.name}")
 
     out = root / "build/windows-artifacts"
     out.mkdir(parents=True, exist_ok=True)

@@ -65,7 +65,7 @@ back to draft cancels in-progress packaging. Pushes to `main` run separately.
 | Draft PR, PR to another branch or push to main | Skip |
 | README, website or validation-only PR | Skip. Documentation keeps its own checks. |
 | Ready PR into main with package inputs | After all three checks pass |
-| Manual Linux packages run on main | Build and verify the selected main commit |
+| Manual Linux or Windows packages run on main | Build and verify the selected main commit |
 
 [Package selection](../../tools/ci_paths.py) compares the checked-out PR merge
 with its first parent, including deletions and both sides of renames. A missing
@@ -73,6 +73,56 @@ parent fails the quality job. Marking a draft ready checks the full PR again.
 For a new platform, add its inputs to the selector and a caller job with the
 same three dependencies. Reuse shared inputs and keep platform-specific build
 steps in the corresponding workflow.
+
+### Windows package checks
+
+[Windows packages](../../.github/workflows/windows-packages.yml) runs after the
+three required jobs on a relevant ready PR or by manual dispatch on `main`.
+The [NSIS configuration](../../apps/desktop/src-tauri/tauri.nsis.conf.json)
+builds an unsigned, per-user installer with English, Turkish and German.
+Installation may need internet access to obtain WebView2 if the runtime is
+missing. Once installed, the experiments should work offline.
+
+| Windows runner | Rust target | Installer suffix |
+| --- | --- | --- |
+| windows-2025 | x86_64-pc-windows-msvc | `_x64-setup.exe` |
+| windows-11-arm | aarch64-pc-windows-msvc | `_arm64-setup.exe` |
+
+For a local check, use a fresh checkout on the matching Windows architecture.
+Install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/),
+including MSVC C++ tools for the target, plus Node 22.22.1, Rust 1.93.1,
+Python 3.11+ and 7-Zip on PATH. From the repository root in PowerShell,
+choose the matching row above. This example uses ARM64.
+
+```powershell
+$target = 'aarch64-pc-windows-msvc'
+$arch = 'arm64'
+Set-Location apps/desktop
+npm.cmd ci --no-audit --no-fund
+npm.cmd run build:windows -- --target $target -- --locked
+Set-Location ../..
+python tools/verify_windows_packages.py $arch
+```
+
+The [verifier](../../tools/verify_windows_packages.py) reads the NSIS archive
+without launching it. The license and third-party notices must match exactly.
+For the unsigned app it reproduces [Tauri's NSIS marker change](https://github.com/tauri-apps/tauri/blob/e8a798648533627cda58889c09ec970a47e56dc8/crates/tauri-bundler/src/bundle.rs#L42-L100)
+on the build output in memory and compares every byte with the packaged copy.
+Revisit this check when upgrading the bundler or adding code signing.
+The installer stub can be x86. The embedded
+`openfizika.exe` must be a 64-bit GUI executable of the requested architecture.
+Use an empty `build/windows-artifacts` directory for the installer and its
+`.exe.sha256`. CI also tests native Rust and C++ sessions before uploading
+`OpenFizika-windows-<arch>-<sha>` for seven days. The Linux preview in a
+shared run still selects just its four archives. Release remains Linux-only.
+
+On each device, compare `Get-FileHash -Algorithm SHA256` for the installer
+with the Actions summary. Record the commit, OS version, CPU, WebView2 status
+and any SmartScreen or policy warning. Respect device policy. Check per-user
+installation, Start menu launch, language selection, both experiments offline,
+the 30 m halfway reading and the 0.510 s first crossing using defaults,
+return to the home screen and uninstall. Record untested steps separately.
+CI inspection alone does not establish installation or hardware compatibility.
 
 ### Linux package checks
 

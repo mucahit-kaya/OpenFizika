@@ -1,0 +1,27 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "category": "Education",
+    "publisher": "Mücahit Kaya",
+    "homepage": "https://github.com/mucahit-kaya/OpenFizika",
+    "license": "MIT",
+    "shortDescription": "Offline physics experiments for classrooms",
+    "resources": {
+      "../../../LICENSE": "LICENSE",
+      "../dist/THIRD-PARTY-NOTICES.md": "THIRD-PARTY-NOTICES.md"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "languages": ["English", "Turkish", "German"],
+        "displayLanguageSelector": true
+      }
+    }
+  }
+}

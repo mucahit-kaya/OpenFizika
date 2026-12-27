@@ -5,7 +5,12 @@ fn main() {
 
     let core = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../core");
     let sources = ["src/free_fall.cpp", "src/simple_pendulum.cpp"];
-    cxx_build::bridge("src/bridge.rs")
+    let mut build = cxx_build::bridge("src/bridge.rs");
+    if matches!(env::var("CARGO_CFG_TARGET_ENV").as_deref(), Ok("msvc")) {
+        // Enable C++ stack unwinding for exceptions caught at the CXX boundary.
+        build.flag("/EHsc").flag("/utf-8");
+    }
+    build
         .file("src/bridge.cpp")
         .files(sources.map(|file| core.join(file)))
         .include(core.join("include"))

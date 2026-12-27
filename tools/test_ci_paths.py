@@ -14,8 +14,8 @@ class PackageScopeTests(unittest.TestCase):
                      b".github/workflows/docs.yml", b"docs/development/quality-gates.md",
                      b"core-old/demo", b"apps/desktop-old/app", b"notes\ncore/file"):
             with self.subTest(path=path):
-                self.assertEqual(package_scope([path]), {"linux": False})
-        self.assertEqual(package_scope([]), {"linux": False})
+                self.assertEqual(package_scope([path]), {"linux": False, "windows": False})
+        self.assertEqual(package_scope([]), {"linux": False, "windows": False})
 
     def test_shared_and_linux_inputs(self):
         for path in (b"apps/desktop/src/App.svelte", b"apps/desktop/src-tauri/Cargo.lock",
@@ -26,6 +26,20 @@ class PackageScopeTests(unittest.TestCase):
                      b"tools/verify_linux_packages.py"):
             with self.subTest(path=path):
                 self.assertTrue(package_scope([b"README.md"] * 350 + [path])["linux"])
+
+    def test_shared_and_platform_specific_packages(self):
+        for path in (b"core/src/free_fall.cpp", b"apps/desktop/src-tauri/build.rs",
+                     b"apps/desktop/package.json", b"LICENSE", b".github/workflows/quality.yml"):
+            self.assertEqual(package_scope([path]), {"linux": True, "windows": True})
+        linux = b".github/workflows/linux-packages.yml"
+        self.assertEqual(package_scope([linux]), {"linux": True, "windows": False})
+        for path in (b".github/workflows/windows-packages.yml", b"tools/verify_windows_packages.py",
+                     b"tools/test_windows_packages.py", b"apps/desktop/src-tauri/icons/icon.ico",
+                     b"apps/desktop/src-tauri/tauri.nsis.conf.json",
+                     b"apps/desktop/src-tauri/.cargo/config.toml"):
+            with self.subTest(path=path):
+                self.assertEqual(package_scope([path]), {"linux": False, "windows": True})
+                self.assertEqual(package_scope([path, linux]), {"linux": True, "windows": True})
 
     def test_rename_out_of_core_on_earlier_commit(self):
         with tempfile.TemporaryDirectory() as folder:

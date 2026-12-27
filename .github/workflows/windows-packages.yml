@@ -1,0 +1,76 @@
+name: Windows packages
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: x64
+            target: x86_64-pc-windows-msvc
+          - runner: windows-11-arm
+            arch: arm64
+            target: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TARGET: ${{ matrix.target }}
+      RUSTUP_TOOLCHAIN: 1.93.1-${{ matrix.target }}
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22.22.1'
+          architecture: ${{ matrix.arch }}
+          package-manager-cache: false
+      - name: Check native Windows toolchain
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ine '${{ matrix.arch }}') {
+            throw 'Unexpected Windows architecture'
+          }
+          node -e "if (process.arch !== '${{ matrix.arch }}' || process.version !== 'v22.22.1') process.exit(1)"
+          Get-Command 7z.exe
+          python -c "import sys; sys.exit(sys.version_info < (3, 11))"
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --no-self-update
+          $info = rustc -vV
+          if ($info -notcontains "host: $env:TARGET" -or $info -notcontains 'release: 1.93.1') {
+            throw 'Unexpected Rust toolchain'
+          }
+      - name: Install locked frontend dependencies
+        working-directory: apps/desktop
+        run: npm.cmd ci --no-audit --no-fund
+      - name: Build unsigned NSIS installer
+        working-directory: apps/desktop
+        run: npm.cmd run build:windows -- --target $env:TARGET -- --locked
+      - name: Inspect installer payload and create SHA-256
+        run: python tools/verify_windows_packages.py ${{ matrix.arch }}
+      - name: Test native Rust and C++ sessions
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --release --locked --target $env:TARGET --features custom-protocol
+      - name: Check for changes to locked dependencies
+        run: git diff --exit-code -- apps/desktop/package-lock.json apps/desktop/src-tauri/Cargo.lock
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OpenFizika-windows-${{ matrix.arch }}-${{ github.sha }}
+          path: |
+            build/windows-artifacts/*-setup.exe
+            build/windows-artifacts/*-setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 7

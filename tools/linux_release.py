@@ -83,19 +83,24 @@ def validate_source(run, built, target):
 def candidates(run_id, names):
     response = api(f"actions/runs/{run_id}/artifacts?per_page=100")
     items = response["artifacts"]
-    require(response["total_count"] == len(items) == 4 and len({a["id"] for a in items}) == 4,
-            "Expected four distinct artifacts from one run")
+    # Windows jobs can finish before, during or after the Linux preview.
+    # Accept only their exact names for this commit and never download them here.
+    count = len(items)
+    require(response["total_count"] == count and 4 <= count <= 6
+            and len({a["id"] for a in items}) == count
+            and len({a["name"] for a in items}) == count
+            and all((a.get("workflow_run") or {}).get("id", int(run_id)) == int(run_id)
+                    for a in items), "Expected four distinct artifacts for Linux from one run")
     by_name = {item["name"]: item for item in items}
     built = items[0]["name"].rsplit("-", 1)[-1]
     require(re.fullmatch("[0-9a-f]{40}", built), "Invalid artifact commit")
     expected = {f"OpenFizika-{key}-{built}": filename for key, filename in names.items()}
-    require(set(by_name) == set(expected), "Wrong format, architecture or mixed commits")
+    windows = {f"OpenFizika-windows-{arch}-{built}" for arch in ("x64", "arm64")}
+    require(set(by_name) - windows == set(expected), "Wrong format, architecture or mixed commits")
     result = []
     for name, filename in expected.items():
         item = by_name[name]
         require(not item["expired"] and 0 < item["size_in_bytes"] <= LIMIT, f"Unavailable artifact {name}")
-        require((item.get("workflow_run") or {}).get("id", int(run_id)) == int(run_id),
-                "Artifact belongs to another run")
         result.append((item, filename))
     return built, result
 

@@ -130,6 +130,27 @@ class LinuxReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.candidates("14", self.names)
 
+    def test_concurrent_windows_uploads_never_enter_linux_draft(self):
+        listing = self.api["actions/runs/14/artifacts?per_page=100"]
+        expected = release.prepare("14", TESTED, self.names)
+        for i, arch in enumerate(("arm64", "x64"), 4):
+            self.items.insert(0, dict(id=i, name=f"OpenFizika-windows-{arch}-{TESTED}"))
+            listing["total_count"] = len(self.items)
+            self.assertEqual(release.prepare("14", TESTED, self.names), expected)
+        self.assertEqual(release.prepare("14", MERGE, self.names, self.folder), expected)
+        self.assertEqual(len(list(self.folder.iterdir())), 8)
+
+    def test_windows_cannot_mask_bad_or_missing_linux_artifacts(self):
+        listing = self.api["actions/runs/14/artifacts?per_page=100"]
+        for name in (f"OpenFizika-windows-arm64-{TIP}", f"unknown-{TESTED}", self.items[0]["name"]):
+            extra = dict(id=9, name=name)
+            with self.subTest(name=name), patch.dict(listing, total_count=5, artifacts=self.items + [extra]):
+                with self.assertRaises(ValueError):
+                    release.candidates("14", self.names)
+        self.items[0]["name"] = f"OpenFizika-windows-x64-{TESTED}"
+        with self.assertRaises(ValueError):
+            release.candidates("14", self.names)
+
     def test_modified_bytes_and_unexpected_member(self):
         name = next(iter(self.names.values()))
         with self.assertRaisesRegex(ValueError, "Archive digest"):

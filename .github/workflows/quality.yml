@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       linux: ${{ steps.scope.outputs.linux }}
+      windows: ${{ steps.scope.outputs.windows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,3 +75,10 @@ jobs:
       contents: read
       actions: read
     uses: ./.github/workflows/linux-packages.yml
+
+  windows:
+    needs: [quality, physics, frontend]
+    if: needs.quality.outputs.windows == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/windows-packages.yml

@@ -3,7 +3,7 @@
 import subprocess
 
 
-# Common inputs also apply to future desktop package jobs.
+# Platform-specific files take precedence over shared desktop paths.
 SHARED = {
     b"LICENSE",
     b"docs/design/openfizika-tokens.css",
@@ -20,16 +20,26 @@ LINUX = {
     b"apps/desktop/src-tauri/tauri.packages.conf.json",
     b"apps/desktop/src-tauri/OpenFizika.desktop.hbs",
 }
+WINDOWS = {
+    b".github/workflows/windows-packages.yml",
+    b"tools/verify_windows_packages.py",
+    b"tools/test_windows_packages.py",
+    b"apps/desktop/src-tauri/tauri.nsis.conf.json",
+    b"apps/desktop/src-tauri/icons/icon.ico",
+    b"apps/desktop/src-tauri/.cargo/config.toml",
+}
 
 
 def package_scope(paths):
-    shared = linux = False
+    shared = linux = windows = False
     for path in paths:
         if path in LINUX:
             linux = True
+        elif path in WINDOWS:
+            windows = True
         elif path in SHARED or path.startswith((b"apps/desktop/", b"core/")):
             shared = True
-    return {"linux": shared or linux}
+    return {"linux": shared or linux, "windows": shared or windows}
 
 
 def changed_paths(repo="."):

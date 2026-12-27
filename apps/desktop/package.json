@@ -11,6 +11,7 @@
     "build:deb": "tauri build --config src-tauri/tauri.packages.conf.json --bundles deb",
     "build:rpm": "tauri build --config src-tauri/tauri.packages.conf.json --bundles rpm",
     "build:linux": "tauri build --config src-tauri/tauri.packages.conf.json --bundles deb,rpm",
+    "build:windows": "tauri build --config src-tauri/tauri.nsis.conf.json --bundles nsis",
     "preview": "vite preview",
     "tauri": "tauri"
   },

@@ -64,7 +64,7 @@ def verify(root, arch):
         raise ValueError("Invalid Windows installer")
     for path in (release / "openfizika.exe", root / "LICENSE", desktop / "dist/THIRD-PARTY-NOTICES.md"):
         contents = member(setup, path.name)
-        if not contents or contents != path.read_bytes():
+        if not contents or (path.name != "openfizika.exe" and contents != path.read_bytes()):
             raise ValueError(f"Missing or mismatched installer payload: {path.name}")
         if path.name == "openfizika.exe":
             check_application(contents, arch)

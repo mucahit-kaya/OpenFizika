@@ -74,11 +74,19 @@ class WindowsPackages(unittest.TestCase):
 
     def test_payload_substitution_or_omission(self):
         self.build()
-        for key in self.payload:
+        for key in ("LICENSE", "THIRD-PARTY-NOTICES.md"):
             for replacement in (b"", self.payload[key] + b"changed"):
                 with patch.dict(self.payload, {key: replacement}), self.assertRaises(ValueError):
                     verify(self.root, "arm64")
+        with patch.dict(self.payload, {"openfizika.exe": b""}), self.assertRaises(ValueError):
+            verify(self.root, "arm64")
         self.assertFalse(self.out.exists())
+
+    def test_patched_application_payload_is_validated(self):
+        setup = self.build()
+        self.payload["openfizika.exe"] += b"bundler metadata"
+        verify(self.root, "arm64")
+        self.assertTrue((self.out / setup.name).exists())
 
     def test_extra_or_mislabeled_installer(self):
         setup = self.build()

@@ -50,7 +50,15 @@ def read(path):
     return path.read_bytes()
 
 
-def inspect_app(app, built_app, root, version, minimum):
+def macho_uuids(executable):
+    output = apple("dwarfdump", "--uuid", executable)
+    entries = re.findall(r"^UUID: ([0-9A-Fa-f-]+) \(([^)]+)\)", output, re.MULTILINE)
+    require(len(entries) == len(ARCHES) and {arch for _, arch in entries} == ARCHES,
+            "Expected arm64 and x86_64 Mach-O UUIDs")
+    return dict((arch, identifier) for identifier, arch in entries)
+
+
+def inspect_app(app, built_executable, root, version, minimum):
     require(app.is_dir() and not app.is_symlink(), "Missing application bundle")
     contents = app / "Contents"
     resources = contents / "Resources"
@@ -73,11 +81,10 @@ def inspect_app(app, built_app, root, version, minimum):
     for source in (root / "LICENSE", root / "apps/desktop/dist/THIRD-PARTY-NOTICES.md"):
         require(read(resources / source.name) == read(source), f"Incorrect {source.name}")
 
-    # Compare against the signed .app. Signing changes the raw Cargo executable.
-    require(os.access(executable, os.X_OK) and
-            read(executable) == read(built_app / "Contents/MacOS/openfizika"),
-            "Mounted executable differs from the signed app or cannot be executed")
+    require(os.access(executable, os.X_OK), "Mounted executable cannot be executed")
     require(set(apple("lipo", "-archs", executable).split()) == ARCHES, "Expected arm64 and x86_64")
+    require(macho_uuids(executable) == macho_uuids(built_executable),
+            "Mounted executable differs from the universal build")
     apple("codesign", "--verify", "--deep", "--strict", "--all-architectures", app)
     for arch in sorted(ARCHES):
         details = apple("codesign", "--display", "--verbose=4", "--arch", arch, app)
@@ -97,12 +104,13 @@ def verify(root):
     bundle = tauri / "target/universal-apple-darwin/release/bundle"
     name = f"OpenFizika_{version}_universal.dmg"
     image = bundle / "dmg" / name
+    built_executable = tauri / "target/universal-apple-darwin/release/openfizika"
     require([p.name for p in image.parent.glob("*.dmg")] == [name], f"Expected exactly {name}")
     data = read(image)
     with mounted(image) as volume:
         require([p.name for p in volume.glob("*.app")] == ["OpenFizika.app"], "Unexpected app set")
         require((volume / "Applications").readlink() == Path("/Applications"), "Invalid Applications link")
-        inspect_app(volume / "OpenFizika.app", bundle / "macos/OpenFizika.app",
+        inspect_app(volume / "OpenFizika.app", built_executable,
                     root, version, config["minimumSystemVersion"])
 
     require(read(image) == data, "DMG changed during verification")

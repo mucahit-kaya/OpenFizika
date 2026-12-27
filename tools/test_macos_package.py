@@ -33,6 +33,10 @@ class MacPackageTests(unittest.TestCase):
         (self.volume / "Applications").symlink_to("/Applications")
         (self.contents / "MacOS/openfizika").write_bytes(b"example executable")
         (self.contents / "MacOS/openfizika").chmod(0o755)
+        self.built_executable = tauri / "target/universal-apple-darwin/release/openfizika"
+        self.built_executable.parent.mkdir(parents=True, exist_ok=True)
+        self.built_executable.write_bytes(b"example executable")
+        self.built_executable.chmod(0o755)
         resources = self.contents / "Resources"
         resources.mkdir()
         (resources / "OpenFizika.icns").write_bytes(b"icns icon")
@@ -45,7 +49,6 @@ class MacPackageTests(unittest.TestCase):
             CFBundleIdentifier="io.github.mucahit-kaya.openfizika", CFBundleDisplayName="OpenFizika",
             CFBundleExecutable="openfizika", CFBundlePackageType="APPL", CFBundleVersion="0.1.0",
             CFBundleShortVersionString="0.1.0", LSMinimumSystemVersion="11.0", CFBundleIconFile="OpenFizika.icns")))
-        shutil.copytree(self.contents, bundle / "macos/OpenFizika.app/Contents")
         self.arches = "x86_64 arm64"
         self.signatures = {"arm64": "Signature=adhoc", "x86_64": "Signature=adhoc"}
         self.commands = self.enterContext(patch.object(package, "apple", side_effect=self.apple))
@@ -55,6 +58,13 @@ class MacPackageTests(unittest.TestCase):
     def apple(self, tool, *args):
         if tool == "lipo" and args[0] == "-archs":
             return self.arches
+        if tool == "dwarfdump" and args[0] == "--uuid":
+            path = Path(args[1])
+            data = path.read_bytes()
+            return "\n".join(
+                f"UUID: {hashlib.sha256(data + arch.encode()).hexdigest()} ({arch}) {path}"
+                for arch in ("arm64", "x86_64")
+            )
         if tool == "codesign" and args[0] == "--display":
             return self.signatures[args[args.index("--arch") + 1]]
         if tool == "codesign" and args[0] == "--verify":
@@ -70,7 +80,7 @@ class MacPackageTests(unittest.TestCase):
         self.assertEqual((self.output / self.image.name).read_bytes(), self.image.read_bytes())
         self.assertEqual((self.output / (self.image.name + ".sha256")).read_bytes(),
                          f"{digest}  {self.image.name}\n".encode())
-        self.assertEqual(self.commands.call_count, 4)
+        self.assertEqual(self.commands.call_count, 6)
         with self.assertRaisesRegex(ValueError, "empty artifact"):
             package.verify(self.root)
 
@@ -90,13 +100,19 @@ class MacPackageTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_stale_app_and_resources(self):
-        for rel in ("Resources/LICENSE", "Resources/THIRD-PARTY-NOTICES.md", "MacOS/openfizika"):
+        for rel in ("Resources/LICENSE", "Resources/THIRD-PARTY-NOTICES.md"):
             path = self.contents / rel
             data = path.read_bytes()
             path.write_bytes(data + b"changed")
             with self.assertRaises(ValueError):
                 package.verify(self.root)
             path.write_bytes(data)
+        executable = self.contents / "MacOS/openfizika"
+        data = executable.read_bytes()
+        executable.write_bytes(data + b"changed")
+        with self.assertRaisesRegex(ValueError, "differs from the universal build"):
+            package.verify(self.root)
+        executable.write_bytes(data)
         info = plistlib.loads(self.plist.read_bytes())
         self.plist.write_bytes(plistlib.dumps({**info, "CFBundleIdentifier": "wrong.app"}))
         with self.assertRaisesRegex(ValueError, "CFBundleIdentifier"):

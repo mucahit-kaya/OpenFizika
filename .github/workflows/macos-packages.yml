@@ -1,0 +1,70 @@
+name: macOS packages
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  universal:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.93.1-aarch64-apple-darwin
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+      CARGO_BUILD_JOBS: '2'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22.22.1'
+          architecture: arm64
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Prepare both Rust targets on Apple Silicon
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(node -p process.arch)" = arm64
+          test "$(node --version)" = v22.22.1
+          xcrun --find clang++
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          rustc -vV | grep -Fx 'host: aarch64-apple-darwin'
+          rustc -vV | grep -Fx 'release: 1.93.1'
+      - name: Build a single universal DMG
+        working-directory: apps/desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:macos
+      - name: Inspect the read-only disk image and stage its checksum
+        run: python tools/verify_macos_package.py
+      - name: Test native Rust and C++ sessions
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo test --release --locked --target aarch64-apple-darwin --features custom-protocol
+          if /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
+            cargo test --release --locked --target x86_64-apple-darwin --features custom-protocol
+            echo 'Intel session tests passed under Rosetta.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Rosetta unavailable. Intel slice inspected, Intel execution untested.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Check for changes to locked dependencies
+        run: git diff --exit-code -- apps/desktop/package-lock.json apps/desktop/src-tauri/Cargo.lock
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OpenFizika-macos-universal-${{ github.sha }}
+          path: |
+            build/macos-artifacts/*.dmg
+            build/macos-artifacts/*.dmg.sha256
+          if-no-files-found: error
+          retention-days: 7

@@ -14,8 +14,8 @@ class PackageScopeTests(unittest.TestCase):
                      b".github/workflows/docs.yml", b"docs/development/quality-gates.md",
                      b"core-old/demo", b"apps/desktop-old/app", b"notes\ncore/file"):
             with self.subTest(path=path):
-                self.assertEqual(package_scope([path]), {"linux": False, "windows": False})
-        self.assertEqual(package_scope([]), {"linux": False, "windows": False})
+                self.assertEqual(package_scope([path]), {"linux": False, "windows": False, "macos": False})
+        self.assertEqual(package_scope([]), {"linux": False, "windows": False, "macos": False})
 
     def test_shared_and_linux_inputs(self):
         for path in (b"apps/desktop/src/App.svelte", b"apps/desktop/src-tauri/Cargo.lock",
@@ -30,16 +30,25 @@ class PackageScopeTests(unittest.TestCase):
     def test_shared_and_platform_specific_packages(self):
         for path in (b"core/src/free_fall.cpp", b"apps/desktop/src-tauri/build.rs",
                      b"apps/desktop/package.json", b"LICENSE", b".github/workflows/quality.yml"):
-            self.assertEqual(package_scope([path]), {"linux": True, "windows": True})
+            self.assertEqual(package_scope([path]), {"linux": True, "windows": True, "macos": True})
         linux = b".github/workflows/linux-packages.yml"
-        self.assertEqual(package_scope([linux]), {"linux": True, "windows": False})
+        self.assertEqual(package_scope([linux]), {"linux": True, "windows": False, "macos": False})
         for path in (b".github/workflows/windows-packages.yml", b"tools/verify_windows_packages.py",
                      b"tools/test_windows_packages.py", b"apps/desktop/src-tauri/icons/icon.ico",
                      b"apps/desktop/src-tauri/tauri.nsis.conf.json",
                      b"apps/desktop/src-tauri/.cargo/config.toml"):
             with self.subTest(path=path):
-                self.assertEqual(package_scope([path]), {"linux": False, "windows": True})
-                self.assertEqual(package_scope([path, linux]), {"linux": True, "windows": True})
+                self.assertEqual(package_scope([path]), {"linux": False, "windows": True, "macos": False})
+                self.assertEqual(package_scope([path, linux]), {"linux": True, "windows": True, "macos": False})
+
+    def test_macos_inputs_and_mixed_changes(self):
+        for path in (b".github/workflows/macos-packages.yml", b"tools/verify_macos_package.py",
+                     b"tools/test_macos_package.py", b"apps/desktop/src-tauri/tauri.dmg.conf.json"):
+            with self.subTest(path=path):
+                self.assertEqual(package_scope([path]), {"linux": False, "windows": False, "macos": True})
+                self.assertEqual(package_scope([path, b"tools/test_windows_packages.py"]),
+                                 {"linux": False, "windows": True, "macos": True})
+                self.assertTrue(all(package_scope([path, b"apps/desktop/src-tauri/icons/icon.png"]).values()))
 
     def test_rename_out_of_core_on_earlier_commit(self):
         with tempfile.TemporaryDirectory() as folder:

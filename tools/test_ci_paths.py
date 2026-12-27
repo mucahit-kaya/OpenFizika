@@ -21,15 +21,16 @@ class PackageScopeTests(unittest.TestCase):
         for path in (b"apps/desktop/src/App.svelte", b"apps/desktop/src-tauri/Cargo.lock",
                      b"core/src/simple_pendulum.cpp", b"docs/design/openfizika-tokens.css",
                      b"LICENSE", b".github/workflows/quality.yml", b"tools/ci_paths.py",
-                     b".github/workflows/linux-packages.yml", b".github/workflows/release.yml",
-                     b"tools/test_linux_release.py", b"tools/linux_release.py",
+                     b".github/workflows/linux-packages.yml",
                      b"tools/verify_linux_packages.py"):
             with self.subTest(path=path):
                 self.assertTrue(package_scope([b"README.md"] * 350 + [path])["linux"])
 
     def test_shared_and_platform_specific_packages(self):
         for path in (b"core/src/free_fall.cpp", b"apps/desktop/src-tauri/build.rs",
-                     b"apps/desktop/package.json", b"LICENSE", b".github/workflows/quality.yml"):
+                     b"apps/desktop/package.json", b"LICENSE", b".github/workflows/quality.yml",
+                     b".github/workflows/release.yml", b"tools/desktop_release.py",
+                     b"tools/test_desktop_release.py"):
             self.assertEqual(package_scope([path]), {"linux": True, "windows": True, "macos": True})
         linux = b".github/workflows/linux-packages.yml"
         self.assertEqual(package_scope([linux]), {"linux": True, "windows": False, "macos": False})

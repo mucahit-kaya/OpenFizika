@@ -2,6 +2,11 @@ name: Linux packages
 
 on:
   workflow_call:
+    inputs:
+      full_set:
+        description: The caller will verify all seven archives together
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
@@ -91,6 +96,7 @@ jobs:
 
   preview:
     needs: packages
+    if: ${{ !inputs.full_set }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -102,8 +108,8 @@ jobs:
           persist-credentials: false
       - name: Test release safeguards on manual builds
         if: github.event_name == 'workflow_dispatch'
-        run: python3 -m unittest discover -s tools -p 'test_linux_release.py'
+        run: python3 -m unittest discover -s tools -p 'test_desktop_release.py'
       - name: Verify the four archives and show the candidate checksums
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/linux_release.py preview
+        run: python3 tools/desktop_release.py linux-preview

@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "bundle": {
     "active": true,
-    "targets": ["dmg"],
+    "targets": ["app", "dmg"],
     "category": "Education",
     "publisher": "Mücahit Kaya",
     "homepage": "https://github.com/mucahit-kaya/OpenFizika",

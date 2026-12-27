@@ -65,7 +65,8 @@ back to draft cancels in-progress packaging. Pushes to `main` run separately.
 | Draft PR, PR to another branch or push to main | Skip |
 | README, website or validation-only PR | Skip. Documentation keeps its own checks. |
 | Ready PR into main with package inputs | After all three checks pass |
-| Manual Linux, Windows or macOS package run on main | Build and verify the selected main commit |
+| Manual Linux, Windows or macOS package run on main | Verify only that platform |
+| Manual Quality checks run on main | Build all three platforms after the required checks pass |
 
 [Package selection](../../tools/ci_paths.py) compares the checked-out PR merge
 with its first parent, including deletions and both sides of renames. A missing
@@ -107,11 +108,12 @@ python3 tools/verify_macos_package.py
 The [verifier](../../tools/verify_macos_package.py) verifies the image,
 mounts it read-only and inspects the actual app, both Mach-O architectures,
 signatures, identifier, versions, icon, license, third-party notices and
-Applications link. It compares the executable to the signed build, then
-detaches the volume. Start with an empty `build/macos-artifacts` directory.
+Applications link. Requesting both app and DMG keeps the signed app locally.
+The verifier checks both UUIDs against the universal build and compares the
+mounted executable byte for byte with the signed app before detaching.
+Start with an empty `build/macos-artifacts` directory.
 The `OpenFizika-macos-universal-<sha>` artifact contains the DMG and its
-`.dmg.sha256` for seven days. The Linux preview still selects its own four
-archives from a shared run. This job does not create a release.
+`.dmg.sha256` for seven days. The app bundle stays on the runner.
 
 Before distribution, test the same checked image on Apple Silicon and Intel
 when available. Compare the SHA-256 with the run summary. Record model, CPU,
@@ -160,8 +162,7 @@ The installer stub can be x86. The embedded
 `openfizika.exe` must be a 64-bit GUI executable of the requested architecture.
 Use an empty `build/windows-artifacts` directory for the installer and its
 `.exe.sha256`. CI also tests native Rust and C++ sessions before uploading
-`OpenFizika-windows-<arch>-<sha>` for seven days. The Linux preview in a
-shared run still selects just its four archives. Release remains Linux-only.
+`OpenFizika-windows-<arch>-<sha>` for seven days.
 
 On each device, compare `Get-FileHash -Algorithm SHA256` for the installer
 with the Actions summary. Record the commit, OS version, CPU, WebView2 status
@@ -178,10 +179,9 @@ the PR's **Quality checks** run or via [manual dispatch](https://docs.github.com
 on `main`. Each [native runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 builds once with Node 22.22.1 and Rust 1.93.1. The four short-lived artifacts
 are named by format, architecture and checked-out SHA and retained for seven
-days. The read-only preview job verifies all four archives, displays the
-package hashes and never publishes. Offline release tests run in `quality`
-on PRs and in the preview job on manual builds. See [Drafting a Linux
-release](#drafting-a-linux-release) for the manual handoff.
+days. On Linux-only and partial builds, the Linux preview verifies these
+four archives. When all three platforms build, the shared preview verifies
+all seven archives once. See [Drafting a desktop release](#drafting-a-desktop-release).
 
 | Runner | ELF | DEB | RPM |
 | --- | --- | --- | --- |
@@ -276,38 +276,42 @@ until tested again. Record virtual-display results separately.
   rendering and input natively. An Ubuntu ARM64 build alone cannot certify
   this system.
 
-## Drafting a Linux release
+## Drafting a desktop release
 
-Follow [ADR-006](../decisions/ADR-006-distribution-and-updates.md). Use a
-same-repository PR into `main` and keep the three desktop versions in sync.
+Follow [ADR-006](../decisions/ADR-006-distribution-and-updates.md).
+Use **one** successful first attempt of **Quality checks**. Keep the desktop,
+Tauri and Cargo versions in sync. Standalone platform runs are for testing.
 
-1. Before merging, open the PR's **Quality checks** run. Wait for both Linux
-   builds and the preview. The three required checks can finish earlier.
-   Use the numeric ID of that run (`/actions/runs/<id>`). A run that skipped
-   packaging has no release candidate.
-   Check each downloaded package against the digest in the preview summary.
-   Record the tested hardware, installation, offline startup and compatibility
-   results for each intended target. Retest any changed candidate.
-2. Use **Create a merge commit** after review. Wait for Quality checks on
-   `main`. The real merge and the temporary PR merge must have the same
-   tree and both parents, with the PR tip as the second parent. If the base
-   changes, refresh the PR and test again before merging.
-3. On GitHub choose **Actions → Release → Run workflow**, select `main` and
-   enter the version (for example `v0.1.0`) and the run ID from step 1.
-   The separate [Release workflow](../../.github/workflows/release.yml)
-   checks archive and package hashes. Only the draft job can write releases.
-   It attaches four packages and four checksum files without rebuilding.
-4. Review the draft, its target commit, generated notes and all eight assets.
-   List actual test coverage and any compatibility limitations. Finish
-   testing or withhold untested package/checksum pairs before publication.
-   The owner selects **Publish release**. No workflow publishes automatically.
+1. For a ready PR from this repository into `main`, wait for the three required
+   checks, both Linux builds, both Windows builds, the universal macOS build
+   and **release-preview**. Review the seven SHA-256 values in the summary.
+   Save the numeric run ID from `/actions/runs/<id>`.
+2. Download the packages from that run, verify the checksums and test them
+   before merging. Record file, digest, OS, CPU, installation and offline
+   launch results. Select **Create a merge commit**. The temporary PR merge
+   and the real merge must have identical trees and ordered parents.
+   Wait for the push checks on the new `main` to pass.
+3. Choose **Actions → Release → Run workflow** on `main`. Enter the version
+   (for example `v0.1.0`) and the tested **Quality checks** run ID.
+   The [workflow](../../.github/workflows/release.yml) validates the source,
+   ZIP digests, exact contents and checksums without rebuilding or executing
+   the installers. Only the draft job can write. It rechecks the verified
+   files, targets the current commit and compares the uploaded digests.
+4. Review the unpublished draft, its target, generated notes and 14 assets.
+   Expect two DEBs, two RPMs, two Windows NSIS installers, one universal DMG
+   and seven matching `.sha256` files. Keep historical preview reports
+   separate from tests of these exact files. Complete installation checks
+   or withhold untested pairs and adjust the notes before selecting
+   **Publish release** yourself. No workflow publishes automatically.
 
-Artifacts expire after seven days. If they expire, the PR comes from a fork,
-the merge history differs, the test commit is unavailable or the run was
-retried, start a fresh **Linux packages** run on the current `main` and
-test that exact run. A manual build is eligible only for that commit.
-A failed upload can leave a partial draft. Inspect it before taking further
-action. Automation never overwrites an existing tag, draft or release.
+If the source run was retried, partial, from a fork, older than the seven-day
+retention period or incompatible with the current merge, run **Actions →
+Quality checks → Run workflow** on `main`. Test that full set and use its ID
+while `main` still points to the same commit. Never combine runs.
 
-For offline CI and release tests use Git and Python 3.11+ and run
+The intermediate verified bundle lasts one day. A failed upload may leave
+a partial draft. Inspect it before retrying. Existing tags and releases,
+including drafts, block creation. The workflow never replaces them.
+
+Run the offline checks with Git and Python 3.11+ using
 `python3 -m unittest discover -s tools -p 'test_*.py'`.

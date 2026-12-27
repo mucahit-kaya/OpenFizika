@@ -49,6 +49,9 @@ class MacPackageTests(unittest.TestCase):
             CFBundleIdentifier="io.github.mucahit-kaya.openfizika", CFBundleDisplayName="OpenFizika",
             CFBundleExecutable="openfizika", CFBundlePackageType="APPL", CFBundleVersion="0.1.0",
             CFBundleShortVersionString="0.1.0", LSMinimumSystemVersion="11.0", CFBundleIconFile="OpenFizika.icns")))
+        self.signed = bundle / "macos/OpenFizika.app/Contents/MacOS/openfizika"
+        self.signed.parent.mkdir(parents=True)
+        shutil.copyfile(self.contents / "MacOS/openfizika", self.signed)
         self.arches = "x86_64 arm64"
         self.signatures = {"arm64": "Signature=adhoc", "x86_64": "Signature=adhoc"}
         self.commands = self.enterContext(patch.object(package, "apple", side_effect=self.apple))
@@ -116,6 +119,12 @@ class MacPackageTests(unittest.TestCase):
         info = plistlib.loads(self.plist.read_bytes())
         self.plist.write_bytes(plistlib.dumps({**info, "CFBundleIdentifier": "wrong.app"}))
         with self.assertRaisesRegex(ValueError, "CFBundleIdentifier"):
+            package.verify(self.root)
+        self.assertFalse(self.output.exists())
+
+    def test_signed_bytes_must_match_even_with_matching_uuids(self):
+        self.signed.write_bytes(b"other signed executable")
+        with self.assertRaisesRegex(ValueError, "differs from the signed app"):
             package.verify(self.root)
         self.assertFalse(self.output.exists())
 

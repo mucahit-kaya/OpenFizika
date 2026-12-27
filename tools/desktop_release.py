@@ -172,10 +172,44 @@ def releases(tag):
         page += 1
 
 
+VERIFY_DOWNLOAD = r"""## Verify your download
+
+Under **Assets**, save one installer and its matching `.sha256` file in an empty folder. Keep both names unchanged. Open a terminal in that folder and run the check for your system.
+
+**Linux · DEB or RPM**
+
+```sh
+sha256sum --check OpenFizika*.sha256
+```
+
+**macOS · Universal DMG**
+
+```sh
+shasum -a 256 -c OpenFizika*.dmg.sha256
+```
+
+**Windows · PowerShell**
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $files = @(Get-ChildItem -File -Filter 'OpenFizika_*-setup.exe')
+    if ($files.Count -ne 1) { throw 'Expected one installer' }
+    $file = $files[0].FullName
+    $sum = Get-Content -LiteralPath "$file.sha256" -Raw
+    $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+    if ($hash -ne ($sum -split '\s+')[0]) { throw 'SHA-256 mismatch' }
+    'OK'
+}
+```
+
+Continue only if you see `OK`. On an error or mismatch, stop and download both files again from this release. A matching SHA-256 checksum confirms file integrity. It does not authenticate the publisher."""
+
+
 def release_notes(version, run_id):
     sections = [
         f"Packages from [Quality checks](https://github.com/{REPO}/actions/runs/{run_id}). "
-        "Verify each download's SHA-256 against its matching `.sha256` file before installation.",
+        "See [Verify your download](#verify-your-download) before installing.",
         "## Choose your download\n\n"
         "- Linux — DEB (amd64 or arm64) and RPM (x86_64 or aarch64). "
         "For a blank window, choose Compatibility mode in the launcher or run "
@@ -183,6 +217,7 @@ def release_notes(version, run_id):
         "- Windows — unsigned NSIS installers for x64 and ARM64. SmartScreen or school policy may block them.\n"
         "- macOS — one universal DMG for Apple Silicon and Intel. "
         "The app is ad-hoc signed and has no Apple notarization. Respect device security policies.",
+        VERIFY_DOWNLOAD,
     ]
     if version == "0.1.0":
         sections.append(

@@ -1,20 +1,10 @@
 # Linux packages {#linux}
 
-DEB and RPM are local previews of version 0.1.0. A successful build alone gives no assurance of installation or graphics support on a particular distribution.
-
-## Build locally {#build}
-
-Follow the [native prerequisites](./development.md#native) and run `npm ci` in `apps/desktop`. In that directory choose **one** command for the native host.
-
-- `npm run build:deb` — DEB (amd64, arm64)
-- `npm run build:rpm` — RPM (x86_64, aarch64)
-- `npm run build:linux` — DEB + RPM
-
-Find packages under `src-tauri/target/release/bundle/` in `deb/` or `rpm/`. A custom `CARGO_TARGET_DIR` replaces `src-tauri/target`. Verify checksums against trusted manifests before installing.
+For a ready-made DEB or RPM, [choose your package and verify its SHA-256](./install.md#linux).
 
 ## Install and update {#install}
 
-Check `uname -m`. For `x86_64` choose amd64 DEB or x86_64 RPM. For `aarch64` choose arm64 DEB or aarch64 RPM. On Fedora Asahi also check `getconf PAGESIZE` and ELF alignment before installation.
+Check the release notes for the distributions and architectures tested.
 
 Open the matching local file with the system package manager (APT for Ubuntu, DNF for Fedora). Review dependencies before confirming. Launch **OpenFizika** from the menu or run `/usr/bin/openfizika`. Update manually with a newer package. The package adds no update repository.
 
@@ -42,4 +32,14 @@ Only if the window stays blank, close the app and try this separate launch as a 
 WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
 ```
 
-English sources · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/decisions/ADR-006-distribution-and-updates.md)
+## Build locally {#build}
+
+Follow the [native prerequisites](./development.md#native) and run `npm ci` in `apps/desktop`. In that directory choose **one** command for the native host.
+
+- `npm run build:deb` — DEB (amd64, arm64)
+- `npm run build:rpm` — RPM (x86_64, aarch64)
+- `npm run build:linux` — DEB + RPM
+
+Find packages under `src-tauri/target/release/bundle/` in `deb/` or `rpm/`. A custom `CARGO_TARGET_DIR` replaces `src-tauri/target`. For Fedora Asahi Remix, check `getconf PAGESIZE` and the ELF segment alignment of local builds. Verify checksums against trusted manifests before installing.
+
+English sources · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/decisions/ADR-006-distribution-and-updates.md)

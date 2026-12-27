@@ -4,6 +4,7 @@ import katex from 'katex'
 const sections = [
   { title: ['Desktop', 'Masaüstü', 'Desktop'], pages: [
     ['', 'Getting started', 'Başlarken', 'Einstieg'],
+    ['install', 'Installation', 'Kurulum', 'Installation'],
     ['usage', 'Using the app', 'Uygulama kullanımı', 'Bedienung'],
     ['linux', 'Linux', 'Linux', 'Linux'],
   ] },
@@ -23,7 +24,7 @@ function navigation(index: number, root: string): DefaultTheme.Config {
     text: title[index],
     items: pages.map(([slug, ...labels]) => ({ text: labels[index], link: root + slug })),
   }))
-  return { sidebar, nav: [sidebar[0].items[1], sidebar[2].items[1]] }
+  return { sidebar, nav: [sidebar[0].items[1], sidebar[0].items[2], sidebar[2].items[1]] }
 }
 
 export default defineConfig({

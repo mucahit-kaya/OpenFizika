@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - .github/workflows/linux-packages.yml
+      - .github/workflows/release.yml
+      - tools/linux_release.py
+      - tools/test_linux_release.py
       - apps/desktop/**
       - core/**
       - docs/design/openfizika-tokens.css
@@ -95,3 +98,21 @@ jobs:
             build/linux-artifacts/rpm/*.rpm.sha256
           if-no-files-found: error
           retention-days: 7
+
+  preview:
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test release safeguards without writing to GitHub
+        run: python3 -m unittest discover -s tools -p 'test_linux_release.py'
+      - name: Verify the four archives and show the candidate checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/linux_release.py preview

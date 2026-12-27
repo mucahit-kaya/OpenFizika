@@ -60,7 +60,9 @@ relevant pull requests into `main`. [Manual dispatch](https://docs.github.com/en
 requires the workflow on the default branch. Each [native runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 builds once with Node 22.22.1 and Rust 1.93.1. The four short-lived artifacts
 are named by format, architecture and checked-out SHA and retained for seven
-days. There is no release job.
+days. The read-only preview job verifies all four archives, displays the
+package hashes and tests the draft workflow offline. See [Drafting a Linux
+release](#drafting-a-linux-release) for the manual handoff.
 
 | Runner | ELF | DEB | RPM |
 | --- | --- | --- | --- |
@@ -154,3 +156,37 @@ until tested again. Record virtual-display results separately.
   offset and virtual address modulo 16384. Record any warnings and test
   rendering and input natively. An Ubuntu ARM64 build alone cannot certify
   this system.
+
+## Drafting a Linux release
+
+Follow [ADR-006](../decisions/ADR-006-distribution-and-updates.md). Use a
+same-repository PR into `main` and keep the three desktop versions in sync.
+
+1. Before merging, wait for **Quality checks** and **Linux packages**. Record
+   the numeric run ID from the Linux packages URL (`/actions/runs/<id>`).
+   Check each downloaded package against the digest in the preview summary.
+   Record the tested hardware, installation, offline startup and compatibility
+   results for each intended target. Retest any changed candidate.
+2. Use **Create a merge commit** after review. Wait for Quality checks on
+   `main`. The real merge and the temporary PR merge must have the same
+   tree and both parents, with the PR tip as the second parent. If the base
+   changes, refresh the PR and test again before merging.
+3. On GitHub choose **Actions → Release → Run workflow**, select `main` and
+   enter the version (for example `v0.1.0`) and the tested Linux packages
+   run ID. The separate [Release workflow](../../.github/workflows/release.yml)
+   checks archive and package hashes. Only the draft job can write releases.
+   It attaches four packages and four checksum files without rebuilding.
+4. Review the draft, its target commit, generated notes and all eight assets.
+   List actual test coverage and any compatibility limitations. Finish
+   testing or withhold untested package/checksum pairs before publication.
+   The owner selects **Publish release**. No workflow publishes automatically.
+
+Artifacts expire after seven days. If they expire, the PR comes from a fork,
+the merge history differs, the test commit is unavailable or the run was
+retried, start a fresh **Linux packages** run on the current `main` and
+test that exact run. A manual build is eligible only for that commit.
+A failed upload can leave a partial draft. Inspect it before taking further
+action. Automation never overwrites an existing tag, draft or release.
+
+For an offline check of the release helpers use Python 3.11+ and run
+`python3 -m unittest discover -s tools -p 'test_linux_release.py'`.

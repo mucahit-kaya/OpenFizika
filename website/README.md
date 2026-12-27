@@ -1,6 +1,6 @@
 # OpenFizika Docs
 
-Static technical documentation for the 0.1.0 preview. Use Node 22.22.1 and npm
+Static technical documentation for OpenFizika. Use Node 22.22.1 and npm
 in `website/`. The desktop toolchain is unnecessary.
 
 ## Local review

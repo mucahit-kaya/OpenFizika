@@ -1,14 +1,14 @@
 # Einstieg {#index}
 
-Mit der Desktop-App OpenFizika lassen sich im Unterricht physikalische Versuche offline durchführen. Diese Anleitung beschreibt die **Vorschauversion 0.1.0**. Die Versuche laufen in der App. Diese Seiten sind statische Dokumentation.
+Mit OpenFizika kannst du im Unterricht auch ohne Internetverbindung physikalische Versuche durchführen.
+
+[Prüfe den Download und installiere OpenFizika](./install.md) unter Linux, Windows oder macOS. Du kannst auch die [Browser-Vorschau aus dem Quellcode starten](./development.md#preview).
 
 ## Schnellstart {#quick-start}
 
 1. Öffne die installierte App und wähle eine Sprache.
 2. Öffne **Freier Fall** in der Tabelle oder Galerie. Lass Erde und 40 m eingestellt.
 3. Wähle **Halbe Fallzeit**. Die Kugel ist 30 m über dem Boden. Lies beide Diagramme an der Zeitmarke ab.
-
-Noch keine Installation? Sieh dir die [Linux-Pakete](./linux.md) an oder [starte die Browser-Vorschau aus dem Quellcode](./development.md#preview).
 
 ## Wegweiser {#guides}
 

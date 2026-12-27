@@ -304,6 +304,17 @@ Tauri and Cargo versions in sync. Standalone platform runs are for testing.
    or withhold untested pairs and adjust the notes before selecting
    **Publish release** yourself. No workflow publishes automatically.
 
+Before publication, check each installer and its matching `.sha256` file
+in a fresh folder using **Verify your download** in the draft. Confirm that
+the checksum check fails on an altered test copy. For an existing draft,
+edit the body and save the draft without changing its target or assets.
+A change to the generator only affects future drafts.
+
+After publication, check the [Releases page](https://github.com/mucahit-kaya/OpenFizika/releases)
+while signed out. Confirm the offered installer pairs download and verify
+against the original run summary. Check the three installation guides after
+deploying [Documentation](../../.github/workflows/docs.yml) from `main`.
+
 If the source run was retried, partial, from a fork, older than the seven-day
 retention period or incompatible with the current merge, run **Actions →
 Quality checks → Run workflow** on `main`. Test that full set and use its ID

@@ -4,6 +4,14 @@ OpenFizika is an open-source physics simulator for desktops and classroom boards
 Run experiments offline, read synchronized graphs and explore guided activities
 in English, Turkish or German.
 
+## Download and install
+
+In [GitHub Releases](https://github.com/mucahit-kaya/OpenFizika/releases), open **Assets** and choose a Linux, Windows or macOS installer.
+Download its matching `.sha256` file and check the SHA-256 checksum before installing.
+The checksum helps detect incomplete or altered downloads. If it differs, stop and download both files again.
+
+**Installation and SHA-256** · [English](https://mucahit-kaya.github.io/OpenFizika/install.html) · [Türkçe](https://mucahit-kaya.github.io/OpenFizika/tr/install.html) · [Deutsch](https://mucahit-kaya.github.io/OpenFizika/de/install.html)
+
 **Documentation** · [English](https://mucahit-kaya.github.io/OpenFizika/) · [Türkçe](https://mucahit-kaya.github.io/OpenFizika/tr/) · [Deutsch](https://mucahit-kaya.github.io/OpenFizika/de/) · [Local preview](website/README.md)
 
 ![OpenFizika's experiment table with Free fall and Simple pendulum](docs/screenshots/table.png)
@@ -43,8 +51,7 @@ and run `npm run tauri dev` from `apps/desktop`.
 
 ### Local Linux packages
 
-The 0.1.0 packages are previews. See the [Linux guide](website/docs/linux.md)
-for DEB and RPM builds, architectures and installation.
+See the [Linux guide](website/docs/linux.md) for local DEB and RPM builds.
 
 ### Linux startup
 

@@ -1,20 +1,10 @@
 # Linux-Pakete {#linux}
 
-DEB und RPM sind lokale Vorschaupakete für Version 0.1.0. Ein erfolgreicher Build garantiert weder Installation noch Grafikausgabe auf einer bestimmten Distribution.
-
-## Lokal bauen {#build}
-
-Beachte die [Voraussetzungen für den nativen Build](./development.md#native) und führe in `apps/desktop` den Befehl `npm ci` aus. Wähle dort für das lokale System **einen** Befehl.
-
-- `npm run build:deb` — DEB (amd64, arm64)
-- `npm run build:rpm` — RPM (x86_64, aarch64)
-- `npm run build:linux` — DEB + RPM
-
-Die Pakete liegen unter `src-tauri/target/release/bundle/` in `deb/` oder `rpm/`. Ein eigenes `CARGO_TARGET_DIR` ersetzt `src-tauri/target`. Prüfe die Prüfsumme vor der Installation anhand einer vertrauenswürdigen Prüfsummendatei.
+Wenn du ein fertiges DEB- oder RPM-Paket verwenden möchtest, [wähle das passende Paket und prüfe die SHA-256-Prüfsumme](./install.md#linux).
 
 ## Installieren und aktualisieren {#install}
 
-Prüfe `uname -m`. Für `x86_64` passt amd64 bei DEB oder x86_64 bei RPM. Für `aarch64` wähle arm64 bei DEB oder aarch64 bei RPM. Prüfe auf Fedora Asahi zusätzlich `getconf PAGESIZE` und die ELF-Ausrichtung vor der Installation.
+Die Versionshinweise nennen die getesteten Distributionen und Prozessorarchitekturen.
 
 Öffne die passende Datei mit der Paketverwaltung des Systems (APT unter Ubuntu, DNF unter Fedora). Prüfe vor dem Bestätigen die Abhängigkeiten. Starte **OpenFizika** im Menü oder über `/usr/bin/openfizika`. Installiere neuere Pakete manuell. Das Paket richtet keine Paketquelle ein.
 
@@ -42,4 +32,14 @@ Bleibt das Fenster leer, schließe die App. Versuche als letzten Ausweg einen se
 WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
 ```
 
-Englische Quellen · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/decisions/ADR-006-distribution-and-updates.md)
+## Lokal bauen {#build}
+
+Beachte die [Voraussetzungen für den nativen Build](./development.md#native) und führe in `apps/desktop` den Befehl `npm ci` aus. Wähle dort für das lokale System **einen** Befehl.
+
+- `npm run build:deb` — DEB (amd64, arm64)
+- `npm run build:rpm` — RPM (x86_64, aarch64)
+- `npm run build:linux` — DEB + RPM
+
+Die Pakete liegen unter `src-tauri/target/release/bundle/` in `deb/` oder `rpm/`. Ein eigenes `CARGO_TARGET_DIR` ersetzt `src-tauri/target`. Prüfe bei eigenen Builds für Fedora Asahi Remix auch die Ausgabe von `getconf PAGESIZE` und die Ausrichtung der ELF-Segmente. Prüfe die Prüfsumme vor der Installation anhand einer vertrauenswürdigen Prüfsummendatei.
+
+Englische Quellen · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/decisions/ADR-006-distribution-and-updates.md)

@@ -8,7 +8,7 @@ const root = new URL('http://localhost/OpenFizika/')
 const read = file => readFileSync(dist + '/' + file, 'utf8')
 const files = new Set(readdirSync(dist, { recursive: true }).map(name => name.replaceAll('\\', '/')))
 const languages = ['en', 'tr', 'de']
-const slugs = ['index', 'usage', 'linux', 'free-fall', 'simple-pendulum', 'architecture', 'development', 'contributing']
+const slugs = ['index', 'install', 'usage', 'linux', 'free-fall', 'simple-pendulum', 'architecture', 'development', 'contributing']
 const file = (lang, slug) => (lang === 'en' ? '' : lang + '/') + slug + '.html'
 
 function* elements(node) {
@@ -16,10 +16,11 @@ function* elements(node) {
   for (const child of node.childNodes ?? []) yield* elements(child)
 }
 const attr = (node, key) => node.attrs.find(a => a.name === key)?.value
+const textContent = node => node.value ?? (node.childNodes ?? []).map(textContent).join('')
 const pages = new Map([...files].filter(f => f.endsWith('.html')).map(f => [f, [...elements(parse(read(f)))]]))
 const headings = nodes => nodes.filter(n => /^h[12]$/.test(n.tagName) && attr(n, 'id')).map(n => attr(n, 'id'))
 
-test('eight static reference pages per language with matching section links', () => {
+test('nine static reference pages per language with matching section links', () => {
   const expected = languages.flatMap(lang => slugs.map(slug => file(lang, slug)))
   assert.deepEqual([...pages.keys()].filter(f => f !== '404.html').sort(), expected.sort())
   for (const lang of languages) {
@@ -37,6 +38,50 @@ test('eight static reference pages per language with matching section links', ()
         const src = root.pathname + 'project/' + screenshot + '.png'
         assert.ok(nodes.some(n => attr(n, 'src') === src && attr(n, 'alt')?.trim()), name)
       }
+    }
+  }
+})
+
+test('installation links and Linux help stay in the selected language', () => {
+  const linksTo = (node, from, to) => node.tagName === 'a' &&
+    new URL(attr(node, 'href'), new URL(from, root)).href === new URL(to, root).href
+  const readme = readFileSync('../README.md', 'utf8')
+  const releases = 'https://github.com/mucahit-kaya/OpenFizika/releases'
+  assert.ok(readme.includes(releases) && readme.includes('.sha256'))
+  for (const lang of languages) {
+    const home = file(lang, 'index')
+    const name = file(lang, 'install')
+    const linux = file(lang, 'linux')
+    const nodes = pages.get(name)
+    assert.ok(readme.includes('https://mucahit-kaya.github.io/OpenFizika/' + name))
+    for (const section of ['VPSidebar', 'VPNavBarMenu', 'vp-doc']) {
+      const container = pages.get(home).find(n => attr(n, 'class')?.split(' ').includes(section))
+      assert.ok(container && [...elements(container)].some(n => linksTo(n, home, name)), name + ' ' + section)
+    }
+    assert.ok(nodes.some(n => linksTo(n, name, releases)), name)
+    for (const id of ['install', 'graphics']) {
+      assert.ok(nodes.some(n => linksTo(n, name, linux + '#' + id)), name + ' ' + id)
+    }
+    assert.ok(pages.get(linux).some(n => linksTo(n, linux, name + '#linux')), linux)
+  }
+})
+
+test('all seven package suffixes and the three verification commands are available in each language', () => {
+  const commands = nodes => nodes.filter(n => n.tagName === 'pre').map(n => textContent(n).trim())
+  const expected = commands(pages.get('install.html'))
+  assert.equal(expected.length, 3)
+  assert.ok(expected.includes('sha256sum --check OpenFizika*.sha256'))
+  assert.ok(expected.includes('shasum -a 256 -c OpenFizika*.dmg.sha256'))
+  assert.ok(expected.some(t => t.includes('Get-FileHash') && t.includes('SHA256') && t.includes('SHA-256 mismatch')))
+  for (const lang of languages) {
+    const name = file(lang, 'install')
+    const nodes = pages.get(name)
+    assert.deepEqual(headings(nodes), ['install', 'choose', 'verify', 'windows', 'macos', 'linux'], name)
+    assert.deepEqual(commands(nodes), expected, name)
+    const code = nodes.filter(n => n.tagName === 'code').map(textContent)
+    for (const suffix of ['_amd64.deb', '_arm64.deb', '.x86_64.rpm', '.aarch64.rpm',
+      '_x64-setup.exe', '_arm64-setup.exe', '_universal.dmg', '.sha256', 'OK']) {
+      assert.ok(code.includes(suffix), name + ' ' + suffix)
     }
   }
 })

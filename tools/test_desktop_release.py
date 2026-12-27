@@ -222,6 +222,17 @@ class DesktopReleaseTests(unittest.TestCase):
         for text in ("actions/runs/14", "unsigned NSIS", "ad-hoc signed", "SHA-256"):
             self.assertIn(text, notes)
 
+    def test_verification_steps_in_current_and_future_release_notes(self):
+        for version in ("0.1.0", "0.2.0"):
+            notes = release.release_notes(version, "87")
+            self.assertIn("actions/runs/87)", notes)
+            self.assertEqual(notes.count("## Verify your download"), 1)
+            for check in ("sha256sum --check OpenFizika*.sha256", "shasum -a 256 -c OpenFizika*.dmg.sha256",
+                          "Get-FileHash -LiteralPath $file -Algorithm SHA256", "SHA-256 mismatch"):
+                self.assertIn(check, notes)
+            self.assertNotIn("OpenFizika_0.1.0", notes)
+            self.assertIn("only if you see `OK`", notes)
+
     def test_draft_rejects_missing_or_extra_files_before_writing(self):
         hashes = release.prepare("14", MERGE, self.names, self.folder)
         extra = self.folder / "extra"

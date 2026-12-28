@@ -1,6 +1,6 @@
 # Teaching free fall
 
-Ask learners to predict aloud or on paper, run each trial in turn, then
+Ask learners to predict aloud or on paper, run the trial, then
 reopen the guide to explain the result before revealing the answer.
 Use the height buttons or slider and **Reset** to repeat a trial.
 The model starts from rest with constant downward acceleration and no
@@ -17,8 +17,12 @@ behind a correct guess.
   predict which of two drops finishes first.
 - **Trial and misconception.** Keep 40 m and 1× playback fixed. Change
   location only. If learners time the animation with a watch, repeat at a
-  different playback rate and compare the simulation clocks.
+  different playback rate. In **Compare**, choose Earth and Moon, then
+  **First contact**. Read both heights on the shared ruler before resuming.
+  **Single drop** restores the original paused state and the guide button.
 - **Observation and key.** Earth takes about 2.856 s and the Moon 7.027 s.
+  At first contact the second ball is about 33.39 m above the lunar
+  surface. The time difference is 4.172 s, calculated before rounding.
   Mars falls between them at 4.644 s.
 - **Accept** a comparison at the same height that attributes the longer
   lunar fall to smaller gravitational acceleration and slower speed gain.

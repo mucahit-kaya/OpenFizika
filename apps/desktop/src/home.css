@@ -20,6 +20,17 @@
 .of-note {color:var(--of-secondary);font-size:.875em}
 .of-nav .mini {display:none}
 .of-nav .guide-trigger {flex:none}
+/* Keep the labelled comparison action visible before compacting it to an icon. */
+@container toolbar (max-width: 77em) {
+  .of-nav:has(.drop-tools) .of-brand > span:last-child,
+  .of-nav:has(.drop-tools) .of-board span { display: none; }
+}
+@container toolbar (max-width: 345px) {
+  :root[data-board=true] .of-nav:has(.drop-tools) {
+    grid-template-areas: 'heading return' 'book book' 'prefs prefs';
+  }
+  :root[data-board=true] .of-nav .drop-tools { justify-content: flex-end; }
+}
 @container toolbar (max-width: 62em) {
   .inside .of-brand>span:last-child,.inside .of-board span,.inside .of-back .full {display:none}
   .inside .of-back .mini {display:inline}

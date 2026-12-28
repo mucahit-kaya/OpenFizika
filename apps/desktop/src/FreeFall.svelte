@@ -1,10 +1,12 @@
 <script lang="ts">
   import {
-    Activity, BookOpen, Clock3, Eye, Gauge, Minus, Plus, SlidersHorizontal, Timer
+    Activity, BookOpen, Clock3, Columns2, Eye, Gauge, Minus, Plus, SlidersHorizontal, Square, Timer
   } from '@lucide/svelte'
   import { untrack } from 'svelte'
   import type { ViewProps } from './LabShell.svelte'
   import { locations } from './locations'
+  import DropComparison from './comparison/DropComparison.svelte'
+  import { comparisonText } from './comparison/copy'
   import FreeFallGuide from './FreeFallGuide.svelte'
   import PlaybackBar from './PlaybackBar.svelte'
   import { guide, type Activity as ActivityId } from './guide'
@@ -18,13 +20,23 @@
   const { text, format, formatHeight, spokenHeight, formatTime, tickLabel, timelineValue } = $derived(messages[locale])
 
   const player = createPlayer()
-  let guideButton: HTMLButtonElement
+  const labels = $derived(comparisonText[locale])
+  const switchLabel = $derived(player.companion ? labels.single : labels.compare)
+
+  function switchView() {
+    if (player.pending || !player.parameters || player.error || guideOpen) return
+    if (player.companion) player.restoreDrop()
+    else player.compare('earth', player.parameters.location === 'mars' ? 'mars' : 'moon')
+    window.scrollTo(0, 0)
+  }
+
+  let guideButton = $state<HTMLButtonElement>()
   let guideOpen = $state(false)
   let activity = $state<ActivityId>('where')
   let interrupted = $state(false)
 
   function openGuide() {
-    if (guideOpen || document.querySelector('dialog[open]')) return
+    if (guideOpen || player.pending || document.querySelector('dialog[open]')) return
     interrupted = player.pause()
     guideOpen = true
   }
@@ -50,10 +62,18 @@
 <svelte:document onvisibilitychange={() => { if (document.hidden) player.pause() }} />
 
 {#snippet tools()}
-  <button bind:this={guideButton} class="guide-trigger icon" aria-haspopup="dialog"
-    aria-label={guide[locale].title} title={guide[locale].title} onclick={openGuide}>
-    <BookOpen />
-  </button>
+  <div class="drop-tools">
+    {#if !player.companion}
+      <button bind:this={guideButton} class="guide-trigger icon" aria-haspopup="dialog"
+        aria-label={guide[locale].title} title={guide[locale].title} onclick={openGuide}>
+        <BookOpen />
+      </button>
+    {/if}
+    <button class="compare-toggle" aria-label={switchLabel} title={switchLabel} onclick={switchView}
+      aria-disabled={player.pending || !player.parameters || !!player.error}>
+      {#if player.companion}<Square />{:else}<Columns2 />{/if}<span>{switchLabel}</span>
+    </button>
+  </div>
 {/snippet}
 
 {@render layout(content, player.preview ? { label: text.preview, description: text.previewDescription } : undefined, tools)}
@@ -67,6 +87,16 @@
   {#if player.error}
     <p role="alert">{text[player.error]}</p>
     <button onclick={player.retry}>{text.retry}</button>
+  {:else if player.companion && player.frame && player.parameters}
+    <span class="announcement" role="status">
+      {#key player.contactId}
+        {#if contactLocale}
+          <span lang={contactLocale}>{player.arrivals.map(id => messages[contactLocale!].text[id]).join(', ')}
+            · {messages[contactLocale].text.contact}</span>
+        {/if}
+      {/key}
+    </span>
+    <DropComparison {locale} {player} first={player.companion} last={player.parameters} frame={player.frame} />
   {:else if player.frame && sample && player.parameters && player.gravity}
     <span class="announcement" role="status">
       {#key player.contactId}
@@ -169,5 +199,15 @@
 {/snippet}
 
 <style>
+  .drop-tools { display: flex; flex: none; align-items: center; gap: 5px; grid-area: book; }
+  .compare-toggle { color: var(--of-accent); background: var(--of-selected); }
+  @container toolbar (max-width: 48em) {
+    .compare-toggle { width: var(--of-hit); padding-inline: 0; }
+    .compare-toggle span { display: none; }
+  }
+  @container toolbar (max-width: 345px) {
+    :global([data-board=true]) .compare-toggle { width: auto; padding-inline: 8px; }
+    :global([data-board=true]) .compare-toggle span { display: inline; }
+  }
   .announcement { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 </style>

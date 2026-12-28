@@ -1,3 +1,4 @@
+import { interpolate } from '../interpolate.js'
 import { gravity } from '../locations.js'
 import type { Action, Configure, Opening, Parameters, Sample, Send } from '../playback.js'
 
@@ -18,28 +19,6 @@ export function readSamples(raw: string): Sample[] {
     previous = time_s
     return { time_s, height_m, velocity_m_s }
   })
-}
-
-// Browser preview only. Interpolate the fixture at the clock time, including
-// the short interval between the last centisecond and first contact.
-export function interpolate(samples: Sample[], time: number): Sample {
-  let left = 0
-  let right = samples.length - 1
-  if (time >= samples[right].time_s) return samples[right]
-  while (right - left > 1) {
-    const mid = Math.floor((left + right) / 2)
-    if (samples[mid].time_s <= time) left = mid
-    else right = mid
-  }
-  const a = samples[left]
-  if (a.time_s === time) return a
-  const b = samples[right]
-  const fraction = (time - a.time_s) / (b.time_s - a.time_s)
-  return {
-    time_s: time,
-    height_m: a.height_m + fraction * (b.height_m - a.height_m),
-    velocity_m_s: a.velocity_m_s + fraction * (b.velocity_m_s - a.velocity_m_s),
-  }
 }
 
 // Similarity scaling is specific to release from rest under uniform gravity

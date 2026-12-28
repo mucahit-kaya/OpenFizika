@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { accepts, checkOpening, controls, rangeTime } from '../build/tests/playback.js'
 import { preview } from '../build/tests/data/samples.js'
+import { interpolate } from '../build/tests/interpolate.js'
 import { messages } from '../build/tests/text.js'
 
 const { formatHeight, spokenHeight } = messages.en
@@ -525,4 +526,135 @@ test('inconsistent lunar configurations fail once without publishing and can be 
       assert.equal(retry.errors.length, 0)
     })
   }
+})
+
+const pairs = [['earth', 'moon'], ['earth', 'mars'], ['mars', 'moon']]
+const g = { earth: 9.81, moon: 1.62, mars: 3.71 }
+const drain = () => new Promise(resolve => setImmediate(resolve))
+
+function comparison() {
+  let now = 0
+  const p = preview(raw, () => now)
+  const views = [], events = [], errors = []
+  const channel = controls(p, p.send, p.configure, view => views.push(view),
+    (_, landed) => events.push(landed), error => errors.push(error))
+  return { ...channel, views, events, errors, clock(ms) { now = ms } }
+}
+
+test('every equal-height pair shares physical seconds and preserves incident readings', async () => {
+  const c = comparison()
+  for (const [companion, location] of pairs) {
+    for (let height_m = 1; height_m <= 50; height_m++) {
+      const first = Math.sqrt(2 * height_m / g[companion])
+      const last = Math.sqrt(2 * height_m / g[location])
+      const before = c.views.length
+      c.change({ height_m, companion, location })
+      await drain()
+      assert.equal(c.views.length, before + 1)
+      const view = c.views.at(-1)
+      assert.deepEqual(view.parameters, { height_m, location })
+      assert.deepEqual(view.companion.parameters, { height_m, location: companion })
+      assert.equal(view.frame.snapshot.time_s, 0)
+      assert.equal(view.frame.playing, false)
+      assert.ok(Math.abs(view.duration_s - last) < 1e-12)
+      assert.ok(Math.abs(view.companion.duration_s - first) < 1e-12)
+      for (const t of [0, first / 2, view.companion.duration_s, (first + last) / 2, view.duration_s, first / 3]) {
+        c.request(seek(t))
+        await drain()
+        const { frame, companion: track } = c.views.at(-1)
+        const left = interpolate(track.trajectory, frame.snapshot.time_s)
+        assert.equal(left.height_m === 0, t >= track.duration_s)
+        assert.equal(frame.snapshot.height_m === 0, t === view.duration_s)
+        for (const [sample, body, time] of [[left, companion, Math.min(t, first)], [frame.snapshot, location, t]]) {
+          assert.ok(Math.abs(sample.time_s - time) < 1e-12)
+          // Maximum chord error g Δt²/8 on the scaled CSV grid, plus floating-point slack.
+          const bound = height_m / 40 * 9.81 * 0.01 ** 2 / 8 + 1e-10
+          assert.ok(Math.abs(sample.height_m - (height_m - g[body] * time ** 2 / 2)) <= bound)
+          assert.ok(Math.abs(sample.velocity_m_s + g[body] * time) < 1e-8)
+        }
+      }
+    }
+  }
+  assert.deepEqual(c.events, [])
+  assert.deepEqual(c.errors, [])
+})
+
+test('19 m on Mars stays airborne at step 32, then the lunar clock keeps running', async () => {
+  const c = comparison()
+  c.change({ height_m: 19, companion: 'mars', location: 'moon' })
+  for (let i = 0; i < 32; i++) c.request(action('step'))
+  await drain()
+  const { companion, frame } = c.views.at(-1)
+  assert.equal(formatHeight(interpolate(companion.trajectory, frame.snapshot.time_s).height_m), '<0.01')
+  assert.deepEqual(c.events, [])
+  c.request(action('step'))
+  c.request(action('play'))
+  await drain()
+  assert.deepEqual(c.events, [['mars']])
+  assert.equal(c.views.at(-1).frame.playing, true)
+  c.clock(5000)
+  c.request(action('tick'))
+  await drain()
+  assert.deepEqual(c.events, [['mars'], ['moon']])
+  assert.equal(c.views.at(-1).frame.playing, false)
+  c.request(action('replay'))
+  await drain()
+  c.clock(15000)
+  c.request(action('tick'))
+  await drain()
+  assert.deepEqual(c.events.at(-1), ['mars', 'moon'])
+  assert.deepEqual(c.errors, [])
+})
+
+test('late curve replies are checked, coalesced and never mixed across comparisons', async () => {
+  const c = delayed()
+  c.change({ height_m: 19, companion: 'mars', location: 'moon' })
+  c.change({ height_m: 49 })
+  c.change({ height_m: 50, companion: 'earth', location: 'mars' })
+  for (const [i, location] of ['mars', 'moon', 'earth', 'mars'].entries()) {
+    assert.equal(c.displayed.length, 0)
+    assert.deepEqual(c.calls[i].parameters, { height_m: i < 2 ? 19 : 50, location })
+    await c.configure(i)
+  }
+  assert.equal(c.displayed.length, 1)
+  assert.equal(c.displayed[0].companion.parameters.location, 'earth')
+  assert.equal(c.displayed[0].frame.snapshot.generation, 4)
+  assert.deepEqual(c.errors, [])
+})
+
+test('bad pairs, corrupt companion samples and late replies after close stay out of the view', async () => {
+  for (const companion of ['moon', 'mars', 'unknown']) {
+    const c = delayed()
+    c.change({ companion, location: 'mars' })
+    assert.deepEqual(c.calls, [])
+    assert.equal(c.errors.length, 1)
+  }
+  for (const closed of [true, false]) {
+    const c = delayed()
+    c.change({ companion: 'mars', location: 'moon' })
+    if (closed) c.close()
+    await c.configure(0, { trajectory: [] })
+    assert.equal(c.calls.length, 1)
+    assert.equal(c.errors.length, closed ? 0 : 1)
+    assert.equal(c.displayed.length, 0)
+  }
+})
+
+test('return to the same clock location restores the paused single drop without a contact', async () => {
+  const c = comparison()
+  c.change({ companion: 'earth', location: 'moon' })
+  await drain()
+  c.request(action('play'))
+  await drain()
+  c.change({ companion: undefined, location: 'moon' })
+  c.request(seek(1))
+  c.request({ type: 'rate', rate: 0.5 })
+  await drain()
+  const restored = c.views.at(-1)
+  assert.equal(restored.companion, undefined)
+  assert.equal(restored.frame.playing, false)
+  assert.equal(restored.frame.snapshot.time_s, 1)
+  assert.equal(restored.frame.rate, 0.5)
+  assert.deepEqual(c.events, [])
+  assert.deepEqual(c.errors, [])
 })

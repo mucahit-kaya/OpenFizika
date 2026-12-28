@@ -22,7 +22,12 @@ export type Action =
   | { type: 'tick' | 'play' | 'pause' | 'step' | 'reset' | 'replay' }
   | { type: 'seek'; time_s: number }
   | { type: 'rate'; rate: number }
-type Command = Action | { type: 'configure'; parameters: Parameters }
+// Only the longer fall owns the session clock. Retain the other curve
+// without its obsolete run version or playback state.
+export type Track = Pick<Opening, 'parameters' | 'duration_s' | 'trajectory' | 'gravity_m_s2'>
+export type DropView = Opening & { companion?: Track }
+type Setup = Parameters & { companion?: LocationId }
+type Command = Action | { type: 'configure'; parameters: Setup }
 export type Send = (frame: Frame, action: Action) => Promise<Frame>
 export type Configure = (frame: Frame, parameters: Parameters) => Promise<Opening | null>
 
@@ -167,11 +172,12 @@ function validTransition(current: Opening, action: Action, next: Frame) {
 // Only acknowledgements advance the command version. Publish a coherent view
 // once the queue drains, never a new curve alongside the previous snapshot.
 export function controls(
-  initial: Opening, send: Send, configure: Configure, display: (view: Opening) => void,
-  contact: (snapshot: Snapshot) => void, fail: (error: unknown) => void,
+  initial: Opening, send: Send, configure: Configure, display: (view: DropView) => void,
+  contact: (snapshot: Snapshot, locations: LocationId[]) => void, fail: (error: unknown) => void,
 ) {
   let current = initial
-  let desired = initial.parameters
+  let desired: Setup = initial.parameters
+  let companion: Track | undefined
   let busy = false
   let closed = false
   const queue: Command[] = []
@@ -182,15 +188,30 @@ export function controls(
       while (queue.length) {
         const command = queue.shift()!
         const previous = current.frame
-        if (command.type === 'configure' && !same(current.parameters, command.parameters)) {
-          const next = await configure(previous, command.parameters)
-          if (closed) return
-          if (!next) throw new Error('Missing configuration response')
-          checkOpening(next, command.parameters, previous)
-          current = next
+        if (command.type === 'configure' && (command.parameters.companion || !same(current.parameters, command.parameters))) {
+          const { height_m, location, companion: first } = command.parameters
+          if (first && !(gravity[first] > gravity[location])) throw new Error('Invalid comparison pair')
+          // Request the two native curves serially, never two active runs.
+          // Each acknowledgement supplies the version for the next command.
+          for (const body of first ? [first, location] : [location]) {
+            const parameters = { height_m, location: body }
+            if (!same(current.parameters, parameters)) {
+              const next = await configure(current.frame, parameters)
+              if (closed) return
+              if (!next) throw new Error('Missing configuration response')
+              checkOpening(next, parameters, current.frame)
+              current = next
+            }
+            if (body === first) {
+              const { trajectory, duration_s, gravity_m_s2 } = current
+              companion = { parameters, trajectory, duration_s, gravity_m_s2 }
+            }
+          }
+          if (!first) companion = undefined
         } else {
           // A burst can return to the acknowledged settings before it is sent.
           // Still request an authoritative release, invalidating the old interval.
+          if (command.type === 'configure') companion = undefined
           const action: Action = command.type === 'configure' ? { type: 'reset' } : command
           const next = await send(previous, action)
           if (closed) return
@@ -198,9 +219,15 @@ export function controls(
             throw new Error('Unexpected playback response')
           }
           current = { ...current, frame: next }
-          if (next.contact && !queue.some(c => c.type === 'configure')) contact(next.snapshot)
+          if (!queue.some(c => c.type === 'configure')) {
+            const landed: LocationId[] = []
+            if (companion && action.type !== 'seek' && previous.snapshot.time_s < companion.duration_s
+                && next.snapshot.time_s >= companion.duration_s) landed.push(companion.parameters.location)
+            if (next.contact) landed.push(current.parameters.location)
+            if (landed.length) contact(next.snapshot, landed)
+          }
         }
-        if (!queue.length) display(current)
+        if (!queue.length) display(companion ? { ...current, companion } : current)
       }
     } catch (error) {
       if (!closed) {
@@ -221,9 +248,9 @@ export function controls(
       if (!busy) void drain()
     },
     get desired() { return desired },
-    change(edit: Partial<Parameters>) {
+    change(edit: Partial<Setup>) {
       const parameters = { ...desired, ...edit }
-      if (closed || same(parameters, desired)) return false
+      if (closed || (same(parameters, desired) && parameters.companion === desired.companion)) return false
       desired = parameters
       if (queue.at(-1)?.type === 'configure') queue.pop()
       queue.push({ type: 'configure', parameters })

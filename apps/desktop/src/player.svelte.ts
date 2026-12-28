@@ -1,8 +1,9 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
+import type { LocationId } from './locations'
 import { openNative } from './opens'
 import { onMount } from 'svelte'
 import {
-  checkOpening, controls, type Action, type Configure, type Frame, type Opening,
+  checkOpening, controls, type Action, type Configure, type DropView, type Frame, type Opening,
   type Parameters, type Send,
 } from './playback'
 
@@ -28,7 +29,10 @@ async function open(native: boolean) {
 
 export function createPlayer() {
   const native = typeof window !== 'undefined' && isTauri()
-  let view = $state.raw<Opening>()
+  let view = $state.raw<DropView>()
+  let saved: { parameters: Parameters; time: number; rate: number } | undefined
+  let switching = false
+  let arrivals = $state.raw<LocationId[]>([])
   let error = $state<'nativeError' | 'previewError'>()
   let contactId = $state('')
   let pending = $state(false)
@@ -53,10 +57,11 @@ export function createPlayer() {
     channel?.request(action)
   }
 
-  function display(next: Opening) {
+  function display(next: DropView) {
     const { frame } = next
     if (view?.frame.snapshot.generation !== frame.snapshot.generation && !frame.contact) contactId = ''
     view = next
+    switching = false
     pending = false
     seeking = undefined
     wantsPlay = frame.playing
@@ -73,12 +78,34 @@ export function createPlayer() {
     return true
   }
 
-  function change(edit: Partial<Parameters>) {
-    if (!channel?.change(edit)) return
+  function change(edit: Partial<Parameters> & { companion?: LocationId }) {
+    if (switching || !channel?.change(edit)) return
     cancelAnimationFrame(animation)
     pending = true
     wantsPlay = false
     seeking = undefined
+  }
+
+  function compare(first: LocationId, last: LocationId) {
+    if (!view || !channel || switching || error) return
+    if (!saved) {
+      const { frame, parameters } = view
+      saved = { parameters, time: frame.snapshot.time_s, rate: frame.rate }
+    }
+    change({ location: last, companion: first })
+    switching = !view.companion
+  }
+
+  function restoreDrop() {
+    if (!saved || pending || !channel) return
+    const { parameters, time, rate } = saved
+    saved = undefined
+    change({ ...parameters, companion: undefined })
+    switching = true
+    // The queue publishes only after all three acknowledgements. Seek
+    // pauses silently even if the single drop was playing on entry.
+    request({ type: 'seek', time_s: time })
+    request({ type: 'rate', rate })
   }
 
   function fail() {
@@ -92,13 +119,17 @@ export function createPlayer() {
     release()
     error = undefined
     view = undefined
+    saved = undefined
+    switching = false
+    arrivals = []
     contactId = ''
     try {
       const session = await open(native)
       runId = session.frame.snapshot.run_id
       if (destroyed) return release()
       checkOpening(session)
-      channel = controls(session, session.send, session.configure, display, snapshot => {
+      channel = controls(session, session.send, session.configure, display, (snapshot, locations) => {
+        arrivals = locations
         contactId = [snapshot.run_id, snapshot.generation, snapshot.sequence].join('-')
       }, fail)
       display(session)
@@ -128,6 +159,9 @@ export function createPlayer() {
     preview: !native,
     get error() { return error },
     get frame() { return view?.frame },
+    get companion() { return view?.companion },
+    get arrivals() { return contactId ? arrivals : [] },
+    compare, restoreDrop,
     get parameters() { return view?.parameters },
     get gravity() { return view?.gravity_m_s2 },
     get pending() { return pending },
@@ -150,7 +184,7 @@ export function createPlayer() {
       wantsPlay = false
       request({ type: 'step' })
     },
-    setRate(rate: number) { request({ type: 'rate', rate }) },
+    setRate(rate: number) { if (!switching) request({ type: 'rate', rate }) },
     toggle() {
       if (wantsPlay) return pause()
       if (document.hidden) return

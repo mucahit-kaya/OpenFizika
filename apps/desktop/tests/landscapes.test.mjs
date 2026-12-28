@@ -384,12 +384,96 @@ test('Academy has the same two topics, four levels and answer keys in each local
         assert.equal(row.correct, reference.correct)
         assert.equal(row.choices.length, reference.choices.length)
         assert.ok(row.choices[row.correct] && row.intro.length && row.solution.length)
-        for (const line of [row.title, row.question, ...row.intro, ...row.choices,
-          row.task, row.observe, ...row.solution, ...row.equations, row.extra]) {
+        assert.equal(row.task.length, 3)
+        assert.deepEqual(row.equations, reference.equations)
+        assert.equal(new Set(row.choices.map(option => option.label)).size, row.choices.length)
+        assert.equal(new Set(row.choices.map(option => option.feedback)).size, row.choices.length)
+        const options = row.choices.flatMap(option => [option.label, option.feedback])
+        for (const line of [row.title, row.question, ...row.intro, ...options,
+          ...row.task, row.observe, ...row.solution, ...row.equations, row.extra, row.extraAnswer]) {
           assert.ok(line.trim(), locale + ' / ' + topic + ' / ' + level)
         }
       }
     }
+  }
+})
+
+test('Academy instructions quote the actual controls in each language', async () => {
+  const { lessons, ui } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  const { messages } = await vite.ssrLoadModule('/src/text.ts')
+  const { pendulumText } = await vite.ssrLoadModule('/src/pendulumText.ts')
+  for (const [locale, topics] of Object.entries(lessons)) {
+    const { text } = messages[locale]
+    const swing = pendulumText[locale]
+    const fall = topics['free-fall']
+    const pendulum = topics['simple-pendulum']
+    assert.ok(ui[locale].checkAnswer.trim())
+    for (const [lesson, ...names] of [
+      [fall.primary, text.play], [fall.middle, text.halfway, text.height],
+      [fall['high-school'], text.velocity], [fall.university, text.halfway],
+      [pendulum.primary, text.play, swing.period], [pendulum.middle, swing.crossing, swing.velocity],
+      [pendulum['high-school'], swing.angle, swing.period], [pendulum.university, swing.crossing, swing.velocity],
+    ]) {
+      const instructions = lesson.task.join(' ')
+      for (const name of names) {
+        const quoted = locale === 'de' ? '„' + name + '“' : '“' + name + '”'
+        assert.ok(instructions.includes(quoted), locale + ' / ' + lesson.title + ' / ' + quoted)
+      }
+    }
+  }
+})
+
+function academyNumber(locale) {
+  return (x, places) => x.toFixed(places).replace('.', locale === 'en' ? '.' : ',').replace('-', '−')
+}
+
+test('Academy answers distinguish remaining height, signed velocity and elapsed time', async () => {
+  const { lessons } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  // Release from rest. Compare the displayed precision, with upward positive.
+  const time = (height, g) => Math.sqrt(2 * height / g)
+  for (const [locale, topics] of Object.entries(lessons)) {
+    const fall = topics['free-fall']
+    const number = academyNumber(locale)
+    const halfHeight = height => height * (1 - 0.5 ** 2)
+    assert.equal(fall.middle.choices[fall.middle.correct].label, halfHeight(40) + ' m')
+    assert.ok(fall.middle.extraAnswer.includes(halfHeight(20) + ' m'))
+    const high = fall['high-school'].solution.join(' ')
+    for (const h of [10, 40]) {
+      assert.ok(high.includes(number(time(h, 9.81), 3) + ' s'))
+      assert.ok(high.includes(number(-Math.sqrt(2 * 9.81 * h), 2) + ' m/s'))
+    }
+    const normalized = fall.university.solution.join(' ')
+    for (const g of [9.81, 1.62, 3.71]) {
+      assert.ok(normalized.includes(number(time(40, g) / 2, 3) + ' s'))
+    }
+    assert.ok(fall.university.extraAnswer.includes(number(40 * (1 - 0.25 ** 2), 1) + ' m'))
+  }
+})
+
+test('Academy crossings use signed angular velocity and finite-amplitude reference periods', async () => {
+  const { lessons } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  // Independent 1 m reference periods from validation/pendulum_reference.py.
+  const period30 = [2.04098988951913, 5.02247576441255]
+  const crossing = (g, degrees) => -2 * Math.sqrt(g) * Math.sin(degrees * Math.PI / 360)
+  for (const [locale, topics] of Object.entries(lessons)) {
+    const swing = topics['simple-pendulum']
+    const number = academyNumber(locale)
+    const middle = swing.middle.solution.join(' ')
+    for (const [index, g] of [9.81, 1.62].entries()) {
+      assert.ok(middle.includes(number(period30[index] / 4, 3) + ' s'))
+      assert.ok(middle.includes(number(crossing(g, 30), 4) + ' rad/s'))
+    }
+    const high = swing['high-school'].solution.join(' ')
+    const smallAngle = 2 * Math.PI / Math.sqrt(9.81)
+    assert.ok(swing['high-school'].observe.includes(number(smallAngle, 3) + ' s'))
+    for (const period of [2.00989262729860, 2.15287466688052]) {
+      assert.ok(high.includes(number(period - smallAngle, 3) + ' s'))
+      assert.ok(high.includes(number(period, 3) + ' s'))
+    }
+    const signed = swing.university.solution.join(' ')
+    const left = signed.indexOf(number(crossing(9.81, 60), 4) + ' rad/s')
+    const right = signed.indexOf('+' + number(crossing(9.81, -60), 4) + ' rad/s')
+    assert.ok(left >= 0 && right > left, locale)
   }
 })
 

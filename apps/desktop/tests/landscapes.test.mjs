@@ -368,14 +368,14 @@ test('the scene projects signed release, tangents and equilibrium with local ref
   }
 })
 
-test('Academy has the same four topics, four levels and answer keys in each locale', async () => {
+test('Academy has the same six topics, four levels and answer keys in each locale', async () => {
   const { lessons, levels, ui } = await vite.ssrLoadModule('/src/academy/copy.ts')
   const { default: Academy } = await vite.ssrLoadModule('/src/academy/Academy.svelte')
   assert.deepEqual(levels, ['primary', 'middle', 'high-school', 'university'])
   for (const locale of ['tr', 'en', 'de']) {
     const body = render(Academy, { props: { locale, suspended: false, rows: false, changeLayout() {} } }).body
     assert.ok(body.includes(ui[locale].heading))
-    assert.deepEqual(Object.keys(lessons[locale]), ['free-fall', 'simple-pendulum', 'projectile', 'spring'])
+    assert.deepEqual(Object.keys(lessons[locale]), ['free-fall', 'simple-pendulum', 'projectile', 'spring', 'ramp', 'circle'])
     for (const [topic, data] of Object.entries(lessons[locale])) {
       assert.ok(body.includes('data-topic="' + topic + '"'))
       assert.deepEqual(Object.keys(data), levels)
@@ -514,7 +514,7 @@ test('motion tables cover the control grid and reject broken openings', () => {
         : {kind,grams:+a,stiffness:+b,cm:+c}
       const data = motion.checkOpening(motion.fromTable(spec,tables),spec)
       assert.ok(!data.frame.playing && !data.frame.contact)
-      assert.equal(data.trajectory.length,kind === 'projectile' ? 513 : 2561)
+      assert.equal(data.trajectory.length,kind === 'spring' ? 2561 : 513)
       const mid = data.trajectory[kind === 'projectile' ? 256 : 64]
       if (kind === 'projectile') {
         assert.ok(mid.y_m > 0 && mid.vy_m_s === 0 && mid.vx_m_s > 0)
@@ -525,6 +525,15 @@ test('motion tables cover the control grid and reject broken openings', () => {
         assert.ok(Math.abs(mid.time_s - period/4) < 1e-10)
         assert.ok(mid.x_m === 0 && mid.vx_m_s < 0)
         assert.equal(data.trajectory.at(-1).x_m,+c/100)
+        const duration = data.frame.sample.duration_s
+        assert.equal(data.trajectory.at(-1).time_s,duration)
+        const first = motion.previewFrame(data.trajectory,data.frame,{type:'seek',time_s:duration/40},0,kind)
+        assert.ok(first.sample.x_m === 0 && first.sample.vx_m_s < 0 && !first.contact)
+        for (let cycle=0; cycle<10; cycle++) {
+          const crossing = data.trajectory[cycle*256+64]
+          assert.ok(Math.abs(crossing.time_s-(cycle+.25)*period)<1e-9)
+          assert.ok(crossing.x_m === 0 && crossing.vx_m_s < 0)
+        }
       }
     }
     const spec = motion.defaults[kind]
@@ -535,14 +544,15 @@ test('motion tables cover the control grid and reject broken openings', () => {
 })
 
 test('crossings, end of playback, stale commands and replay', () => {
-  for (const [kind,spec] of Object.entries(motion.defaults)) {
+  for (const kind of ['projectile','spring']) {
+    const spec = motion.defaults[kind]
     const data = motion.fromTable(spec,tables)
     let f = data.frame
     const end = f.sample.duration_s
     const apply = (action,dt=0) => {
       const next = motion.previewFrame(data.trajectory,f,action,dt,kind)
-      motion.checkFrame(next,end,f,action)
-      assert.throws(() => motion.checkFrame({...next,version:f.version},end,f,action))
+      motion.checkFrame(next,end,kind,f,action)
+      assert.throws(() => motion.checkFrame({...next,version:f.version},end,kind,f,action))
       f = next
     }
     apply({type:'seek',time_s:end/(kind === 'projectile' ? 2 : 40)})
@@ -606,5 +616,121 @@ test('new Academy values match independent SI calculations in each locale', asyn
       assert.ok(spring['high-school'].solution[0].includes(fmt(2*Math.PI*Math.sqrt(m/10),3)+' s'))
     }
     assert.ok(spring.university.solution[0].includes(fmt(-.2*Math.sqrt(10),3)+' m/s'))
+  }
+})
+
+function exerciseMotion(spec, timeFraction, shouldArrive) {
+  const opening = motion.checkOpening(motion.fromTable(spec,tables),spec)
+  let frame = opening.frame
+  const end = frame.sample.duration_s
+  const run = (action,dt=0) => {
+    const next = motion.previewFrame(opening.trajectory,frame,action,dt,spec.kind)
+    frame = motion.checkFrame(next,end,spec.kind,frame,action)
+    return frame
+  }
+  const sample = run({type:'seek',time_s:end*timeFraction}).sample
+  assert.ok(!frame.playing && !frame.contact)
+  run({type:'play'})
+  const stop = run({type:'tick'},end+1)
+  assert.equal(stop.contact,shouldArrive)
+  assert.ok(!stop.playing && stop.sample.time_s === end)
+  assert.equal(run({type:'step'}).contact,false)
+  assert.equal(run({type:'seek',time_s:end}).contact,false)
+  return [sample,stop.sample]
+}
+
+test('inclined plane separates static equilibrium from a single finish on all ramps', () => {
+  assert.equal(Object.keys(tables.ramp.scales).length,1001)
+  for (let length=2;length<=12;length++) {
+    for (let angle=0;angle<=60;angle+=5) {
+      for (let tenths=0;tenths<=6;tenths++) {
+        const moving = Math.tan(angle*Math.PI/180) > tenths/10
+        const spec = {kind:'ramp',length,angle,tenths}
+        const [half,end] = exerciseMotion(spec,.5,moving)
+        assert.ok(Math.abs(half.x_m-(moving ? length/4 : 0)) < 1e-9)
+        assert.equal(end.x_m,moving ? length : 0)
+        assert.equal(end.acceleration_m_s2 > 0,moving)
+        assert.equal(end.vx_m_s > 0,moving)
+        if (!moving) assert.equal(end.duration_s,4)
+      }
+    }
+  }
+})
+
+test('quarter turns preserve speed and centripetal acceleration in both directions', () => {
+  assert.equal(Object.keys(tables.circle.scales).length,132)
+  for (let radius_cm=50;radius_cm<=300;radius_cm+=50) {
+    for (let period_ms=1000;period_ms<=6000;period_ms+=500) {
+      for (const clockwise of [false,true]) {
+        const spec = {kind:'circle',radius_cm,period_ms,clockwise}
+        const [q,last] = exerciseMotion(spec,.125,false)
+        const r = radius_cm/100, w = 2000*Math.PI/period_ms
+        assert.equal(q.time_s,period_ms/4000)
+        assert.equal(q.x_m,0)
+        assert.equal(q.y_m,clockwise ? -r : r)
+        assert.ok(Math.abs(q.vx_m_s+r*w)<1e-9)
+        assert.ok(Math.abs(q.acceleration_m_s2-r*w*w)<1e-8)
+        assert.equal(last.x_m,r)
+        assert.ok(last.y_m === 0 && last.time_s === period_ms/500)
+        assert.equal(last.vy_m_s < 0,clockwise)
+      }
+    }
+  }
+})
+
+test('negative y is valid for circular motion only and an invalid acceleration is rejected', () => {
+  for (const spec of Object.values(motion.defaults)) {
+    const data = motion.fromTable(spec,tables)
+    data.trajectory[50].y_m = -1
+    if (spec.kind === 'circle') motion.checkOpening(data,spec)
+    else assert.throws(() => motion.checkOpening(data,spec))
+    for (const value of [-1,NaN,Infinity]) {
+      const bad = motion.fromTable(spec,tables)
+      bad.trajectory[50].acceleration_m_s2 = value
+      assert.throws(() => motion.checkOpening(bad,spec))
+    }
+  }
+})
+
+test('incline and circular motion lessons use the measured SI values in every language', async () => {
+  const { lessons } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  for (const [locale,{ramp,circle}] of Object.entries(lessons)) {
+    const fmt = academyNumber(locale)
+    assert.equal(ramp.middle.choices[ramp.middle.correct].label,'2 m')
+    for (const mu of [0,.2]) {
+      const a = 9.81*(1-mu*Math.sqrt(3))/2
+      const text = ramp['high-school'].solution[0]
+      assert.ok(text.includes(fmt(a,3)+' m/s²'))
+      assert.ok(text.includes(fmt(Math.sqrt(16*a),3)+' m/s'))
+    }
+    for (const r of [1,2]) assert.ok(circle.middle.solution[0].includes(fmt(Math.PI*r/2,3)+' m/s'))
+    for (const t of [4,2]) {
+      assert.ok(circle['high-school'].solution[0].includes(fmt(8*Math.PI**2/t**2,3)+' m/s²'))
+    }
+  }
+})
+
+test('incline pivots on a stationary base at all thirteen angle settings', async () => {
+  const { default: Incline } = await vite.ssrLoadModule('/src/motion/Incline.svelte')
+  const point = (body,key) => {
+    const tag = body.match(new RegExp('<g [^>]*data-ramp-'+key+'[^>]*>'))?.[0]
+    assert.ok(tag,key)
+    return tag.match(/translate\(([^)]+)\)/)[1].split(' ').map(Number)
+  }
+  for (const [width,height] of [[594,550],[360,240],[460,205]]) {
+    let pivot, length
+    for (let angle=0; angle<=60; angle+=5) {
+      const props = {width,height,angle,progress:0,metres:8}
+      const { body } = render(Incline,{props})
+      const [x,y] = point(body,'pivot')
+      const [u,v] = point(body,'block')
+      pivot ??= [x,y]
+      length ??= x-u
+      assert.deepEqual([x,y],pivot)
+      assert.ok(length>0)
+      const radians = angle*Math.PI/180
+      assert.ok(Math.abs((x-u)-length*Math.cos(radians))<1e-8)
+      assert.ok(Math.abs((y-v)-length*Math.sin(radians))<1e-8)
+    }
   }
 })

@@ -19,6 +19,8 @@ export const experiments = [
   },
   { id: 'projectile', status: 'runnable', title: (locale: Locale) => motionText[locale].projectile },
   { id: 'spring', status: 'runnable', title: (locale: Locale) => motionText[locale].spring },
+  { id: 'ramp', status: 'runnable', title: (locale: Locale) => motionText[locale].ramp },
+  { id: 'circle', status: 'runnable', title: (locale: Locale) => motionText[locale].circle },
 ] as const
 
 export function runnable(id: string) {

@@ -590,5 +590,295 @@
       "extra": "Stelle etwa 1,490 s ein. Welches Vorzeichen hat die Geschwindigkeit jetzt?",
       "extraAnswer": "Beim zweiten Durchgang beträgt sie etwa +0,632 m/s. Die Energie bleibt gleich. Gerundete Werte können kleine Abweichungen ergeben."
     }
+  },
+  "ramp": {
+    "primary": {
+      "title": "Grundschule",
+      "question": "Auf welcher Rampe kommt der Klotz früher an?",
+      "intro": [
+        "Stell dir zwei gleich lange Rutschen vor. Eine ist steiler. Es gibt keine Reibung."
+      ],
+      "choices": [
+        {
+          "label": "Auf der Rampe mit 15°",
+          "feedback": "Auf der flacheren Rampe nimmt das Tempo langsamer zu."
+        },
+        {
+          "label": "Auf der Rampe mit 60°",
+          "feedback": "Achte auf die Zeit bei der steileren Rampe."
+        },
+        {
+          "label": "Gleichzeitig",
+          "feedback": "Die Wege sind gleich. Gilt das auch für das Tempo?"
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Wähle 8 m, den Reibungskoeffizienten 0 und den Winkel 15°.",
+        "Drücke „Start“. Lies die Zeit am Ende ab.",
+        "Wähle 60° und wiederhole den Versuch."
+      ],
+      "observe": "Welche Zeit ist kürzer?",
+      "solution": [
+        "Bei 15° dauert es etwa 2,51 s, bei 60° nur 1,37 s. Auf der steileren Rampe nimmt das Tempo schneller zu."
+      ],
+      "equations": [],
+      "extra": "Was passiert auf einer waagerechten Bahn?",
+      "extraAnswer": "Bei 0° bleibt der Klotz in Ruhe. Nichts schiebt ihn entlang der Bahn."
+    },
+    "middle": {
+      "title": "Mittelstufe",
+      "question": "Wie weit rutscht der Klotz auf einer 8 m langen Rampe in der halben Zeit?",
+      "intro": [
+        "Der Klotz startet aus der Ruhe. Die Neigung ist überall gleich."
+      ],
+      "choices": [
+        {
+          "label": "2 m",
+          "feedback": "Berechne auch die Strecke in der zweiten Hälfte."
+        },
+        {
+          "label": "4 m",
+          "feedback": "Das würde bei konstantem Tempo gelten. Schau auf das Diagramm."
+        },
+        {
+          "label": "6 m",
+          "feedback": "Könnten 6 m die verbleibende Strecke sein?"
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Wähle 30°, 8 m und μ = 0.",
+        "Wähle „Halbe Zeit“. Lies die „Strecke“ ab.",
+        "Schiebe den Zeitregler ans Ende. Bestimme den Weg in der zweiten Hälfte."
+      ],
+      "observe": "Warum sind die Wege in gleich langen Zeitabschnitten verschieden?",
+      "solution": [
+        "Der Klotz rutscht zuerst 2 m und dann 6 m. Weil er beschleunigt, ist sein mittleres Tempo in der zweiten Hälfte höher."
+      ],
+      "equations": [],
+      "extra": "Wie weit kommt er in der halben Zeit auf einer 12 m langen Rampe?",
+      "extraAnswer": "Er legt 3 m zurück. Es bleiben 9 m."
+    },
+    "high-school": {
+      "title": "Oberstufe",
+      "question": "Wie ändert sich das Endtempo bei stärkerer Reibung?",
+      "intro": [
+        "Der Klotz rutscht in beiden Versuchen. Länge und Winkel bleiben gleich."
+      ],
+      "choices": [
+        {
+          "label": "Es steigt",
+          "feedback": "Beachte die Richtung der Reibungskraft."
+        },
+        {
+          "label": "Es bleibt gleich",
+          "feedback": "Die Starthöhe ist gleich. Wird die gesamte Lageenergie zu Bewegungsenergie?"
+        },
+        {
+          "label": "Es sinkt",
+          "feedback": "Wird auch die Steigung des Tempodiagramms kleiner?"
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Wähle 30° und 8 m. Stelle bei μ = 0 die Endzeit ein.",
+        "Lies „Beschleunigung“ und Endtempo ab.",
+        "Wiederhole den Versuch mit μ = 0,2."
+      ],
+      "observe": "Welche Größe beschreibt die Steigung des Tempodiagramms?",
+      "solution": [
+        "Die Beschleunigung sinkt von 4,905 m/s² auf 3,206 m/s², das Endtempo von 8,859 m/s auf 7,162 m/s. Die Reibung verrichtet negative Arbeit. L ist die Rampenlänge."
+      ],
+      "equations": [
+        "a = g (sin θ − μ cos θ)",
+        "v² = 2aL"
+      ],
+      "extra": "Verkürze die reibungsfreie Rampe von 8 m auf 2 m. Wie groß ist das Endtempo?",
+      "extraAnswer": "Bei gleicher Beschleunigung ist das Endtempo proportional zur Wurzel der Länge. Es halbiert sich auf etwa 4,429 m/s."
+    },
+    "university": {
+      "title": "Hochschule",
+      "question": "Welcher Koeffizient verhindert bei 30° das Rutschen?",
+      "intro": [
+        "Der Klotz startet aus der Ruhe. Die Haftreibung passt sich bis zum Höchstwert μₛN an."
+      ],
+      "choices": [
+        {
+          "label": "0,5",
+          "feedback": "Der Sinus allein berücksichtigt die Normalkraft nicht."
+        },
+        {
+          "label": "0,6",
+          "feedback": "Vergleiche den Wert mit tan 30°."
+        },
+        {
+          "label": "Keiner",
+          "feedback": "Haftreibung kann die Hangabtriebskraft ausgleichen."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Wähle 30° und 8 m. Starte mit μ = 0,5.",
+        "Wähle μ = 0,6. Beobachte die Position vier Sekunden lang.",
+        "Erhöhe bei gleichem Koeffizienten den Winkel auf 35°."
+      ],
+      "observe": "Wann erreicht die Haftreibung ihren Grenzwert?",
+      "solution": [
+        "Wegen tan 30° ≈ 0,577 reicht 0,5 nicht aus. Bei 0,6 bleibt der Klotz in Ruhe. Die vier Sekunden sind nur die Beobachtungszeit. Im Modell sind Haft- und Gleitreibungskoeffizient gleich."
+      ],
+      "equations": [
+        "mg sin θ ≤ μₛ mg cos θ",
+        "μₛ ≥ tan θ"
+      ],
+      "extra": "Genügt μ = 0,6 bei 35°?",
+      "extraAnswer": "Nein. Wegen tan 35° ≈ 0,700 rutscht der Klotz."
+    }
+  },
+  "circle": {
+    "primary": {
+      "title": "Grundschule",
+      "question": "Wo ist die Kugel nach einer Vierteldrehung gegen den Uhrzeigersinn?",
+      "intro": [
+        "Stell dir ein Zifferblatt vor. Die Kugel startet bei der Drei."
+      ],
+      "choices": [
+        {
+          "label": "Links",
+          "feedback": "Bis zur Neun braucht sie eine halbe Runde."
+        },
+        {
+          "label": "Unten",
+          "feedback": "Im Uhrzeigersinn käme sie bei der Sechs an."
+        },
+        {
+          "label": "Oben",
+          "feedback": "Verfolge den Bogen zwischen Drei und Zwölf."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Wähle „Gegen den Uhrzeigersinn“.",
+        "Drücke „Vierteldrehung“. Wo ist die Kugel?",
+        "Kehre die Richtung um und wiederhole den Versuch."
+      ],
+      "observe": "Welche Zahlen erreicht die Kugel?",
+      "solution": [
+        "Gegen den Uhrzeigersinn erreicht sie die Zwölf, im Uhrzeigersinn die Sechs."
+      ],
+      "equations": [],
+      "extra": "Endet eine halbe Runde in beiden Richtungen am selben Ort?",
+      "extraAnswer": "Ja. Beide führen zur Neun."
+    },
+    "middle": {
+      "title": "Mittelstufe",
+      "question": "Wie ändert sich das Tempo auf einem größeren Kreis bei gleicher Periodendauer?",
+      "intro": [
+        "Eine Periode ist die Zeit für einen Umlauf. Beide Kugeln brauchen dafür vier Sekunden."
+      ],
+      "choices": [
+        {
+          "label": "Es sinkt",
+          "feedback": "Der größere Kreis hat einen längeren Umfang."
+        },
+        {
+          "label": "Es steigt",
+          "feedback": "In derselben Zeit wird mehr Weg zurückgelegt."
+        },
+        {
+          "label": "Es bleibt gleich",
+          "feedback": "Die Zeiten sind gleich. Vergleiche auch die Wege."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Stelle „Periode“ auf 4 s und den Radius auf 1 m.",
+        "Lies „Tempo“ ab und gehe eine Vierteldrehung weiter.",
+        "Wiederhole den Versuch mit 2 m Radius."
+      ],
+      "observe": "Wie lange dauerte die Vierteldrehung bei doppeltem Radius?",
+      "solution": [
+        "Beide dauern 1 s. Mit doppeltem Umfang steigt das Tempo von etwa 1,571 m/s auf 3,142 m/s."
+      ],
+      "equations": [],
+      "extra": "Behalte 2 m bei und wähle 2 s als Periode. Wie groß ist das Tempo?",
+      "extraAnswer": "Dieselbe Strecke dauert halb so lange. Das Tempo verdoppelt sich auf etwa 6,283 m/s."
+    },
+    "high-school": {
+      "title": "Oberstufe",
+      "question": "Wie wirkt sich die halbe Periodendauer auf die Zentripetalbeschleunigung aus?",
+      "intro": [
+        "Der Radius bleibt fest. Der grüne Pfeil v zeigt die Bewegungsrichtung. Der gelbe Pfeil a weist nach innen."
+      ],
+      "choices": [
+        {
+          "label": "Sie vervierfacht sich",
+          "feedback": "Prüfe, ob sie mit dem Quadrat des Tempos wächst."
+        },
+        {
+          "label": "Sie verdoppelt sich",
+          "feedback": "Das Tempo ist die Größe, die sich verdoppelt."
+        },
+        {
+          "label": "Sie verschwindet",
+          "feedback": "Auch bei konstantem Tempo ändert sich die Richtung der Geschwindigkeit."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Wähle 2 m Radius und 4 s Periodendauer.",
+        "Lies „Zentripetalbeschleunigung“ ab. Betrachte die Pfeile nach einer Vierteldrehung.",
+        "Wähle 2 s und bilde den Quotienten der Beschleunigungen."
+      ],
+      "observe": "Ändert sich der Winkel zwischen den Pfeilen?",
+      "solution": [
+        "Die Beschleunigung steigt von 4,935 m/s² auf 19,739 m/s². Die Geschwindigkeit verläuft tangential, die Beschleunigung radial nach innen. Beide stehen senkrecht aufeinander. Die Pfeile haben verschiedene Maßstäbe."
+      ],
+      "equations": [
+        "v = 2πR/T",
+        "a = v²/R = 4π²R/T²"
+      ],
+      "extra": "Kehre nur den Drehsinn um. Ändert sich der Betrag der Beschleunigung?",
+      "extraAnswer": "Nein. Am selben Ort kehrt sich die Geschwindigkeit um. Die Beschleunigung zeigt weiter zur Mitte."
+    },
+    "university": {
+      "title": "Hochschule",
+      "question": "Wie verändert eine Umkehr des Drehsinns die Ortsdiagramme?",
+      "intro": [
+        "Blick von oben, Start bei (R, 0). Die positive x-Richtung zeigt nach rechts, die positive y-Richtung nach oben."
+      ],
+      "choices": [
+        {
+          "label": "Beide wechseln das Vorzeichen",
+          "feedback": "Beide x-Werte sind am Anfang positiv."
+        },
+        {
+          "label": "Nur y wechselt das Vorzeichen",
+          "feedback": "Nutze die ungerade Symmetrie des Sinus und die gerade des Kosinus."
+        },
+        {
+          "label": "Nur x wechselt das Vorzeichen",
+          "feedback": "Vergleiche die y-Werte nach einer Vierteldrehung."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Wähle 2 m und 4 s. Gehe eine Vierteldrehung gegen den Uhrzeigersinn weiter.",
+        "Wiederhole die Messung im Uhrzeigersinn.",
+        "Vergleiche die Diagramme bei 0,5 s und 1 s."
+      ],
+      "observe": "Genügt die horizontale Position, um den Drehsinn zu erkennen?",
+      "solution": [
+        "Bei der Umkehr wechselt ω das Vorzeichen. x bleibt gleich. Nach 1 s beträgt y einmal +2 m und einmal −2 m. Das x-Diagramm allein verrät den Drehsinn nicht."
+      ],
+      "equations": [
+        "x = R cos(ωt)",
+        "y = R sin(ωt)",
+        "ω = ±2π/T",
+        "x² + y² = R²"
+      ],
+      "extra": "Wie groß ist x² + y² nach 0,5 s in beiden Fällen?",
+      "extraAnswer": "4 m². Das Vorzeichen einer Komponente ändert die Quadratsumme nicht."
+    }
   }
 }

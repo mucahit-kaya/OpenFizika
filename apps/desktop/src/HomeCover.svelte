@@ -1,5 +1,7 @@
 <script lang="ts">
   import Mars from './landscapes/Mars.svelte'
+  import Incline from './motion/Incline.svelte'
+  import Orbit from './motion/Orbit.svelte'
   import Track from './motion/Track.svelte'
   import Earth from './landscapes/Earth.svelte'
   import Moon from './landscapes/Moon.svelte'
@@ -47,6 +49,10 @@
       <circle {r} fill={'url(#'+id+'-blue)'} stroke="white" stroke-width={compact?5:3.5}/>
       <ellipse cx={-.3*r} cy={-.39*r} rx={.19*r} ry={.125*r} fill="#fff" opacity=".66" transform="rotate(-25)"/>
     </g>
+  {:else if kind === 'ramp'}
+    <Incline width={640} height={H} angle={24} progress={.38} cover/>
+  {:else if kind === 'circle'}
+    <Orbit width={640} height={H} x={2} y={1.5} radius={2.5} vx={-1.5} vy={2} cover/>
   {:else if kind === 'projectile'}
     <Mars width={640} height={H}/>
     <g transform={'translate(0 '+(H-324)/2+')'}>

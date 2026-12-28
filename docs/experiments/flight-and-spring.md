@@ -36,12 +36,12 @@ roundoff at zero and the relative term covers hundreds of metres on the
 Moon. Check signs independently of energy. Validate native trajectories
 against constant acceleration and harmonic motion from the initial data.
 
-The browser table uses 512 intervals per flight or per two spring periods.
-The spring preview repeats the same trace five times. For a twice
+The browser table uses 512 intervals per flight and 256 per spring
+cycle. For a twice
 differentiable trace the linear interpolation error is bounded by the
 maximum absolute second derivative times the squared time step divided
 by eight. For the highest shot this gives under 0.0011 m in y. For the
-spring, the largest factor is (4π/512)²/8 times the amplitude or peak
+spring, the largest factor is (2π/256)²/8 times the amplitude or peak
 speed, below 0.000031 m and 0.00028 m/s respectively including table
 rounding. The desktop samples C++ directly and uses 256 intervals per
 flight or 128 per spring period for drawing the plots. The projectile scene keeps the same metres

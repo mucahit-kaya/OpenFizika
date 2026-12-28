@@ -33,6 +33,7 @@ pub mod ffi {
         y_m: f64,
         vx_m_s: f64,
         vy_m_s: f64,
+        acceleration_m_s2: f64,
     }
 
     // Only owned values cross the bridge. CXX translates C++ exceptions into errors.
@@ -50,6 +51,14 @@ pub mod ffi {
 
         fn launch(speed: f64, angle: f64, gravity: f64, time_s: f64) -> Result<MotionSample>;
         fn oscillate(mass: f64, k: f64, amplitude: f64, time_s: f64) -> Result<MotionSample>;
+
+        fn slide(length: f64, angle: f64, friction: f64, time_s: f64) -> Result<MotionSample>;
+        fn rotate_mass(
+            radius: f64,
+            period: f64,
+            clockwise: bool,
+            time_s: f64,
+        ) -> Result<MotionSample>;
 
         fn impact_time_s(model: Model) -> Result<f64>;
         fn sample(model: Model, time_s: f64) -> Result<Sample>;

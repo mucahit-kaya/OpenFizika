@@ -6,6 +6,16 @@ use std::time::Instant;
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
 pub enum Spec {
+    Ramp {
+        length: u8,
+        angle: u8,
+        tenths: u8,
+    },
+    Circle {
+        radius_cm: u16,
+        period_ms: u16,
+        clockwise: bool,
+    },
     Projectile {
         speed: u8,
         angle: u8,
@@ -21,6 +31,23 @@ pub enum Spec {
 impl Spec {
     fn sample(self, t: f64) -> Result<MotionSample, String> {
         match self {
+            Self::Ramp {
+                length,
+                angle,
+                tenths,
+            } if angle % 5 == 0 => {
+                ffi::slide(length.into(), angle.into(), f64::from(tenths) / 10.0, t)
+            }
+            Self::Circle {
+                radius_cm,
+                period_ms,
+                clockwise,
+            } if radius_cm % 50 == 0 && period_ms % 500 == 0 => ffi::rotate_mass(
+                f64::from(radius_cm) / 100.0,
+                f64::from(period_ms) / 1000.0,
+                clockwise,
+                t,
+            ),
             Self::Projectile {
                 speed,
                 angle,
@@ -81,7 +108,7 @@ impl Motion {
             contact: false,
         };
         let intervals = match spec {
-            Spec::Projectile { .. } => 256,
+            Spec::Projectile { .. } | Spec::Ramp { .. } | Spec::Circle { .. } => 256,
             Spec::Spring { .. } => 10 * 128, // 128 plot intervals per oscillation
         };
         let trajectory = (0..=intervals)
@@ -155,9 +182,12 @@ impl Motion {
                     0.0
                 };
                 let time = (next.sample.time_s + dt + step).min(end);
-                next.contact = matches!(self.spec, Spec::Projectile { .. })
-                    && next.sample.time_s < end
-                    && time == end;
+                let has_finish = match self.spec {
+                    Spec::Projectile { .. } => true,
+                    Spec::Ramp { .. } => next.sample.acceleration_m_s2 > 0.0,
+                    _ => false,
+                };
+                next.contact = has_finish && next.sample.time_s < end && time == end;
                 time
             }
         };
@@ -185,6 +215,40 @@ mod tests {
         stiffness: 10,
         cm: 20,
     };
+
+    #[test]
+    fn resting_blocks_and_circular_motion_never_report_arrival() {
+        let now = Instant::now();
+        for tenths in [0, 6] {
+            let spec = Spec::Ramp {
+                length: 8,
+                angle: 30,
+                tenths,
+            };
+            let (mut run, data) = Motion::open(1, spec).unwrap();
+            let first = run.apply(data.frame.version, Action::Play, now).unwrap();
+            let later = now + Duration::from_secs(8);
+            let stop = run.apply(first.version, Action::Tick, later).unwrap();
+            assert_eq!(stop.contact, tenths == 0);
+            assert!(!stop.playing);
+            assert!(
+                !run.apply(stop.version, Action::Step, later)
+                    .unwrap()
+                    .contact
+            );
+        }
+        let spec = Spec::Circle {
+            radius_cm: 200,
+            period_ms: 4000,
+            clockwise: true,
+        };
+        let (mut run, data) = Motion::open(2, spec).unwrap();
+        assert_eq!(data.trajectory[32].y_m, -2.0);
+        let first = run.apply(data.frame.version, Action::Play, now).unwrap();
+        let later = now + Duration::from_secs(8);
+        let stop = run.apply(first.version, Action::Tick, later).unwrap();
+        assert!(!stop.contact && !stop.playing);
+    }
 
     #[test]
     fn projectile_has_one_landing_per_playback() {
@@ -233,8 +297,8 @@ mod tests {
         let run = lab.motion().unwrap();
         assert!(run.apply(ball.frame.version, Action::Play, now).is_err());
         assert!(run.apply(v, Action::Rate { rate: 3.0 }, now).is_err());
-        let period = block.frame.sample.duration_s / 10.0;
-        let time_s = period / 4.0;
+        assert_eq!(block.trajectory.len(), 1281);
+        let time_s = block.frame.sample.duration_s / 40.0;
         let hit = run.apply(v, Action::Seek { time_s }, now).unwrap();
         assert!(hit.sample.vx_m_s < 0.0 && !hit.contact && hit.sample.x_m == 0.0);
         for cm in [0, 6, 45] {

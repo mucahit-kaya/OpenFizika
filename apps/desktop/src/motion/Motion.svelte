@@ -23,7 +23,11 @@
   const { text, format, formatTime, formatHeight, tickLabel } = $derived(messages[locale])
   const t = $derived(motionText[locale])
   const flight = $derived(kind === 'projectile')
-  const note = $derived(flight ? t.fallNote : t.note)
+  const incline = $derived(kind === 'ramp')
+  const orbit = $derived(kind === 'circle')
+  const note = $derived({projectile:t.fallNote, spring:t.note, ramp:t.rampNote, circle:t.circleNote}[kind])
+  const jumpLabel = $derived({projectile:t.apex, spring:t.crossing, ramp:t.half, circle:t.quarter}[kind])
+  const jumpDivisor = $derived({projectile:2, spring:4*springCycles, ramp:2, circle:8}[kind])
   const spec = $derived(player.spec)
   const data = $derived(player.data)
   const frame = $derived(player.frame)
@@ -32,19 +36,24 @@
   const period = $derived(end / springCycles)
   const time = $derived(sample?.time_s ?? 0)
   const mode = $derived(frame?.playing ? 'pause' : time >= end ? 'replay' : 'play')
-  const first = $derived(flight ? text.height : t.position)
-  const second = $derived(flight ? t.vertical : t.velocity)
+  const first = $derived({projectile:text.height,spring:t.position,ramp:t.distance,circle:t.x}[kind])
+  const second = $derived({projectile:t.vertical,spring:t.velocity,ramp:text.speed,circle:t.y}[kind])
+  const secondUnit = $derived(orbit ? 'm' : 'm/s')
+  const ordinate = $derived(orbit ? 'y_m' : flight ? 'vy_m_s' : 'vx_m_s')
   const pos = $derived(flight ? formatHeight(sample?.y_m ?? 0) : formatTime(sample?.x_m ?? 0))
-  const velocity = $derived(formatTime((flight ? sample?.vy_m_s : sample?.vx_m_s) ?? 0))
+  const secondReading = $derived(formatTime(sample?.[ordinate] ?? 0))
   const series = $derived(data?.trajectory ?? [])
   const positions = $derived(series.map(s => ({time_s:s.time_s,value:flight ? s.y_m : s.x_m})))
-  const velocities = $derived(series.map(s => ({time_s:s.time_s,value:flight ? s.vy_m_s : s.vx_m_s})))
-  const extent = $derived(Math.max(...positions.map(p => p.value)) * 1.02)
-  const limit = $derived(Math.max(...velocities.map(p => Math.abs(p.value))) * 1.02)
-  const reading = $derived(formatTime(time)+' s, '+first+' '+pos+' m, '+second+' '+velocity+' m/s')
-  const location = $derived(flight ? 'x = '+format(sample?.x_m ?? 0)+' m' : t.equilibrium)
-  const view = $state({ path:true, landscape:true, marks:true })
-  const toggles = $derived(flight ? ['path','marks','landscape'] as const : ['marks'] as const)
+  const secondSeries = $derived(series.map(s => ({time_s:s.time_s,value:s[ordinate]})))
+  const extent = $derived(Math.max(...positions.map(p => p.value)) * 1.02 || 1)
+  const limit = $derived(Math.max(...secondSeries.map(p => Math.abs(p.value))) * 1.02 || 1)
+  const reading = $derived(formatTime(time)+' s, '+first+' '+pos+' m, '+second+' '+secondReading+' '+secondUnit)
+  const location = $derived(flight ? 'x = '+format(sample?.x_m ?? 0)+' m'
+    : incline ? t.incline+' '+(spec.kind === 'ramp' ? spec.angle : 0)+'°'
+    : orbit && spec.kind === 'circle' ? (spec.clockwise ? t.cw : t.ccw) : t.equilibrium)
+  const view = $state({ path:true, landscape:true, marks:true, arrows:true })
+  const toggles = $derived(flight ? ['path','marks','landscape'] as const
+    : orbit ? ['arrows','marks'] as const : ['marks'] as const)
   let guideOpen = $state(false)
   let trigger: HTMLButtonElement
   let activity = $state<Level>('primary')
@@ -53,6 +62,15 @@
   $effect(() => { if (suspended) player.pause() })
 
   function fields(s: Spec) {
+    if (s.kind === 'ramp') return [
+      {label:t.incline,min:0,max:12,value:s.angle/5,reading:s.angle+'°',update:(i:number) => ({...s,angle:i*5})},
+      {label:t.length,min:2,max:12,value:s.length,reading:s.length+' m',update:(i:number) => ({...s,length:i})},
+      {label:t.friction,min:0,max:6,value:s.tenths,reading:'μ = '+tickLabel(s.tenths/10),update:(i:number) => ({...s,tenths:i})},
+    ]
+    if (s.kind === 'circle') return [
+      {label:t.radius,min:1,max:6,value:s.radius_cm/50,reading:tickLabel(s.radius_cm/100)+' m',update:(i:number) => ({...s,radius_cm:i*50})},
+      {label:t.period,min:2,max:12,value:s.period_ms/500,reading:tickLabel(s.period_ms/1000)+' s',update:(i:number) => ({...s,period_ms:i*500})},
+    ]
     return s.kind === 'projectile' ? [
       {label:t.speed, min:1, max:6, value:s.speed/5, reading:s.speed+' m/s', update:(i:number) => ({...s,speed:i*5})},
       {label:t.angle, min:3, max:15, value:s.angle/5, reading:s.angle+'°', update:(i:number) => ({...s,angle:i*5})},
@@ -85,6 +103,15 @@
   {#if s.kind === 'projectile'}
     <Places {locale} location={s.location} gravity={gravity[s.location]}
       select={location => { if (s.location !== location) void player.configure({...s,location}) }}/>
+  {:else if s.kind === 'circle'}
+    <div class="directions" role="group" aria-label={t.sense}>
+      {#each [false,true] as clockwise}
+        <button aria-pressed={s.clockwise === clockwise}
+          onclick={() => { if (s.clockwise !== clockwise) void player.configure({...s,clockwise}) }}>
+          <span aria-hidden="true">{clockwise ? '↻' : '↺'}</span>{clockwise ? t.cw : t.ccw}
+        </button>
+      {/each}
+    </div>
   {/if}
 {/snippet}
 
@@ -94,10 +121,16 @@
       {#if flight}
         <div><dt>{t.range}</dt><dd>{format(series.at(-1)!.x_m)} m</dd></div>
         <div><dt>{t.horizontal}</dt><dd>{format(sample.vx_m_s)} m/s</dd></div>
+      {:else if incline}
+        <div><dt>{t.acceleration}</dt><dd>{formatTime(sample.acceleration_m_s2)} m/s²</dd></div>
+      {:else if orbit}
+        <div><dt>{text.speed}</dt><dd>{formatTime(Math.abs(series[0].vy_m_s))} m/s</dd></div>
+        <div><dt>{t.center}</dt><dd>{formatTime(sample.acceleration_m_s2)} m/s²</dd></div>
       {:else}
         <div><dt>{t.period}</dt><dd>{formatTime(period)} s</dd></div>
       {/if}
     </dl>
+    {#if incline && sample.acceleration_m_s2 === 0}<p class="motion-note" role="status">{t.rest}</p>{/if}
   {/if}
 {/snippet}
 
@@ -110,8 +143,8 @@
       step={{run:() => player.send({type:'step'}), disabled:time >= end, label:text.step, caption:'+'+tickLabel(.1)+' s'}}
       timeline={{ start:0,end,time,valueText:reading,pause:player.pause,seek:player.seek,
         seekBy:delta => player.seek(Math.max(0,Math.min(end,time+delta))) }}>
-      <button class="halfway" disabled={player.pending} onclick={() => player.seek(flight ? end / 2 : period / 4)}>
-        <Timer />{flight ? t.apex : t.crossing}
+      <button class="halfway" disabled={player.pending} onclick={() => player.seek(end/jumpDivisor)}>
+        <Timer />{jumpLabel}
       </button>
     </PlaybackBar>
   {/if}
@@ -120,12 +153,12 @@
 {#snippet plots()}
   {#if sample}
     <ScientificPlot series={positions} current={{time_s:time,value:flight ? sample.y_m : sample.x_m}}
-      timeDomain={[0,end]} valueDomain={[flight ? 0 : -extent,extent]} label={first}
+      timeDomain={[0,end]} valueDomain={[flight || incline ? 0 : -extent,extent]} label={first}
       timeLabel={text.time} unit="m" tone="height" formatValue={flight ? formatHeight : formatTime}
       {formatTime} {tickLabel}/>
-    <ScientificPlot series={velocities} current={{time_s:time,value:flight ? sample.vy_m_s : sample.vx_m_s}}
-      timeDomain={[0,end]} valueDomain={[-limit,limit]} label={second}
-      timeLabel={text.time} unit="m/s" tone="speed" formatValue={formatTime} {formatTime} {tickLabel}/>
+    <ScientificPlot series={secondSeries} current={{time_s:time,value:sample[ordinate]}}
+      timeDomain={[0,end]} valueDomain={[incline ? 0 : -limit,limit]} label={second}
+      timeLabel={text.time} unit={secondUnit} tone="speed" formatValue={formatTime} {formatTime} {tickLabel}/>
   {/if}
 {/snippet}
 
@@ -163,7 +196,7 @@
           <dl class="compact">
             <div><dt>{text.time}</dt><dd>{formatTime(time)} s</dd></div>
             <div><dt>{first}</dt><dd class="height">{pos} m</dd></div>
-            <div><dt>{second}</dt><dd class="speed">{velocity} m/s</dd></div>
+            <div><dt>{second}</dt><dd class="speed">{secondReading} {secondUnit}</dd></div>
           </dl>
           {@render scene()}
         </section>
@@ -183,7 +216,7 @@
         <p class="motion-note">{note} {player.preview ? ui[locale].browser : ''}</p>
       </div>
     {/if}
-    <span class="motion-status" role="status">{frame.contact ? text.contact : ''}</span>
+    <span class="motion-status" role="status">{frame.contact ? (incline ? t.finish : text.contact) : ''}</span>
   {:else}
     <p role="status">{text.loading}</p>
   {/if}
@@ -213,6 +246,10 @@
 {/if}
 
 <style>
+  .directions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .directions button { flex: 1 1 98px; font-size: .88em; padding-inline: 5px; gap: 4px; white-space: normal; }
+  .directions span { font-size: 1.44em; line-height: 1; }
+  .facts dt { overflow-wrap: anywhere; }
   .motion-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .motion-note { font-size: .88em; line-height: 1.45; color: var(--of-secondary); margin-top: 10px; }
   .ac-inputs { margin-bottom: 10px; }

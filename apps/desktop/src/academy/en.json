@@ -590,5 +590,295 @@
       "extra": "Seek to about 1.490 s. What is the sign now?",
       "extraAnswer": "Velocity is about +0.632 m/s at the second crossing. Energy is unchanged. Rounded readings can give a small difference."
     }
+  },
+  "ramp": {
+    "primary": {
+      "title": "Primary",
+      "question": "Which ramp will the block finish first?",
+      "intro": [
+        "Imagine two slides of the same length. One is steeper. There is no friction."
+      ],
+      "choices": [
+        {
+          "label": "The 15° ramp",
+          "feedback": "On the gentler slope the block gains speed more slowly."
+        },
+        {
+          "label": "The 60° ramp",
+          "feedback": "Look at the time on the steeper ramp."
+        },
+        {
+          "label": "Both together",
+          "feedback": "The distances match. Do the speeds match too?"
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Choose 8 m, a friction coefficient of 0 and an angle of 15°.",
+        "Press “Play”. Read the clock at the finish.",
+        "Change the angle to 60° and repeat."
+      ],
+      "observe": "Compare the two times. Which number is smaller?",
+      "solution": [
+        "The block takes about 2.51 s at 15° and 1.37 s at 60°. It gains speed faster on the steeper ramp."
+      ],
+      "equations": [],
+      "extra": "Will it move by itself on a flat track?",
+      "extraAnswer": "At 0° it stays still. Nothing pushes it along the track."
+    },
+    "middle": {
+      "title": "Middle school",
+      "question": "How far does the block travel in half the time on an 8 m ramp?",
+      "intro": [
+        "The block starts from rest on a straight ramp."
+      ],
+      "choices": [
+        {
+          "label": "2 m",
+          "feedback": "Calculate the distance covered in the second half too."
+        },
+        {
+          "label": "4 m",
+          "feedback": "That would work at constant speed. Look at the speed graph."
+        },
+        {
+          "label": "6 m",
+          "feedback": "Could 6 m be the remaining distance?"
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Set 30°, 8 m and μ = 0.",
+        "Choose “Halfway in time”. Read “Distance”.",
+        "Move the slider to the end. Find the distance covered in the second half."
+      ],
+      "observe": "Why are the distances different for equal times?",
+      "solution": [
+        "The block travels 2 m and then 6 m. As it accelerates, its average speed is greater in the second half."
+      ],
+      "equations": [],
+      "extra": "How far does it travel in half the time on a 12 m ramp?",
+      "extraAnswer": "It travels 3 m and has 9 m left."
+    },
+    "high-school": {
+      "title": "High school",
+      "question": "How does more friction change the final speed?",
+      "intro": [
+        "The block slides in both trials. The ramp length and angle stay fixed."
+      ],
+      "choices": [
+        {
+          "label": "It increases",
+          "feedback": "Consider the direction of friction."
+        },
+        {
+          "label": "No change",
+          "feedback": "The starting height is the same. Does all the potential energy become kinetic energy?"
+        },
+        {
+          "label": "It decreases",
+          "feedback": "Does the speed graph become less steep too?"
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Choose 30° and 8 m. Seek to the end at μ = 0.",
+        "Read “Acceleration” and the final speed.",
+        "Set μ = 0.2 and repeat."
+      ],
+      "observe": "What does the slope of the speed graph measure?",
+      "solution": [
+        "Acceleration drops from 4.905 m/s² to 3.206 m/s² and final speed from 8.859 m/s to 7.162 m/s. Friction does negative work. L is the ramp length."
+      ],
+      "equations": [
+        "a = g (sin θ − μ cos θ)",
+        "v² = 2aL"
+      ],
+      "extra": "With no friction, shorten the ramp from 8 m to 2 m. What is the new final speed?",
+      "extraAnswer": "At fixed acceleration the final speed scales with the square root of length. It halves to about 4.429 m/s."
+    },
+    "university": {
+      "title": "University",
+      "question": "Which coefficient prevents sliding at 30°?",
+      "intro": [
+        "Release the block from rest. Static friction adjusts up to a maximum of μₛN."
+      ],
+      "choices": [
+        {
+          "label": "0.5",
+          "feedback": "The sine alone misses the normal force."
+        },
+        {
+          "label": "0.6",
+          "feedback": "Compare this value with tan 30°."
+        },
+        {
+          "label": "Neither",
+          "feedback": "Static friction can balance a nonzero downslope force."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Set 30° and 8 m. Play at μ = 0.5.",
+        "Choose μ = 0.6. Watch the position for four seconds.",
+        "Keep the coefficient and change the angle to 35°."
+      ],
+      "observe": "When does static friction reach its limit?",
+      "solution": [
+        "Since tan 30° ≈ 0.577, 0.5 is insufficient. At 0.6 the block stays still. Four seconds is only the observation window. The model uses equal static and kinetic coefficients."
+      ],
+      "equations": [
+        "mg sin θ ≤ μₛ mg cos θ",
+        "μₛ ≥ tan θ"
+      ],
+      "extra": "Is μ = 0.6 sufficient at 35°?",
+      "extraAnswer": "No. Since tan 35° ≈ 0.700, the block slides."
+    }
+  },
+  "circle": {
+    "primary": {
+      "title": "Primary",
+      "question": "Where will the ball be after a quarter turn counterclockwise?",
+      "intro": [
+        "Picture a clock face. The ball starts at three o’clock."
+      ],
+      "choices": [
+        {
+          "label": "On the left",
+          "feedback": "It takes half a turn to reach nine."
+        },
+        {
+          "label": "At the bottom",
+          "feedback": "Clockwise motion would take it to six."
+        },
+        {
+          "label": "At the top",
+          "feedback": "Trace the arc between three and twelve."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Select “Counterclockwise”.",
+        "Press “Quarter turn”. Where is the ball?",
+        "Reverse the direction and try again."
+      ],
+      "observe": "Which clock numbers did the ball reach?",
+      "solution": [
+        "It reaches twelve counterclockwise and six clockwise."
+      ],
+      "equations": [],
+      "extra": "Do both directions reach the same spot after half a turn?",
+      "extraAnswer": "Yes. Both reach nine o’clock."
+    },
+    "middle": {
+      "title": "Middle school",
+      "question": "How does speed change on a larger circle with the same period?",
+      "intro": [
+        "The period is the time for one turn. Both balls complete one turn in four seconds."
+      ],
+      "choices": [
+        {
+          "label": "It decreases",
+          "feedback": "The larger circle has a longer circumference."
+        },
+        {
+          "label": "It increases",
+          "feedback": "More distance is covered in the same time."
+        },
+        {
+          "label": "It stays the same",
+          "feedback": "The times match. Compare the distances too."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Set “Period” to 4 s and radius to 1 m.",
+        "Read “Speed” and advance a quarter turn.",
+        "Repeat with a radius of 2 m."
+      ],
+      "observe": "How long did the quarter turn take when the radius doubled?",
+      "solution": [
+        "Both take 1 s. Doubling the circumference raises speed from about 1.571 m/s to 3.142 m/s."
+      ],
+      "equations": [],
+      "extra": "Keep 2 m and set the period to 2 s. What is the speed?",
+      "extraAnswer": "The same distance takes half as long. Speed doubles to about 6.283 m/s."
+    },
+    "high-school": {
+      "title": "High school",
+      "question": "How does halving the period affect centripetal acceleration?",
+      "intro": [
+        "Keep radius fixed. Green v shows the direction of motion and yellow a points inward."
+      ],
+      "choices": [
+        {
+          "label": "It quadruples",
+          "feedback": "Test whether acceleration scales with speed squared."
+        },
+        {
+          "label": "It doubles",
+          "feedback": "Speed is the quantity that doubles."
+        },
+        {
+          "label": "It vanishes",
+          "feedback": "At constant speed the direction of velocity still changes."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Choose a radius of 2 m and a period of 4 s.",
+        "Read “Centripetal acceleration”. Inspect the arrows after a quarter turn.",
+        "Set the period to 2 s. Compare the accelerations by division."
+      ],
+      "observe": "Does the angle between the arrows change?",
+      "solution": [
+        "Acceleration rises from 4.935 m/s² to 19.739 m/s². Velocity is tangent to the circle and acceleration points inward. They are perpendicular. The arrows show directions with separate scales."
+      ],
+      "equations": [
+        "v = 2πR/T",
+        "a = v²/R = 4π²R/T²"
+      ],
+      "extra": "Reverse only the direction. Does acceleration change in magnitude?",
+      "extraAnswer": "No. At the same point velocity reverses and acceleration still points inward."
+    },
+    "university": {
+      "title": "University",
+      "question": "What does reversing rotation do to the position graphs?",
+      "intro": [
+        "Start at (R, 0) viewed from above. Right is positive x and up is positive y."
+      ],
+      "choices": [
+        {
+          "label": "Both change sign",
+          "feedback": "Both initial x values are positive."
+        },
+        {
+          "label": "Only y changes sign",
+          "feedback": "Use the odd symmetry of sine and even symmetry of cosine."
+        },
+        {
+          "label": "Only x changes sign",
+          "feedback": "Compare y after a quarter turn."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Select 2 m and 4 s. Advance a quarter turn counterclockwise.",
+        "Repeat clockwise.",
+        "Compare both graphs at 0.5 s and 1 s."
+      ],
+      "observe": "Can the horizontal position alone reveal the direction?",
+      "solution": [
+        "Reversal changes the sign of ω. The x values agree. After 1 s the y values are +2 m and −2 m respectively. The x graph alone cannot distinguish the two motions."
+      ],
+      "equations": [
+        "x = R cos(ωt)",
+        "y = R sin(ωt)",
+        "ω = ±2π/T",
+        "x² + y² = R²"
+      ],
+      "extra": "What is x² + y² at 0.5 s for each direction?",
+      "extraAnswer": "4 m². Reversing the sign of one component leaves the sum of squares unchanged."
+    }
   }
 }

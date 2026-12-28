@@ -1,6 +1,6 @@
 import unittest
 
-from validate_motion import cases, check, reference, tables, N
+from validate_motion import cases, check, reference, tables
 
 
 class MotionTest(unittest.TestCase):
@@ -15,12 +15,19 @@ class MotionTest(unittest.TestCase):
             model = data[kind]
             end, *factors = model["scales"][key]
             # Half-grid: maximum interpolation error for a parabola.
-            total = N * (5 if kind == "spring" else 1)
-            for i in (0, 63, 117, 128, 255, 305, 490, 511, total-65, total-1):
-                p = (i+.5)/N
-                index = i % N
-                a, b = model["trace"][index:index+2]
+            intervals = len(model["trace"]) - 1
+            for i in (0, 63, 117, 128, 255, 305, 490, 511, intervals-65, intervals-1):
+                p = (i+.5)/intervals
+                a, b = model["trace"][i:i+2]
                 actual = [(x+y)*s/2 for x, y, s in zip(a, b, factors, strict=True)]
                 target = reference(kind, params, scale, p*end)[2:]
-                check(actual[:2], target[:2], .0011 if kind == "projectile" else .000031)
-                check(actual[2:], target[2:], .00028)
+                limits = {
+                    "projectile": (.0011, 1e-8, 1e-8),
+                    "spring": (.000031, .00028, .0025),
+                    "ramp": (.000012, 1e-8, 1e-8),
+                    "circle": (.00023, .00143, 1e-8),
+                }
+                dx, dv, da = limits[kind]
+                check(actual[:2], target[:2], dx)
+                check(actual[2:4], target[2:4], dv)
+                check(actual[4:], target[4:], da)

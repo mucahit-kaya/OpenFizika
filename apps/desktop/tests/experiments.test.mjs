@@ -5,7 +5,7 @@ import { gravity, locations } from '../build/tests/locations.js'
 import { pendulumParameters, pendulumDefaults, lengthControl, angleControl, validPendulumSample } from '../build/tests/pendulum.js'
 import { scale } from '../build/tests/plot.js'
 
-test('four localized experiments are launchable and unknown IDs stay inert', () => {
+test('six localized experiments are launchable and unknown IDs stay inert', () => {
   const locales = ['tr', 'en', 'de']
   assert.deepEqual(locales.map(runnable('free-fall').title), ['Serbest düşüş', 'Free fall', 'Freier Fall'])
   const swing = runnable('simple-pendulum')
@@ -15,6 +15,8 @@ test('four localized experiments are launchable and unknown IDs stay inert', () 
   assert.deepEqual(swing.defaults, pendulumDefaults)
   assert.deepEqual(locales.map(runnable('projectile').title), ['Eğik atış', 'Projectile motion', 'Schräger Wurf'])
   assert.deepEqual(locales.map(runnable('spring').title), ['Yaylı sarkaç', 'Mass–spring system', 'Federpendel'])
+  assert.deepEqual(locales.map(runnable('ramp').title), ['Eğik düzlem', 'Inclined plane', 'Schiefe Ebene'])
+  assert.deepEqual(locales.map(runnable('circle').title), ['Düzgün çembersel hareket', 'Uniform circular motion', 'Gleichförmige Kreisbewegung'])
   for (const id of ['other', 'constructor', '']) assert.equal(runnable(id), undefined)
 })
 

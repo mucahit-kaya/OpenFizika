@@ -65,7 +65,7 @@ export function createMotion(kind: Kind) {
         : previewFrame(data.trajectory, frame, action, (now-last)/1000, kind)
       if (token !== epoch) return
       last = now
-      frame = checkFrame(next,frame.sample.duration_s,frame,action)
+      frame = checkFrame(next,frame.sample.duration_s,kind,frame,action)
       busy = false
       if (queue.length) void drain()
       else if (frame.playing) raf = requestAnimationFrame(() => send({type:'tick'}))

@@ -42,8 +42,13 @@ int main() {
     const double period = std::acos(-1.0) / 2;
     near(s.duration_s, 10 * period);
     near(s.vx_m_s, 0);
+    near(s.acceleration_m_s2, 3.2);
+    near(horizontal_spring(1, 16, 0.2, s.duration_s / 40).vx_m_s, -0.8);
     for (int cycle = 0; cycle < 10; ++cycle) {
-        const auto crossing = horizontal_spring(1, 16, 0.2, (cycle + 0.25) * period);
+        const double time = (cycle + 0.25) * period;
+        const auto crossing = horizontal_spring(1, 16, 0.2, time);
+        near(crossing.time_s, time);
+        near(crossing.acceleration_m_s2, 0);
         near(crossing.x_m, 0);
         near(crossing.vx_m_s, -0.8);
         near(horizontal_spring(1, 16, 0.2, (cycle + 0.5) * period).x_m, -0.2);
@@ -58,7 +63,37 @@ int main() {
         const auto p = horizontal_spring(1, 16, 0.2, i * s.duration_s / 160);
         near(p.vx_m_s * p.vx_m_s + 16 * p.x_m * p.x_m, 0.64);
     }
+    const auto slide = ramp(8, 30, 0, 50);
+    near(slide.acceleration_m_s2, 4.905);
+    near(slide.x_m, 8);
+    near(slide.vx_m_s, std::sqrt(2 * 9.81 * 4));
+    near(ramp(8, 30, 0, slide.duration_s / 2).x_m, 2);
+    near(ramp(8, 0, 0, 100).x_m, 0);
+    near(ramp(8, 30, 1 / std::sqrt(3.0), 2).x_m, 0);
+    near(ramp(8, 30, 0.6, 8).time_s, 4);
+    for (double t : {0.0, 0.27, 0.81, 1.0, 3.2, 7.999, 9.0}) {
+        const auto q = circle(2, 4, false, t);
+        const auto rev = circle(2, 4, true, t);
+        const double pi = std::acos(-1.0);
+        near(std::hypot(q.x_m, q.y_m), 2);
+        near(std::hypot(q.vx_m_s, q.vy_m_s), pi);
+        near(q.x_m * q.vx_m_s + q.y_m * q.vy_m_s, 0);
+        near(q.acceleration_m_s2, pi * pi / 2);
+        near(rev.y_m, -q.y_m);
+        near(rev.vx_m_s, q.vx_m_s);
+        near(rev.vy_m_s, -q.vy_m_s);
+        near(rev.x_m, q.x_m);
+    }
+    near(circle(2, 4, false, 1).y_m, 2);
+    near(circle(2, 4, true, 1).y_m, -2);
+    near(circle(2, 4, false, 50).time_s, 8);
     const auto nan = std::numeric_limits<double>::quiet_NaN();
+    rejects([&] { ramp(8, nan, 0, 0); });
+    rejects([] { ramp(8, 30, -0.1, 0); });
+    rejects([] { ramp(0, 60, 0, 0); });
+    rejects([] { circle(0, 3, true, 0); });
+    rejects([] { circle(2, 0, false, 0); });
+    rejects([] { circle(2, 4, false, -1); });
     rejects([] { projectile(20, 30, 0, 0); });
     rejects([] { projectile(20, 90, 9.81, 0); });
     rejects([&] { projectile(nan, 30, 9.81, 0); });

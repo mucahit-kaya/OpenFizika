@@ -13,8 +13,9 @@ before opening its answer.
 Read time from the simulation clock. The browser interpolates between
 samples, so compare rounded readings. Use the controls to read string
 length because the drawing can rescale. The lessons use the ideal models
-described in [Free fall](free-fall.md), [Simple pendulum](simple-pendulum.md)
-and [Projectile motion and horizontal spring](../experiments/flight-and-spring.md).
+described in [Free fall](free-fall.md), [Simple pendulum](simple-pendulum.md),
+[Projectile motion and horizontal spring](../experiments/flight-and-spring.md)
+and [Inclined plane and uniform circular motion](../experiments/ramp-and-circle.md).
 
 ## What to listen for
 
@@ -36,6 +37,14 @@ and [Projectile motion and horizontal spring](../experiments/flight-and-spring.m
 | Spring, middle | Compare cycles | Doubling amplitude doubles peak speed at fixed mass and stiffness. The period is unchanged. |
 | Spring, high school | Test a scaling law | Quadrupling mass doubles the period at fixed stiffness. |
 | Spring, university | Interpret energy | Energy determines speed. Direction determines which sign to use at each crossing. |
+| Incline, primary | Compare travel times | Without friction, the block reaches the end sooner on the steeper of two equally long ramps. |
+| Incline, middle | Split a time interval | Starting from rest, a sliding block covers 2 m and then 6 m in equal times on an 8 m ramp. |
+| Incline, high school | Relate force and speed | At fixed length and angle, increasing friction reduces acceleration and final speed while the block still slides. |
+| Incline, university | Identify the static threshold | At 30°, μ = 0.5 permits sliding and μ = 0.6 keeps the block at rest. Four seconds is the observation time. |
+| Circle, primary | Follow a quarter turn | From the rightmost point the ball reaches the top counterclockwise and the bottom clockwise. |
+| Circle, middle | Compare distances at fixed time | Doubling the radius doubles the speed when the period stays the same. |
+| Circle, high school | Relate period and acceleration | Halving the period quadruples centripetal acceleration at fixed radius. The velocity is tangent to the circle. |
+| Circle, university | Use symmetry | With identical starts on the positive x-axis, reversing direction preserves x(t) and reverses the sign of y(t). |
 
 Accept equivalent reasoning. For a partial answer, ask which input was
 held fixed or which reading supports the claim. For a guess alone, repeat

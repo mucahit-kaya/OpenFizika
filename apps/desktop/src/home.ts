@@ -47,6 +47,7 @@ export const homeText = {
     menu: 'Ana menüye dön', shortMenu: 'Ana menü',
     question: {
       projectile: motionText.tr.launch, spring: motionText.tr.bounce,
+      ramp: motionText.tr.slide, circle: motionText.tr.turn,
       'free-fall': 'Aynı yükseklikten bırakılan bir top Dünya’da mı, Ay’da mı önce yere düşer?',
       'simple-pendulum': 'İp uzadıkça bir salınımın süresi nasıl değişir?',
     },
@@ -57,6 +58,7 @@ export const homeText = {
     menu: 'Back to main menu', shortMenu: 'Main menu',
     question: {
       projectile: motionText.en.launch, spring: motionText.en.bounce,
+      ramp: motionText.en.slide, circle: motionText.en.turn,
       'free-fall': 'Drop a ball from the same height on Earth and the Moon. Where does it land first?',
       'simple-pendulum': 'How does a longer string change the time for one full swing?',
     },
@@ -67,6 +69,7 @@ export const homeText = {
     menu: 'Zurück zum Hauptmenü', shortMenu: 'Hauptmenü',
     question: {
       projectile: motionText.de.launch, spring: motionText.de.bounce,
+      ramp: motionText.de.slide, circle: motionText.de.turn,
       'free-fall': 'Ein Ball fällt aus gleicher Höhe. Wo kommt er zuerst an, auf der Erde oder auf dem Mond?',
       'simple-pendulum': 'Wie verändert sich die Schwingungsdauer, wenn der Faden länger wird?',
     },
@@ -78,6 +81,14 @@ export function graphKeys(locale: Locale) {
   const { text } = messages[locale]
   const swing = pendulumText[locale]
   return {
+    ramp: [
+      { label: motionText[locale].distance, path: 'M2 21 Q30 21 58 3' },
+      { label: text.speed, path: 'M2 21 L58 3' },
+    ],
+    circle: [
+      { label: motionText[locale].x, path: 'M2 3 C9 3 9 21 16 21 S23 3 30 3 S37 21 44 21 S51 3 58 3' },
+      { label: motionText[locale].y, path: 'M2 12 Q9 -6 16 12 T30 12 T44 12 T58 12' },
+    ],
     projectile: [
       { label: text.height, path: 'M2 21 Q30 -15 58 21' },
       { label: motionText[locale].vertical, path: 'M2 3 L58 21' },

@@ -3,11 +3,13 @@
   import Earth from '../landscapes/Earth.svelte'
   import Moon from '../landscapes/Moon.svelte'
   import Mars from '../landscapes/Mars.svelte'
+  import Incline from './Incline.svelte'
+  import Orbit from './Orbit.svelte'
   import Track from './Track.svelte'
 
-  let { spec, points, sample, label, caption, decimal, path, marks, landscape }: {
+  let { spec, points, sample, label, caption, decimal, path, marks, landscape, arrows }: {
     spec: Spec; points: Sample[]; sample: Sample; label: string; caption: string; decimal: string
-    path: boolean; marks: boolean; landscape: boolean
+    path: boolean; marks: boolean; landscape: boolean; arrows: boolean
   } = $props()
   let width = $state(400)
   let height = $state(360)
@@ -53,6 +55,15 @@
         {/each}
       {/if}
       <circle {cx} {cy} r="10" fill={'url(#'+id+'-ball)'} stroke="white" stroke-width="2"/>
+    </svg>
+  {:else if spec.kind === 'ramp'}
+    <svg {width} {height} role="img" aria-label={label}>
+      <Incline {width} {height} {marks} metres={spec.length} angle={spec.angle} progress={sample.x_m/spec.length} />
+    </svg>
+  {:else if spec.kind === 'circle'}
+    <svg {width} {height} role="img" aria-label={label}>
+      <Orbit {width} {height} {marks} {arrows} radius={spec.radius_cm/100}
+        x={sample.x_m} y={sample.y_m} vx={sample.vx_m_s} vy={sample.vy_m_s} />
     </svg>
   {:else}
     <svg {width} {height} viewBox="0 0 640 324" role="img" aria-label={label}>

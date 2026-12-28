@@ -3,6 +3,8 @@
   import { runnable } from './experiments'
   import type { EntryId } from './home'
   import Projectile from './motion/Projectile.svelte'
+  import Ramp from './motion/Ramp.svelte'
+  import Circle from './motion/Circle.svelte'
   import Spring from './motion/Spring.svelte'
   import FreeFall from './FreeFall.svelte'
   import Pendulum from './Pendulum.svelte'
@@ -13,7 +15,10 @@
   let selection = $state<EntryId | null>()
   const id = $derived(selection === undefined ? experimentId : selection)
   const active = $derived(id == null ? undefined : runnable(id))
-  const views = { 'free-fall': FreeFall, 'simple-pendulum': Pendulum, projectile: Projectile, spring: Spring }
+  const views = {
+    'free-fall': FreeFall, 'simple-pendulum': Pendulum, projectile: Projectile,
+    spring: Spring, ramp: Ramp, circle: Circle,
+  }
   let homeY = 0
 
   async function navigate(next: EntryId | null) {

@@ -15,7 +15,7 @@ Sample copy_state(DropState state) {
 }
 
 MotionSample copy_motion(MotionState s) {
-    return {s.time_s, s.duration_s, s.x_m, s.y_m, s.vx_m_s, s.vy_m_s};
+    return {s.time_s, s.duration_s, s.x_m, s.y_m, s.vx_m_s, s.vy_m_s, s.acceleration_m_s2};
 }
 }  // namespace
 
@@ -25,6 +25,14 @@ MotionSample launch(double speed, double angle, double gravity, double time_s) {
 
 MotionSample oscillate(double mass, double k, double amplitude, double time_s) {
     return copy_motion(horizontal_spring(mass, k, amplitude, time_s));
+}
+
+MotionSample slide(double length, double angle, double friction, double time_s) {
+    return copy_motion(ramp(length, angle, friction, time_s));
+}
+
+MotionSample rotate_mass(double radius, double period, bool clockwise, double time_s) {
+    return copy_motion(circle(radius, period, clockwise, time_s));
 }
 
 std::unique_ptr<SimplePendulum> make_pendulum(double length_m, double gravity_m_s2,

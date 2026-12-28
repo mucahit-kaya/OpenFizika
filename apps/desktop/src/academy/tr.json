@@ -301,5 +301,584 @@
       "extra": "a = 0 olduğunda saat ilerlediği hâlde neden ilk alt geçiş yok? Küçük açı limitinde periyodun sonlu olmasıyla bu durum çelişir mi?",
       "extraAnswer": "Denge konumunda durgun bırakılan sarkaç için θ ve ω sıfır kalır. Ölçülebilecek bir salınım yoktur. 2π√(L/g) ise genliği sıfıra yaklaşan salınımların periyotlarının limitidir."
     }
+  },
+  "projectile": {
+    "primary": {
+      "title": "İlkokul",
+      "question": "Top en yükseğe ulaştığında durur mu?",
+      "intro": [
+        "Bir arkadaşınıza top attığınızı düşünün. Top önce yükselir, sonra alçalır. Peki en tepede nereye gider?"
+      ],
+      "choices": [
+        {
+          "label": "Olduğu yerde kalır",
+          "feedback": "Topun yüksekliği bir an için değişmese de sağa doğru aldığı yola bakın."
+        },
+        {
+          "label": "Sağa doğru gider",
+          "feedback": "Eşit zaman aralıklarını gösteren noktalar arasındaki yatay uzaklıklara bakın."
+        },
+        {
+          "label": "Geri döner",
+          "feedback": "Topun sola dönmesi için onu sola iten bir etki gerekir."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Dünya’yı seçin. İlk sürati 20 m/s, atış açısını 45° olarak ayarlayın.",
+        "“En yüksek nokta” düğmesine basın. Topun altındaki x değerini okuyun.",
+        "+0,1 s düğmesine bir kez basın. Yeni x değerini okuyun."
+      ],
+      "observe": "Hangi sayı büyüdü? Top biraz aşağıya indi mi?",
+      "solution": [
+        "Top en tepede de sağa gider. Yalnızca yükselmesi sona erer. Bir adım sonra hem daha sağda hem de biraz daha aşağıdadır."
+      ],
+      "equations": [],
+      "extra": "Açıyı 60° yaparsanız top yine sağa gider mi?",
+      "extraAnswer": "Evet. Top daha dik yükselir ama sağa doğru da yol alır."
+    },
+    "middle": {
+      "title": "Ortaokul",
+      "question": "Aynı top nerede daha uzağa gider?",
+      "intro": [
+        "Topu Dünya’da ve Ay’da aynı süratle, aynı açıyla atın. İki yerde de hava direncini yok sayıyoruz."
+      ],
+      "choices": [
+        {
+          "label": "Dünya’da",
+          "feedback": "Daha güçlü çekim topu yere daha erken indirir."
+        },
+        {
+          "label": "İkisinde de aynı uzaklığa",
+          "feedback": "Yatay hızlar aynı. Peki topun havada kaldığı süreler de aynı mı?"
+        },
+        {
+          "label": "Ay’da",
+          "feedback": "Menzili karşılaştırırken topun havada ne kadar kaldığına da bakın."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Dünya’da 20 m/s ve 45° seçin.",
+        "“Menzil” değerini ve zaman çizelgesinin sonundaki süreyi okuyun.",
+        "Ay’a geçin. Aynı iki değeri karşılaştırın."
+      ],
+      "observe": "Yörüngeler ekranda benzer görünebilir. Metre cinsinden ölçümler ne söylüyor?",
+      "solution": [
+        "Top Dünya’da 40,77 m, Ay’da 246,91 m uzağa düşer. Ay’da yer çekimi daha zayıftır. Top aynı yatay hızla daha uzun süre yol alır."
+      ],
+      "equations": [],
+      "extra": "Mars’taki menzil bu iki değerin neresinde kalır?",
+      "extraAnswer": "Mars’ta menzil 107,82 m’dir. Mars’ın çekimi de diğer iki değerin arasındadır."
+    },
+    "high-school": {
+      "title": "Lise",
+      "question": "30° ve 60° ile yapılan atışlardan hangisinin menzili daha büyük?",
+      "intro": [
+        "Top yerden atılıyor ve aynı düzeye düşüyor. İlk sürat iki atışta da 20 m/s."
+      ],
+      "choices": [
+        {
+          "label": "Menziller eşit",
+          "feedback": "Yatay hızla uçuş süresinin çarpımını karşılaştırın."
+        },
+        {
+          "label": "30° ile yapılanın",
+          "feedback": "Yatay hız daha büyük ama uçuş daha kısa sürer."
+        },
+        {
+          "label": "60° ile yapılanın",
+          "feedback": "Havada daha uzun kalan top yatayda daha yavaş gider."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Dünya’da 20 m/s ve 30° seçin. Menzili okuyun.",
+        "“En yüksek nokta” düğmesiyle yüksekliği ölçün.",
+        "60° için tekrarlayın. İki ölçüm çiftini karşılaştırın."
+      ],
+      "observe": "Menziller aynıysa tepe yükseklikleri de aynı olmak zorunda mı?",
+      "solution": [
+        "Her iki menzil de 35,31 m’dir. Tepe yükseklikleri ise sırasıyla 5,10 m ve 15,29 m’dir. Açılar birbirini 90°’ye tamamladığında sin(2α) aynı kalır. Burada u ilk sürat, g yer çekimi ivmesinin büyüklüğüdür."
+      ],
+      "equations": [
+        "R = u² sin(2α) / g",
+        "t = 2u sin(α) / g"
+      ],
+      "extra": "45° için ne değişir?",
+      "extraAnswer": "sin(90°) = 1 olduğundan en büyük menzil olan 40,77 m’ye ulaşılır."
+    },
+    "university": {
+      "title": "Üniversite",
+      "question": "Uçuşun ilk çeyreğinde tepe yüksekliğinin ne kadarına ulaşılır?",
+      "intro": [
+        "Top aynı düzeye dönüyor. Uçuş süresine D, en büyük yüksekliğe H diyelim. Ölçekleri değiştirince y/H oranını izleyin."
+      ],
+      "choices": [
+        {
+          "label": "1/4",
+          "feedback": "Düşey hız sabit olmadığı için yükseklik zamanla doğrusal artmaz."
+        },
+        {
+          "label": "3/4",
+          "feedback": "τ = 1/4 değerini boyutsuz ifadede sınayın."
+        },
+        {
+          "label": "1/2",
+          "feedback": "İlk çeyrekteki ortalama düşey hız ikinci çeyrektekinden büyüktür."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Dünya’da 20 m/s ve 45° seçin. Tepe yüksekliğini okuyun.",
+        "Zaman çizelgesini yaklaşık 0,721 s’ye getirin. Yüksekliği H’ye bölün.",
+        "Ay’da 4,365 s için oranı yeniden ölçün."
+      ],
+      "observe": "Yer çekimi değiştiğinde oran neden aynı kalır?",
+      "solution": [
+        "D = 2v₀ᵧ/g ve H = v₀ᵧ²/(2g) yazılınca başlangıç hızının düşey bileşeni ve g sadeleşir. Her iki durumda da τ = 1/4 için y/H = 0,75 olur."
+      ],
+      "equations": [
+        "y = v₀ᵧ t − gt²/2",
+        "τ = t / D",
+        "y / H = 4τ(1 − τ)"
+      ],
+      "extra": "İniş sırasında aynı yüksekliğe ne zaman ulaşılır?",
+      "extraAnswer": "τ = 3/4 olduğunda. İki anda düşey hızlar eşit büyüklükte ve zıt yönlüdür."
+    }
+  },
+  "spring": {
+    "primary": {
+      "title": "İlkokul",
+      "question": "Blok ilk olarak hangi yöne gider?",
+      "intro": [
+        "Bir yayı sağa doğru çekip ucundaki bloğu bırakıyorsunuz. Kesikli çizgi, yayın bloğu çekmediği ve itmediği yeri gösterir."
+      ],
+      "choices": [
+        {
+          "label": "Sola",
+          "feedback": "Blok çizgiye doğru gelirken yay kısalır."
+        },
+        {
+          "label": "Sağa",
+          "feedback": "Bloğu sağa doğru çekmeyi bıraktınız. Şimdi yayı düşünün."
+        },
+        {
+          "label": "Yerinde kalır",
+          "feedback": "İlk anda durgun olması, biraz sonra da duracağı anlamına gelmez."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Kütleyi 1 kg, yay sabitini 10 N/m, genliği 0,20 m yapın.",
+        "+0,1 s düğmesine üç kez basın. Blok çizgiye yaklaştı mı?",
+        "“Başlat” düğmesine basın. Çizgiyi geçtikten sonra bloğu izleyin."
+      ],
+      "observe": "Blok çizgiye gelince hemen durdu mu?",
+      "solution": [
+        "Gerilmiş yay bloğu sola çeker. Blok çizgiye geldiğinde hâlâ hareket eder. Çizgiyi geçince yay sıkışır ve blok yavaşlar."
+      ],
+      "equations": [],
+      "extra": "Genliği 0,40 m yapın. Blok hangi taraftan başlar?",
+      "extraAnswer": "Yine sağdan başlar. Bu kez çizgiye uzaklığı iki katıdır."
+    },
+    "middle": {
+      "title": "Ortaokul",
+      "question": "Yayı daha fazla uzatırsanız bir salınım daha uzun mu sürer?",
+      "intro": [
+        "Genlik, bloğun denge noktasından en fazla ne kadar uzaklaştığını gösterir. Bir tam salınımın süresine periyot denir."
+      ],
+      "choices": [
+        {
+          "label": "Daha uzun sürer",
+          "feedback": "Yol uzar. Peki blok aynı süratle mi gider?"
+        },
+        {
+          "label": "Daha kısa sürer",
+          "feedback": "Blok hızlanır ama alacağı yol da artar."
+        },
+        {
+          "label": "Aynı sürede tamamlanır",
+          "feedback": "Periyotları ve denge geçişindeki süratleri ayrı ayrı karşılaştırın."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "1 kg ve 10 N/m seçin. Genliği 0,10 m yapın.",
+        "“Periyot” değerini okuyun. “İlk denge geçişi” düğmesine basıp hızı kaydedin.",
+        "Genliği 0,20 m yapıp iki ölçümü tekrarlayın."
+      ],
+      "observe": "Yol iki katına çıkınca geçişteki sürat nasıl değişti?",
+      "solution": [
+        "Her iki periyot da 1,987 s’dir. Denge noktasından geçerken sürat yaklaşık 0,316 m/s’den 0,632 m/s’ye çıkar. Eksi işareti sola doğru hareketi gösterir."
+      ],
+      "equations": [],
+      "extra": "0,40 m genlikte periyot nedir?",
+      "extraAnswer": "İdeal yayda yine 1,987 s’dir. Gerçek bir yay çok gerildiğinde bu model geçerli olmayabilir."
+    },
+    "high-school": {
+      "title": "Lise",
+      "question": "Kütleyi dört katına çıkarırsanız periyot nasıl değişir?",
+      "intro": [
+        "Aynı yaya önce 0,50 kg, sonra 2 kg kütle bağlayın. Her iki denemede de bloğu aynı yerden serbest bırakın."
+      ],
+      "choices": [
+        {
+          "label": "Dört katına çıkar",
+          "feedback": "Periyot kütlenin kendisiyle mi, kareköküyle mi orantılı?"
+        },
+        {
+          "label": "İki katına çıkar",
+          "feedback": "İlk geçiş sürelerinin oranını da hesaplayın."
+        },
+        {
+          "label": "Yarıya iner",
+          "feedback": "Aynı kuvvet daha büyük kütleye daha küçük ivme kazandırır."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Yay sabitini 10 N/m, genliği 0,20 m seçin.",
+        "0,50 kg için periyodu ve ilk denge geçişinin zamanını kaydedin.",
+        "Kütleyi 2 kg yapın. Süreleri yeniden ölçün."
+      ],
+      "observe": "İlk geçişe kadar geçen süre periyodun kaçta biridir?",
+      "solution": [
+        "Periyot 1,405 s’den 2,810 s’ye çıkar. Yay sabiti k değişmediğinde periyot T, kütlenin kareköküyle orantılıdır. Blok uçtan durgun bırakıldığı için ilk denge geçişi çeyrek periyot sonra gerçekleşir."
+      ],
+      "equations": [
+        "T = 2π√(m/k)",
+        "t₁ = T/4"
+      ],
+      "extra": "Kütle 2 kg iken yay sabitini 40 N/m yapın. Ne değişti?",
+      "extraAnswer": "m/k ilk değerine döner. Periyot yeniden 1,405 s olur."
+    },
+    "university": {
+      "title": "Üniversite",
+      "question": "Enerji korunumu ilk geçişteki hızın işaretini belirler mi?",
+      "intro": [
+        "Blok +A konumundan durgun bırakılıyor. Sağı pozitif alın. m = 1 kg, k = 10 N/m ve A = 0,20 m."
+      ],
+      "choices": [
+        {
+          "label": "Evet, hız pozitiftir",
+          "feedback": "Karekökün pozitif dalı sağa hareketi gösterir. İlk geçişte blok hangi yöne gidiyor?"
+        },
+        {
+          "label": "Evet, hız negatiftir",
+          "feedback": "İşaret doğru. Peki yalnızca v² içeren denklem iki yönü ayırt edebilir mi?"
+        },
+        {
+          "label": "Hayır, hareketin yönünü de bilmek gerekir",
+          "feedback": "Başlangıçtaki geri çağırıcı kuvvetin yönüne bakın."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Belirtilen değerlerle başlayın. Yayın başlangıç enerjisini hesaplayın.",
+        "“İlk denge geçişi” düğmesine basın. Hızı ve uzanımı okuyun.",
+        "Bu hızdan kinetik enerjiyi hesaplayıp başlangıç enerjisiyle karşılaştırın."
+      ],
+      "observe": "Aynı enerji, bir sonraki denge geçişinde nasıl farklı bir hızla bağdaşır?",
+      "solution": [
+        "Başlangıçta enerjinin tamamı yayda depolanır. Dengede 0,20 J kinetik enerjiye dönüşür. Enerji sürati verir. İlk geçiş sola olduğu için hız −0,632 m/s’dir."
+      ],
+      "equations": [
+        "E = (kx² + mv²)/2 = kA²/2",
+        "v₁ = −A√(k/m)"
+      ],
+      "extra": "Zaman çizelgesinde 1,490 s’ye yaklaşın. Hızın işareti nedir?",
+      "extraAnswer": "İkinci geçişte hız yaklaşık +0,632 m/s’dir. Enerji aynı kalır. Yuvarlatılmış hızdan hesaplanan enerjide küçük bir fark görülebilir."
+    }
+  },
+  "ramp": {
+    "primary": {
+      "title": "İlkokul",
+      "question": "Blok hangi rampada önce sona ulaşır?",
+      "intro": [
+        "Aynı uzunlukta iki kaydırak düşünün. Biri daha dik. Bu deneyde sürtünme yok."
+      ],
+      "choices": [
+        {
+          "label": "15° eğimli rampada",
+          "feedback": "Daha az dik olan rampada blok daha yavaş hızlanır."
+        },
+        {
+          "label": "60° eğimli rampada",
+          "feedback": "Daha dik rampada sürenin nasıl değiştiğine bakın."
+        },
+        {
+          "label": "Aynı anda",
+          "feedback": "Yollar eşit. Bloklar aynı hızla mı ilerliyor?"
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Uzunluğu 8 m, sürtünme katsayısını 0 ve açıyı 15° yapın.",
+        "“Başlat” düğmesine basın. Blok sona geldiğinde süreyi okuyun.",
+        "Açıyı 60° yapın ve yeniden deneyin."
+      ],
+      "observe": "İki süreyi karşılaştırın. Hangi sayı daha küçük?",
+      "solution": [
+        "15° için yaklaşık 2,51 s, 60° için 1,37 s geçer. Dik rampada blok daha çabuk hızlanır."
+      ],
+      "equations": [],
+      "extra": "Rampayı düz yaparsanız blok kendiliğinden hareket eder mi?",
+      "extraAnswer": "0° seçildiğinde blok durduğu yerde kalır. Onu ileri iten bir etki yoktur."
+    },
+    "middle": {
+      "title": "Ortaokul",
+      "question": "8 metrelik rampada sürenin yarısında kaç metre yol alınır?",
+      "intro": [
+        "Blok rampanın tepesinde durgun hâlde bırakılıyor. Rampanın her bölümü aynı eğimde."
+      ],
+      "choices": [
+        {
+          "label": "2 m",
+          "feedback": "Sonraki yarıda alınan yolu da hesaplayın."
+        },
+        {
+          "label": "4 m",
+          "feedback": "Bu sonuç sabit süratte geçerli olurdu. Sürat grafiğine bakın."
+        },
+        {
+          "label": "6 m",
+          "feedback": "6 m, bitişe kalan yol olabilir mi?"
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "30°, 8 m ve μ = 0 seçin.",
+        "“Sürenin yarısı” düğmesine basın. “Alınan yol” değerini okuyun.",
+        "Zaman çizelgesini sona götürün. Son yarıda alınan yolu bulun."
+      ],
+      "observe": "Süreler eşitken yollar neden farklı?",
+      "solution": [
+        "Blok ilk yarıda 2 m, ikinci yarıda 6 m ilerler. Hızlandığı için ikinci yarıda ortalama sürati daha büyüktür."
+      ],
+      "equations": [],
+      "extra": "Rampayı 12 m yapın. Sürenin yarısında kaç metre ilerler?",
+      "extraAnswer": "Başlangıçtan itibaren 3 m gider. Bitişe 9 m kalır."
+    },
+    "high-school": {
+      "title": "Lise",
+      "question": "Sürtünme artınca rampanın sonundaki sürat nasıl değişir?",
+      "intro": [
+        "Blok her iki denemede de kayıyor. Rampanın uzunluğu ve eğimi değişmiyor."
+      ],
+      "choices": [
+        {
+          "label": "Artar",
+          "feedback": "Sürtünme kuvvetinin yönünü düşünün."
+        },
+        {
+          "label": "Değişmez",
+          "feedback": "Başlangıç yüksekliği aynı. Enerjinin tamamı kinetik enerjiye dönüşüyor mu?"
+        },
+        {
+          "label": "Azalır",
+          "feedback": "Sürat grafiğinin eğimi de küçülüyor mu?"
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "30° ve 8 m seçin. μ = 0 için zaman çizelgesini sona götürün.",
+        "“İvme” değerini ve son sürati okuyun.",
+        "μ = 0,2 seçin ve ölçümü tekrarlayın."
+      ],
+      "observe": "Sürat grafiğinin eğimi hangi büyüklüğü verir?",
+      "solution": [
+        "İvme 4,905 m/s²’den 3,206 m/s²’ye, son sürat 8,859 m/s’den 7,162 m/s’ye düşer. Sürtünme kuvveti harekete zıt yönde olduğu için negatif iş yapar. Burada L rampa uzunluğudur."
+      ],
+      "equations": [
+        "a = g (sin θ − μ cos θ)",
+        "v² = 2aL"
+      ],
+      "extra": "Sürtünme yokken uzunluğu 8 m’den 2 m’ye düşürürseniz son sürat ne olur?",
+      "extraAnswer": "Aynı ivmede son sürat uzunluğun kareköküyle orantılıdır. Yarıya inerek yaklaşık 4,429 m/s olur."
+    },
+    "university": {
+      "title": "Üniversite",
+      "question": "30° eğimde bloğun kaymasını hangi katsayı engeller?",
+      "intro": [
+        "Blok durgun bırakılıyor. Statik sürtünme kuvveti ihtiyaca göre artar. En büyük değeri μₛN’dir."
+      ],
+      "choices": [
+        {
+          "label": "0,5",
+          "feedback": "sin 30° tek başına yeterli değildir. Normal kuvveti de hesaba katın."
+        },
+        {
+          "label": "0,6",
+          "feedback": "Bu değeri tan 30° ile karşılaştırın."
+        },
+        {
+          "label": "İkisi de engelleyemez",
+          "feedback": "Eğim sıfırdan farklı olsa bile statik sürtünme denge sağlayabilir."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "30° ve 8 m seçin. μ = 0,5 ile hareketi başlatın.",
+        "μ = 0,6 seçin. Dört saniyelik gözlem boyunca konumu izleyin.",
+        "Katsayıyı değiştirmeden açıyı 35° yapın."
+      ],
+      "observe": "Hangi koşulda statik sürtünme sınırına ulaşılır?",
+      "solution": [
+        "tan 30° ≈ 0,577 olduğundan 0,5 yetersizdir. 0,6 için blok kaymaz. Dört saniye yalnızca gözlem süresidir. Modelde statik ve kinetik katsayılar eşit alınır."
+      ],
+      "equations": [
+        "mg sin θ ≤ μₛ mg cos θ",
+        "μₛ ≥ tan θ"
+      ],
+      "extra": "35° için μ = 0,6 yeterli mi?",
+      "extraAnswer": "Hayır. tan 35° ≈ 0,700 olduğundan blok harekete geçer."
+    }
+  },
+  "circle": {
+    "primary": {
+      "title": "İlkokul",
+      "question": "Top sağdan başlayıp saat yönünün tersine çeyrek tur atarsa nereye gelir?",
+      "intro": [
+        "Bir saatin kadranını düşünün. Top 3’ün olduğu yerden başlıyor."
+      ],
+      "choices": [
+        {
+          "label": "Sola",
+          "feedback": "Soldaki 9’a ulaşmak için yarım tur gerekir."
+        },
+        {
+          "label": "Aşağıya",
+          "feedback": "Saatin akrebi yönünde gitseydi top 6’ya gelirdi."
+        },
+        {
+          "label": "Yukarıya",
+          "feedback": "12 ile 3 arasındaki yayı izleyin."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "“Saat yönünün tersi” seçeneğine dokunun.",
+        "“Çeyrek tur” düğmesine basın. Top nerede?",
+        "Yönü değiştirin ve tekrar çeyrek tur ilerleyin."
+      ],
+      "observe": "İki denemede top hangi sayıların bulunduğu yerlere geldi?",
+      "solution": [
+        "Top saat yönünün tersine giderse 12’ye, saat yönünde giderse 6’ya ulaşır."
+      ],
+      "equations": [],
+      "extra": "İki yönde de yarım tur atarsa aynı yere gelir mi?",
+      "extraAnswer": "Evet. İki durumda da 9’un olduğu yere gelir."
+    },
+    "middle": {
+      "title": "Ortaokul",
+      "question": "Aynı sürede daha büyük bir çember çizen topun sürati nasıl değişir?",
+      "intro": [
+        "Bir tur için geçen süreye periyot denir. İki top da bir turu 4 saniyede tamamlıyor."
+      ],
+      "choices": [
+        {
+          "label": "Azalır",
+          "feedback": "Daha büyük çemberin çevresi daha uzundur."
+        },
+        {
+          "label": "Artar",
+          "feedback": "Aynı sürede daha uzun bir yol alınır."
+        },
+        {
+          "label": "Aynı kalır",
+          "feedback": "Süreler eşit ama yolları da karşılaştırın."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "“Periyot” değerini 4 s, yarıçapı 1 m yapın.",
+        "“Sürat” değerini okuyun ve çeyrek tur ilerleyin.",
+        "Yarıçapı 2 m yapıp ölçümü tekrarlayın."
+      ],
+      "observe": "Yarıçap iki katına çıktığında çeyrek tur kaç saniye sürdü?",
+      "solution": [
+        "Çeyrek tur iki denemede de 1 s sürer. Çevre iki katına çıktığı için sürat yaklaşık 1,571 m/s’den 3,142 m/s’ye çıkar."
+      ],
+      "equations": [],
+      "extra": "Yarıçapı 2 m’de tutup periyodu 2 s yaparsanız sürat ne olur?",
+      "extraAnswer": "Aynı yol yarı sürede alınır. Sürat iki katına çıkar ve yaklaşık 6,283 m/s olur."
+    },
+    "high-school": {
+      "title": "Lise",
+      "question": "Periyot yarıya indiğinde merkezcil ivme nasıl değişir?",
+      "intro": [
+        "Yarıçapı sabit tutun. Yeşil v oku hareketin yönünü, sarı a oku merkeze doğru ivmenin yönünü gösterir."
+      ],
+      "choices": [
+        {
+          "label": "Dört katına çıkar",
+          "feedback": "İvmenin süratin karesine bağlı olduğunu ölçümle sınayın."
+        },
+        {
+          "label": "İki katına çıkar",
+          "feedback": "İki katına çıkan büyüklük sürattir."
+        },
+        {
+          "label": "Sıfır olur",
+          "feedback": "Sürat sabit olsa da hızın yönü sürekli değişir."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Yarıçapı 2 m, periyodu 4 s yapın.",
+        "“Merkezcil ivme” değerini okuyun. Bir çeyrek tur sonra okları inceleyin.",
+        "Periyodu 2 s yapın. İvmeleri oranlayın."
+      ],
+      "observe": "Hız ve ivme okları arasındaki açı değişiyor mu?",
+      "solution": [
+        "Merkezcil ivme 4,935 m/s²’den 19,739 m/s²’ye çıkar. Her anda hız teğet, ivme merkeze yöneliktir. İki ok birbirine diktir. Okların uzunlukları büyüklükleri karşılaştırmak için kullanılmaz."
+      ],
+      "equations": [
+        "v = 2πR/T",
+        "a = v²/R = 4π²R/T²"
+      ],
+      "extra": "Yalnızca dönüş yönünü değiştirin. İvmenin büyüklüğü değişir mi?",
+      "extraAnswer": "Hayır. Aynı noktada hızın yönü tersine dönerken ivme yine merkeze yönelir."
+    },
+    "university": {
+      "title": "Üniversite",
+      "question": "Dönüş yönünü değiştirmek konum grafiklerini nasıl etkiler?",
+      "intro": [
+        "Başlangıç noktası (R, 0). Çemberi yukarıdan görüyorsunuz. Ekranda sağa doğru x, yukarıya doğru y artar."
+      ],
+      "choices": [
+        {
+          "label": "İki grafik de işaret değiştirir",
+          "feedback": "Başlangıçta iki hareketin de x değeri pozitiftir."
+        },
+        {
+          "label": "Yalnızca y işaret değiştirir",
+          "feedback": "Sinüsün tek, kosinüsün çift fonksiyon olmasını kullanın."
+        },
+        {
+          "label": "Yalnızca x işaret değiştirir",
+          "feedback": "Çeyrek turdaki y değerlerini karşılaştırın."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "2 m ve 4 s seçin. Saat yönünün tersine bir çeyrek tur ilerleyin.",
+        "Aynı ölçümü saat yönünde tekrarlayın.",
+        "İki grafikte 0,5 s ve 1 s anlarını karşılaştırın."
+      ],
+      "observe": "Yatay konumu tek başına bilmek dönüş yönünü belirlemeye yeter mi?",
+      "solution": [
+        "Dönüş yönü değişince ω işaret değiştirir. x aynı kalır. İlk saniyenin sonunda y sırasıyla +2 m ve −2 m olur. Yalnızca x grafiği yönü ayırt ettirmez."
+      ],
+      "equations": [
+        "x = R cos(ωt)",
+        "y = R sin(ωt)",
+        "ω = ±2π/T",
+        "x² + y² = R²"
+      ],
+      "extra": "Her iki yönde de t = 0,5 s için x² + y² kaçtır?",
+      "extraAnswer": "4 m². Konum bileşenlerinden biri işaret değiştirse de toplamın değeri değişmez."
+    }
   }
 }

@@ -37,7 +37,7 @@ pub struct Frame {
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
-enum Location {
+pub enum Location {
     Earth,
     Moon,
     Mars,
@@ -263,10 +263,12 @@ impl Session {
     }
 }
 
+pub mod motion;
 pub mod pendulum;
 
 enum Active {
     Drop(Session),
+    Motion(motion::Motion),
     Pendulum(pendulum::Swing),
 }
 
@@ -277,6 +279,21 @@ pub struct Lab {
 }
 
 impl Lab {
+    pub fn open_motion(&mut self, spec: motion::Spec) -> Result<motion::Opening, String> {
+        let id = next_id(self.run_id)?;
+        let (session, opening) = motion::Motion::open(id, spec)?;
+        self.active = Some(Active::Motion(session));
+        self.run_id = id;
+        Ok(opening)
+    }
+
+    pub fn motion(&mut self) -> Result<&mut motion::Motion, String> {
+        match &mut self.active {
+            Some(Active::Motion(s)) => Ok(s),
+            _ => Err("Inactive motion".into()),
+        }
+    }
+
     pub fn open_drop(&mut self) -> Result<Opening, String> {
         let id = next_id(self.run_id)?;
         let (session, opening) = Session::open(id)?;

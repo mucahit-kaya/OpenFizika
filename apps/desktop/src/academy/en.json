@@ -301,5 +301,584 @@
       "extra": "At a = 0 the clock runs but there is no first crossing. Is that consistent with a finite small-angle limit for the period?",
       "extraAnswer": "At equilibrium θ and ω stay zero, so there is no oscillation to time. The value 2π√(L/g) is the limit of the periods as the amplitude approaches zero."
     }
+  },
+  "projectile": {
+    "primary": {
+      "title": "Primary",
+      "question": "Does the ball stop at the top?",
+      "intro": [
+        "Imagine throwing a ball to a friend. It rises, then falls. Which way does it move at the top?"
+      ],
+      "choices": [
+        {
+          "label": "It stays still",
+          "feedback": "The height stops changing for an instant. Check the horizontal distance too."
+        },
+        {
+          "label": "It moves right",
+          "feedback": "Look at the horizontal gaps between the equal-time dots."
+        },
+        {
+          "label": "It turns back",
+          "feedback": "Turning back would require something to push the ball left."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Select Earth, 20 m/s and 45°.",
+        "Choose “Highest point”. Read x below the ball.",
+        "Press +0.1 s once and read x again."
+      ],
+      "observe": "Which number grew? Has the ball moved down a little?",
+      "solution": [
+        "The ball still moves right at the top. Only its upward motion ends. One step later it is farther right and slightly lower."
+      ],
+      "equations": [],
+      "extra": "Does it still move right at 60°?",
+      "extraAnswer": "Yes. The path is steeper but the ball still travels to the right."
+    },
+    "middle": {
+      "title": "Middle school",
+      "question": "Where does the same ball go farther?",
+      "intro": [
+        "Throw at the same speed and angle on Earth and the Moon. Ignore air resistance in both cases."
+      ],
+      "choices": [
+        {
+          "label": "On Earth",
+          "feedback": "Stronger gravity brings the ball down sooner."
+        },
+        {
+          "label": "Equally far",
+          "feedback": "Horizontal velocities agree. Do flight times agree too?"
+        },
+        {
+          "label": "On the Moon",
+          "feedback": "Compare how long the ball stays in the air as well as the range."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Choose Earth, 20 m/s and 45°.",
+        "Read “Range” and the time at the end of the slider.",
+        "Switch to the Moon and compare both readings."
+      ],
+      "observe": "The paths can look similar on screen. What do the distances in metres tell you?",
+      "solution": [
+        "The ball travels 40.77 m on Earth and 246.91 m on the Moon. Weaker gravity gives it more time at the same horizontal velocity."
+      ],
+      "equations": [],
+      "extra": "Where does the range on Mars fit?",
+      "extraAnswer": "The range is 107.82 m, between the other two values, just like the gravitational acceleration."
+    },
+    "high-school": {
+      "title": "High school",
+      "question": "Which launch goes farther, 30° or 60°?",
+      "intro": [
+        "The ball lands at its launch height. Both launches start at 20 m/s."
+      ],
+      "choices": [
+        {
+          "label": "Equal ranges",
+          "feedback": "Compare horizontal velocity times flight time."
+        },
+        {
+          "label": "30°",
+          "feedback": "The horizontal component is larger, but the flight is shorter."
+        },
+        {
+          "label": "60°",
+          "feedback": "More time in the air comes with less horizontal velocity."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Select Earth, 20 m/s and 30°. Read the range.",
+        "Choose “Highest point” and record the height.",
+        "Repeat at 60° and compare the two pairs of readings."
+      ],
+      "observe": "Must equal ranges mean equal peak heights?",
+      "solution": [
+        "Both ranges are 35.31 m. The peak heights are 5.10 m and 15.29 m respectively. Complementary angles give equal sin(2α). Here u is launch speed and g is the magnitude of gravitational acceleration."
+      ],
+      "equations": [
+        "R = u² sin(2α) / g",
+        "t = 2u sin(α) / g"
+      ],
+      "extra": "What changes at 45°?",
+      "extraAnswer": "Since sin(90°) = 1, the range is maximal at 40.77 m."
+    },
+    "university": {
+      "title": "University",
+      "question": "What fraction of peak height is reached a quarter of the way through the flight?",
+      "intro": [
+        "The landing and launch heights agree. Call the flight time D and peak height H. Compare y/H across different scales."
+      ],
+      "choices": [
+        {
+          "label": "1/4",
+          "feedback": "Vertical velocity changes, so height does not grow linearly."
+        },
+        {
+          "label": "3/4",
+          "feedback": "Substitute τ = 1/4 in the dimensionless equation."
+        },
+        {
+          "label": "1/2",
+          "feedback": "Mean vertical velocity is higher in the first quarter than in the second."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Select Earth, 20 m/s and 45°. Read the peak height.",
+        "Seek to about 0.721 s. Divide the height by H.",
+        "Repeat on the Moon at 4.365 s."
+      ],
+      "observe": "Why does the ratio survive a change of gravity?",
+      "solution": [
+        "Substitute D = 2v₀ᵧ/g and H = v₀ᵧ²/(2g). Both the initial vertical velocity and g cancel. At τ = 1/4 both flights give y/H = 0.75."
+      ],
+      "equations": [
+        "y = v₀ᵧ t − gt²/2",
+        "τ = t / D",
+        "y / H = 4τ(1 − τ)"
+      ],
+      "extra": "When is the same height reached on the way down?",
+      "extraAnswer": "At τ = 3/4. The two vertical velocities have equal magnitudes and opposite signs."
+    }
+  },
+  "spring": {
+    "primary": {
+      "title": "Primary",
+      "question": "Which way does the block move first?",
+      "intro": [
+        "Stretch the spring to the right and release the block. The dashed line marks where the spring neither pulls nor pushes."
+      ],
+      "choices": [
+        {
+          "label": "Left",
+          "feedback": "The spring gets shorter as the block approaches the line."
+        },
+        {
+          "label": "Right",
+          "feedback": "Your hand is no longer pulling right. Think about the spring."
+        },
+        {
+          "label": "It stays still",
+          "feedback": "Starting at rest does not mean staying at rest."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Set the mass to 1 kg, the spring constant to 10 N/m and the amplitude to 0.20 m.",
+        "Press +0.1 s three times. Is the block closer to the line?",
+        "Press “Play” and watch what happens after it crosses the line."
+      ],
+      "observe": "Does the block stop at the line?",
+      "solution": [
+        "The stretched spring pulls left. The block is still moving at the line. Beyond it, the spring compresses and slows the block down."
+      ],
+      "equations": [],
+      "extra": "At 0.40 m amplitude, which side does the block start on?",
+      "extraAnswer": "It still starts on the right, twice as far from the line."
+    },
+    "middle": {
+      "title": "Middle school",
+      "question": "Does a larger stretch make a cycle take longer?",
+      "intro": [
+        "Amplitude is the greatest distance from equilibrium. The time for a full cycle is called the period."
+      ],
+      "choices": [
+        {
+          "label": "Longer",
+          "feedback": "The path is longer. Is the speed unchanged?"
+        },
+        {
+          "label": "Shorter",
+          "feedback": "The block moves faster but also travels farther."
+        },
+        {
+          "label": "The same time",
+          "feedback": "Compare the periods and the crossing speeds separately."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Choose 1 kg and 10 N/m. Set the amplitude to 0.10 m.",
+        "Read “Period”. Choose “First crossing” and record the velocity.",
+        "Repeat both measurements at 0.20 m."
+      ],
+      "observe": "What happens to the crossing speed when the distance doubles?",
+      "solution": [
+        "Both periods are 1.987 s. The crossing speed rises from about 0.316 m/s to 0.632 m/s. The minus sign indicates motion to the left."
+      ],
+      "equations": [],
+      "extra": "What is the period at 0.40 m?",
+      "extraAnswer": "Still 1.987 s for an ideal spring. A real spring stretched too far may no longer follow this model."
+    },
+    "high-school": {
+      "title": "High school",
+      "question": "How does quadrupling the mass change the period?",
+      "intro": [
+        "Attach 0.50 kg, then 2 kg to the same spring. Release both from the same position."
+      ],
+      "choices": [
+        {
+          "label": "It quadruples",
+          "feedback": "Does the period scale with mass or its square root?"
+        },
+        {
+          "label": "It doubles",
+          "feedback": "Compare the ratio of first crossing times too."
+        },
+        {
+          "label": "It halves",
+          "feedback": "The same force gives a larger mass less acceleration."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Set the spring constant to 10 N/m and amplitude to 0.20 m.",
+        "At 0.50 kg, record the period and time of the first crossing.",
+        "Repeat with 2 kg."
+      ],
+      "observe": "What fraction of a period elapses before the first crossing?",
+      "solution": [
+        "The period increases from 1.405 s to 2.810 s. At fixed stiffness k it scales with the square root of mass. Release from rest at an extreme puts the first crossing a quarter of a period later."
+      ],
+      "equations": [
+        "T = 2π√(m/k)",
+        "t₁ = T/4"
+      ],
+      "extra": "Keep 2 kg and raise the spring constant to 40 N/m. What changes?",
+      "extraAnswer": "The original m/k is restored. The period is 1.405 s again."
+    },
+    "university": {
+      "title": "University",
+      "question": "Does energy conservation fix the sign of velocity at the first crossing?",
+      "intro": [
+        "Release the block from rest at +A. Right is positive. Use m = 1 kg, k = 10 N/m and A = 0.20 m."
+      ],
+      "choices": [
+        {
+          "label": "Yes, positive",
+          "feedback": "The positive root describes rightward motion. Which way does the block cross first?"
+        },
+        {
+          "label": "Yes, negative",
+          "feedback": "The sign is correct. Can an equation containing only v² distinguish directions?"
+        },
+        {
+          "label": "No, direction is needed too",
+          "feedback": "Consider the initial restoring force."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Set the given values. Calculate the initial spring energy.",
+        "Choose “First crossing”. Read the velocity and displacement.",
+        "Calculate the kinetic energy and compare it with the initial energy."
+      ],
+      "observe": "How can the next crossing have the same energy but a different velocity?",
+      "solution": [
+        "All energy starts in the spring. At equilibrium all 0.20 J is kinetic. Energy determines speed. The first crossing is leftward, so velocity is −0.632 m/s."
+      ],
+      "equations": [
+        "E = (kx² + mv²)/2 = kA²/2",
+        "v₁ = −A√(k/m)"
+      ],
+      "extra": "Seek to about 1.490 s. What is the sign now?",
+      "extraAnswer": "Velocity is about +0.632 m/s at the second crossing. Energy is unchanged. Rounded readings can give a small difference."
+    }
+  },
+  "ramp": {
+    "primary": {
+      "title": "Primary",
+      "question": "Which ramp will the block finish first?",
+      "intro": [
+        "Imagine two slides of the same length. One is steeper. There is no friction."
+      ],
+      "choices": [
+        {
+          "label": "The 15° ramp",
+          "feedback": "On the gentler slope the block gains speed more slowly."
+        },
+        {
+          "label": "The 60° ramp",
+          "feedback": "Look at the time on the steeper ramp."
+        },
+        {
+          "label": "Both together",
+          "feedback": "The distances match. Do the speeds match too?"
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Choose 8 m, a friction coefficient of 0 and an angle of 15°.",
+        "Press “Play”. Read the clock at the finish.",
+        "Change the angle to 60° and repeat."
+      ],
+      "observe": "Compare the two times. Which number is smaller?",
+      "solution": [
+        "The block takes about 2.51 s at 15° and 1.37 s at 60°. It gains speed faster on the steeper ramp."
+      ],
+      "equations": [],
+      "extra": "Will it move by itself on a flat track?",
+      "extraAnswer": "At 0° it stays still. Nothing pushes it along the track."
+    },
+    "middle": {
+      "title": "Middle school",
+      "question": "How far does the block travel in half the time on an 8 m ramp?",
+      "intro": [
+        "The block starts from rest on a straight ramp."
+      ],
+      "choices": [
+        {
+          "label": "2 m",
+          "feedback": "Calculate the distance covered in the second half too."
+        },
+        {
+          "label": "4 m",
+          "feedback": "That would work at constant speed. Look at the speed graph."
+        },
+        {
+          "label": "6 m",
+          "feedback": "Could 6 m be the remaining distance?"
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Set 30°, 8 m and μ = 0.",
+        "Choose “Halfway in time”. Read “Distance”.",
+        "Move the slider to the end. Find the distance covered in the second half."
+      ],
+      "observe": "Why are the distances different for equal times?",
+      "solution": [
+        "The block travels 2 m and then 6 m. As it accelerates, its average speed is greater in the second half."
+      ],
+      "equations": [],
+      "extra": "How far does it travel in half the time on a 12 m ramp?",
+      "extraAnswer": "It travels 3 m and has 9 m left."
+    },
+    "high-school": {
+      "title": "High school",
+      "question": "How does more friction change the final speed?",
+      "intro": [
+        "The block slides in both trials. The ramp length and angle stay fixed."
+      ],
+      "choices": [
+        {
+          "label": "It increases",
+          "feedback": "Consider the direction of friction."
+        },
+        {
+          "label": "No change",
+          "feedback": "The starting height is the same. Does all the potential energy become kinetic energy?"
+        },
+        {
+          "label": "It decreases",
+          "feedback": "Does the speed graph become less steep too?"
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Choose 30° and 8 m. Seek to the end at μ = 0.",
+        "Read “Acceleration” and the final speed.",
+        "Set μ = 0.2 and repeat."
+      ],
+      "observe": "What does the slope of the speed graph measure?",
+      "solution": [
+        "Acceleration drops from 4.905 m/s² to 3.206 m/s² and final speed from 8.859 m/s to 7.162 m/s. Friction does negative work. L is the ramp length."
+      ],
+      "equations": [
+        "a = g (sin θ − μ cos θ)",
+        "v² = 2aL"
+      ],
+      "extra": "With no friction, shorten the ramp from 8 m to 2 m. What is the new final speed?",
+      "extraAnswer": "At fixed acceleration the final speed scales with the square root of length. It halves to about 4.429 m/s."
+    },
+    "university": {
+      "title": "University",
+      "question": "Which coefficient prevents sliding at 30°?",
+      "intro": [
+        "Release the block from rest. Static friction adjusts up to a maximum of μₛN."
+      ],
+      "choices": [
+        {
+          "label": "0.5",
+          "feedback": "The sine alone misses the normal force."
+        },
+        {
+          "label": "0.6",
+          "feedback": "Compare this value with tan 30°."
+        },
+        {
+          "label": "Neither",
+          "feedback": "Static friction can balance a nonzero downslope force."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Set 30° and 8 m. Play at μ = 0.5.",
+        "Choose μ = 0.6. Watch the position for four seconds.",
+        "Keep the coefficient and change the angle to 35°."
+      ],
+      "observe": "When does static friction reach its limit?",
+      "solution": [
+        "Since tan 30° ≈ 0.577, 0.5 is insufficient. At 0.6 the block stays still. Four seconds is only the observation window. The model uses equal static and kinetic coefficients."
+      ],
+      "equations": [
+        "mg sin θ ≤ μₛ mg cos θ",
+        "μₛ ≥ tan θ"
+      ],
+      "extra": "Is μ = 0.6 sufficient at 35°?",
+      "extraAnswer": "No. Since tan 35° ≈ 0.700, the block slides."
+    }
+  },
+  "circle": {
+    "primary": {
+      "title": "Primary",
+      "question": "Where will the ball be after a quarter turn counterclockwise?",
+      "intro": [
+        "Picture a clock face. The ball starts at three o’clock."
+      ],
+      "choices": [
+        {
+          "label": "On the left",
+          "feedback": "It takes half a turn to reach nine."
+        },
+        {
+          "label": "At the bottom",
+          "feedback": "Clockwise motion would take it to six."
+        },
+        {
+          "label": "At the top",
+          "feedback": "Trace the arc between three and twelve."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Select “Counterclockwise”.",
+        "Press “Quarter turn”. Where is the ball?",
+        "Reverse the direction and try again."
+      ],
+      "observe": "Which clock numbers did the ball reach?",
+      "solution": [
+        "It reaches twelve counterclockwise and six clockwise."
+      ],
+      "equations": [],
+      "extra": "Do both directions reach the same spot after half a turn?",
+      "extraAnswer": "Yes. Both reach nine o’clock."
+    },
+    "middle": {
+      "title": "Middle school",
+      "question": "How does speed change on a larger circle with the same period?",
+      "intro": [
+        "The period is the time for one turn. Both balls complete one turn in four seconds."
+      ],
+      "choices": [
+        {
+          "label": "It decreases",
+          "feedback": "The larger circle has a longer circumference."
+        },
+        {
+          "label": "It increases",
+          "feedback": "More distance is covered in the same time."
+        },
+        {
+          "label": "It stays the same",
+          "feedback": "The times match. Compare the distances too."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Set “Period” to 4 s and radius to 1 m.",
+        "Read “Speed” and advance a quarter turn.",
+        "Repeat with a radius of 2 m."
+      ],
+      "observe": "How long did the quarter turn take when the radius doubled?",
+      "solution": [
+        "Both take 1 s. Doubling the circumference raises speed from about 1.571 m/s to 3.142 m/s."
+      ],
+      "equations": [],
+      "extra": "Keep 2 m and set the period to 2 s. What is the speed?",
+      "extraAnswer": "The same distance takes half as long. Speed doubles to about 6.283 m/s."
+    },
+    "high-school": {
+      "title": "High school",
+      "question": "How does halving the period affect centripetal acceleration?",
+      "intro": [
+        "Keep radius fixed. Green v shows the direction of motion and yellow a points inward."
+      ],
+      "choices": [
+        {
+          "label": "It quadruples",
+          "feedback": "Test whether acceleration scales with speed squared."
+        },
+        {
+          "label": "It doubles",
+          "feedback": "Speed is the quantity that doubles."
+        },
+        {
+          "label": "It vanishes",
+          "feedback": "At constant speed the direction of velocity still changes."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Choose a radius of 2 m and a period of 4 s.",
+        "Read “Centripetal acceleration”. Inspect the arrows after a quarter turn.",
+        "Set the period to 2 s. Compare the accelerations by division."
+      ],
+      "observe": "Does the angle between the arrows change?",
+      "solution": [
+        "Acceleration rises from 4.935 m/s² to 19.739 m/s². Velocity is tangent to the circle and acceleration points inward. They are perpendicular. The arrows show directions with separate scales."
+      ],
+      "equations": [
+        "v = 2πR/T",
+        "a = v²/R = 4π²R/T²"
+      ],
+      "extra": "Reverse only the direction. Does acceleration change in magnitude?",
+      "extraAnswer": "No. At the same point velocity reverses and acceleration still points inward."
+    },
+    "university": {
+      "title": "University",
+      "question": "What does reversing rotation do to the position graphs?",
+      "intro": [
+        "Start at (R, 0) viewed from above. Right is positive x and up is positive y."
+      ],
+      "choices": [
+        {
+          "label": "Both change sign",
+          "feedback": "Both initial x values are positive."
+        },
+        {
+          "label": "Only y changes sign",
+          "feedback": "Use the odd symmetry of sine and even symmetry of cosine."
+        },
+        {
+          "label": "Only x changes sign",
+          "feedback": "Compare y after a quarter turn."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Select 2 m and 4 s. Advance a quarter turn counterclockwise.",
+        "Repeat clockwise.",
+        "Compare both graphs at 0.5 s and 1 s."
+      ],
+      "observe": "Can the horizontal position alone reveal the direction?",
+      "solution": [
+        "Reversal changes the sign of ω. The x values agree. After 1 s the y values are +2 m and −2 m respectively. The x graph alone cannot distinguish the two motions."
+      ],
+      "equations": [
+        "x = R cos(ωt)",
+        "y = R sin(ωt)",
+        "ω = ±2π/T",
+        "x² + y² = R²"
+      ],
+      "extra": "What is x² + y² at 0.5 s for each direction?",
+      "extraAnswer": "4 m². Reversing the sign of one component leaves the sum of squares unchanged."
+    }
   }
 }

@@ -9,6 +9,7 @@
   import IstanbulSignature from '../IstanbulSignature.svelte'
   import { guide } from '../guide'
   import { lessons, levels, ui, type Level } from './copy'
+  import Motion from '../motion/Motion.svelte'
   import DropLab from './DropLab.svelte'
   import SwingLab from './SwingLab.svelte'
   import library from './academy-library.webp?no-inline'
@@ -166,8 +167,10 @@
         <div class="ac-lab panel">
           {#if entry.id === 'free-fall'}
             <DropLab {locale} {suspended} />
-          {:else}
+          {:else if entry.id === 'simple-pendulum'}
             <SwingLab {locale} {suspended} />
+          {:else}
+            <Motion kind={entry.id} {locale} {suspended} />
           {/if}
         </div>
       </div>

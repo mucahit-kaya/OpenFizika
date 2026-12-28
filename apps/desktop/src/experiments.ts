@@ -1,3 +1,4 @@
+import { motionText } from './motion/text.js'
 import type { Locale } from './locale.js'
 import { messages } from './text.js'
 import { pendulumDefaults } from './pendulum.js'
@@ -16,6 +17,10 @@ export const experiments = [
     title: (locale: Locale) => pendulumTitle[locale],
     defaults: pendulumDefaults,
   },
+  { id: 'projectile', status: 'runnable', title: (locale: Locale) => motionText[locale].projectile },
+  { id: 'spring', status: 'runnable', title: (locale: Locale) => motionText[locale].spring },
+  { id: 'ramp', status: 'runnable', title: (locale: Locale) => motionText[locale].ramp },
+  { id: 'circle', status: 'runnable', title: (locale: Locale) => motionText[locale].circle },
 ] as const
 
 export function runnable(id: string) {

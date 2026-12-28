@@ -12,10 +12,14 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
-  import { ArrowLeft, Atom, Moon, Presentation, Sun } from '@lucide/svelte'
+  import { ArrowLeft, Atom, Moon, Presentation, Sun, Settings, FlaskConical, GraduationCap } from '@lucide/svelte'
   import GraphicsPrompt, { type GraphicsChoice } from './GraphicsPrompt.svelte'
-  import { initialLanguage, saveLanguage } from './locale'
-  import { homeText, readMode, saveMode, type EntryId, type HomeMode } from './home'
+  import Academy from './academy/Academy.svelte'
+  import Preferences from './academy/Settings.svelte'
+  import { readAppearance, persist } from './academy/preferences'
+  import { ui } from './academy/copy'
+  import { initialLanguage } from './locale'
+  import { homeText, readMode, type EntryId, type HomeMode } from './home'
   import Home from './Home.svelte'
   import LanguagePicker from './LanguagePicker.svelte'
   import { messages } from './text'
@@ -30,8 +34,16 @@
   const initial = initialLanguage(browser)
   let locale = $state<Locale>(initial.locale)
   let mode = $state<HomeMode>(readMode(browser))
-  let dark = $state(false)
-  let board = $state(false)
+  const appearance = readAppearance(browser)
+  let rows = $state(appearance.rows)
+  let dark = $state(appearance.dark)
+  let board = $state(appearance.board)
+  let remember = $state(appearance.remember)
+  let storageError = $state(false)
+  let academy = $state(false)
+  let settings = $state(false)
+  let trigger = $state<HTMLButtonElement>()
+  const t = $derived(ui[locale])
   const text = $derived(messages[locale].text)
   const labels = $derived(homeText[locale])
 
@@ -56,14 +68,35 @@
     return pending
   }
 
+  function save() {
+    if (remember) storageError = !persist(window, { locale, mode, rows, board, dark })
+  }
+
+  function toggle(key: 'dark' | 'board' | 'remember') {
+    if (key === 'board') board = !board
+    if (key === 'dark') dark = !dark
+    if (key === 'remember') {
+      remember = !remember
+      if (!remember) storageError = !persist(window, null)
+    }
+    save()
+  }
+
+  function switchPage(next: boolean) {
+    if (next === academy) return
+    firstHome = false
+    academy = next
+    window.scrollTo(0, 0)
+  }
+
   function chooseLanguage(choice: Locale) {
     locale = choice
-    saveLanguage(window, choice)
+    save()
   }
 
   function change(choice: HomeMode) {
     mode = choice
-    saveMode(window, choice)
+    save()
   }
 
   $effect.pre(() => { document.documentElement.lang = locale })
@@ -73,7 +106,7 @@
   })
 </script>
 
-<svelte:head><title>{title?.(locale) ?? labels.title} · OpenFizika</title></svelte:head>
+<svelte:head><title>{title?.(locale) ?? (academy ? t.academy : labels.title)} · OpenFizika</title></svelte:head>
 
 {#snippet header(preview?: Preview, tools?: Snippet)}
   <header class={['of-bar', { inside: !!View }]}>
@@ -89,17 +122,27 @@
         </div>
         {@render tools?.()}
       {/if}
+      {#if !View}
+        <nav class="of-sections">
+          <button aria-pressed={!academy} onclick={() => switchPage(false)}><FlaskConical />{labels.title}</button>
+          <button aria-pressed={academy} onclick={() => switchPage(true)}><GraduationCap />{t.academy}</button>
+        </nav>
+      {/if}
       <div class="of-preferences">
         <button class="of-board" aria-label={text.board} aria-pressed={board}
-          title={text.board} onclick={() => board = !board}>
+          title={text.board} onclick={() => toggle('board')}>
           <Presentation /><span>{text.board}</span>
         </button>
-        <LanguagePicker {locale} prompt={takePrompt} choose={chooseLanguage}
+        <LanguagePicker {locale} {remember} rememberLabel={t.remember} toggleRemember={() => toggle('remember')} prompt={takePrompt} choose={chooseLanguage}
           visibility={open => choosingLanguage = open} />
         <button class="icon of-theme" aria-label={dark ? text.light : text.dark}
-          title={dark ? text.light : text.dark} onclick={() => dark = !dark}>
+          title={dark ? text.light : text.dark} onclick={() => toggle('dark')}>
           {#if dark}<Sun />{:else}<Moon />{/if}
         </button>
+        {#if !View}
+          <button class="icon" bind:this={trigger} title={t.settings} aria-label={t.settings} aria-haspopup="dialog"
+            onclick={() => settings = true}><Settings /></button>
+        {/if}
       </div>
       {#if View && navigate}
         <button class="of-back" aria-label={labels.menu} title={labels.menu} onclick={() => navigate?.(null)}>
@@ -122,11 +165,19 @@
 {:else if navigate}
   <div class="of-start">
     {@render header()}
-    <Home {locale} {mode} {change} open={id => {
-      firstHome = false
-      navigate?.(id)
-    }} />
-    {#if graphics && !choosingLanguage}
+    {#if academy}
+      <Academy {locale} {rows} changeLayout={value => { rows = value; save() }} suspended={settings || choosingLanguage} />
+    {:else}
+      <Home {locale} {mode} {change} open={id => {
+        firstHome = false
+        navigate?.(id)
+      }} />
+    {/if}
+    {#if settings}
+      <Preferences {locale} choose={chooseLanguage} {board} {dark} {remember} {toggle} error={storageError}
+        close={() => { settings = false; trigger?.focus({ preventScroll: true }) }} />
+    {/if}
+    {#if graphics && !choosingLanguage && !settings}
       <GraphicsPrompt {locale} choice={graphics} done={() => graphics = null} />
     {/if}
   </div>

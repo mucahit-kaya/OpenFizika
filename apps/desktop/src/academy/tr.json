@@ -1,0 +1,189 @@
+{
+  "free-fall": {
+    "primary": {
+      "title": "İlkokul",
+      "question": "Top önce Dünya’da mı, Ay’da mı yere düşer?",
+      "intro": [
+        "Bir topu elinizden bıraktığınızı düşünün. Yer çekimi topu aşağı çeker. Top düştükçe hızlanır.",
+        "Bu deneyde topu itmeden bırakıyoruz. Hava direncini hesaba katmıyoruz."
+      ],
+      "choices": [
+        "Dünya’da",
+        "Ay’da",
+        "Aynı anda"
+      ],
+      "correct": 0,
+      "task": "Yüksekliği 40 m olarak ayarlayın. Önce Dünya’yı seçip “Başlat” düğmesine basın. Top yere değdiğinde geçen süreyi okuyun. Yüksekliği değiştirmeden deneyi Ay’da tekrarlayın.",
+      "observe": "İki denemede de top yere değdiğinde saate bakın. Top nerede daha uzun süre havada kaldı?",
+      "solution": [
+        "Top Dünya’da yaklaşık 2,9 saniyede, Ay’da ise 7 saniyede yere düşer. Ay’da da yer çekimi vardır. Ancak yer çekimi daha zayıf olduğu için top daha yavaş hızlanır."
+      ],
+      "equations": [],
+      "extra": "Mars’ta aynı yükseklikten bırakılan topun düşüş süresi sizce bu iki sürenin arasında mı kalır?"
+    },
+    "middle": {
+      "title": "Ortaokul",
+      "question": "Düşüş süresinin yarısında top yerden kaç metre yüksektedir?",
+      "intro": [
+        "Topu 40 m yükseklikten itmeden bırakıyoruz. Sizce düşüşün ilk yarısında mı, ikinci yarısında mı daha çok yol alır?",
+        "Yüksekliği yerden ölçüyoruz. Topun ne kadar düştüğünü bulmak için o andaki yüksekliği başlangıç yüksekliğinden çıkarabilirsiniz. Hava direncini ihmal ediyoruz."
+      ],
+      "choices": [
+        "10 m",
+        "20 m",
+        "30 m"
+      ],
+      "correct": 2,
+      "task": "Dünya’yı seçin ve yüksekliği 40 m olarak ayarlayın. “Sürenin yarısı” düğmesine basın. Topun o anda yerden kaç metre yüksekte olduğunu okuyun.",
+      "observe": "Zaman çizgisini sona getirin. Topun düşüşün ilk ve ikinci yarısında aldığı yolları karşılaştırın.",
+      "solution": [
+        "Top sürenin ilk yarısında 10 m, ikinci yarısında 30 m düşer. Top hızlandıkça eşit sürelerde aldığı yol artar."
+      ],
+      "equations": [
+        "40 m − 10 m = 30 m"
+      ],
+      "extra": "Top 20 m yükseklikten bırakılsaydı düşüş süresinin yarısında yerden kaç metre yüksekte olurdu?"
+    },
+    "high-school": {
+      "title": "Lise",
+      "question": "Bırakma yüksekliği dört katına çıkarsa düşüş süresi nasıl değişir?",
+      "intro": [
+        "Hava direncini ihmal edelim. İlk hızı sıfır olan bir cismin sürati zamanla, aldığı yol ise zamanın karesiyle orantılıdır."
+      ],
+      "choices": [
+        "Değişmez",
+        "2 katına çıkar",
+        "4 katına çıkar"
+      ],
+      "correct": 1,
+      "task": "Dünya’da topu önce 10 m, sonra 40 m yükseklikten bırakın. İki düşüşün sürelerini ve yere çarpma anındaki süratleri karşılaştırın.",
+      "observe": "“Düşey hız” grafiğini seçin. Eksenlerdeki değerlerden yararlanarak iki doğrunun eğimlerini karşılaştırın. Düşey hız negatifken sürat neden pozitiftir?",
+      "solution": [
+        "H başlangıç yüksekliği, g yer çekimi ivmesinin büyüklüğü, T ise toplam düşüş süresidir. Top yere değdiğinde h sıfır olur. H dört katına çıkınca düşüş süresi iki katına çıkar. Dünya’da bu süre 1,428 s’den 2,856 s’ye çıkar.",
+        "Yukarı yönü pozitif alırsak düşey hız v = −gt, sürat ise |v| olur. Her ikisinin birimi m/s, ivmenin birimi m/s²’dir. Aynı yerde bırakma yüksekliği dört katına çıktığında çarpma sürati de iki katına çıkar."
+      ],
+      "equations": [
+        "h = H − ½gt²",
+        "T = √(2H/g)"
+      ],
+      "extra": "Bırakma yüksekliği 5 m’den 45 m’ye çıktığında düşüş süresi kaç katına çıkar?"
+    },
+    "university": {
+      "title": "Üniversite",
+      "question": "Düşüş süresinin yarısında topun yüksekliği g’ye bağlı mıdır?",
+      "intro": [
+        "Yukarı yönü pozitif alalım. İvme sabit ve −g, başlangıç hızı sıfır, başlangıç yüksekliği ise H olsun. Geçen süreyi toplam düşüş süresine bölerek boyutsuz bir zaman değişkeni tanımlayabiliriz."
+      ],
+      "choices": [
+        "Evet",
+        "Hayır"
+      ],
+      "correct": 1,
+      "task": "Başlangıç yüksekliğini 40 m olarak ayarlayın. Dünya, Ay ve Mars için “Sürenin yarısı” düğmesine basın. O andaki yükseklikleri, geçen süreleri ve süratleri karşılaştırın.",
+      "observe": "Her düşüş için geçen süreyi o düşüşün toplam süresine bölün. Yükseklikleri karşılaştırırken geçen sürenin mi, yoksa bulduğunuz oranın mı aynı olması gerekir?",
+      "solution": [
+        "τ, geçen sürenin toplam düşüş süresine oranıdır. τ = 1/2 için h/H = 3/4 olur. Süre ve sürat g’ye bağlı olsa da h/H değerini τ’ya göre çizdiğimizde üç eğri çakışır. Bu sonuç sabit ivme ve sıfır başlangıç hızı için geçerlidir.",
+        "İvmenin zamana göre iki kez integralini alın. İntegrasyon sabitlerini v(0) = 0 ve h(0) = H koşulları belirler. h(T) = 0 koşulundan gT² = 2H elde edilir. Konum denkleminde t yerine τT yazın. Hava direnci bu ölçeklemeyi bozabilir."
+      ],
+      "equations": [
+        "v = −gt   h = H − ½gt²",
+        "τ = t/T   h/H = 1 − τ²"
+      ],
+      "extra": "τ = 1/4 için h/H oranını hesaplayın. Başlangıç hızı sıfır olmasaydı konum denklemine hangi terim eklenirdi?"
+    }
+  },
+  "simple-pendulum": {
+    "primary": {
+      "title": "İlkokul",
+      "question": "Hangi sarkaç başlangıç noktasına daha önce döner?",
+      "intro": [
+        "Bir salıncağı hafifçe çekip bıraktığınızı düşünün. Salıncak karşı tarafa gidip ilk konumuna döndüğünde bir tam salınım yapar.",
+        "Bu deneyde sarkacı itmeden bırakıyoruz. Sürtünmeyi ve hava direncini hesaba katmıyoruz."
+      ],
+      "choices": [
+        "Uzun ipli",
+        "Kısa ipli",
+        "İkisi birlikte"
+      ],
+      "correct": 1,
+      "task": "Dünya’yı seçin. Bırakma açısını +30° olarak ayarlayın. İp uzunluğunu önce 0,50 m, sonra 2,00 m yapın. Her seferinde “Başlat” düğmesine basıp topun ilk konumuna dönmesini izleyin.",
+      "observe": "Bir tam salınım için geçen süreye periyot denir. İki periyodu karşılaştırın. Çizimin ölçeği değiştiği için ip uzunluğunu ekrandaki değerden okuyun.",
+      "solution": [
+        "Kısa sarkaç yaklaşık 1,44 saniyede, uzun sarkaç 2,89 saniyede geri gelir. Aynı açıdan bırakıldığında uzun ipli sarkacın açısı daha yavaş değişir."
+      ],
+      "equations": [],
+      "extra": "Deneyi 0,25 m ve 1,00 m uzunluğunda iplerle tekrarlayın. Periyot kaç katına çıktı?"
+    },
+    "middle": {
+      "title": "Ortaokul",
+      "question": "Sarkaç en hızlı nerede hareket eder?",
+      "intro": [
+        "Sarkacın açısını ipin düşeyle yaptığı açı olarak tanımlarız. Bu açı sıfır olduğunda top da durur mu?",
+        "Topu itmeden bırakıyoruz. Sürtünme yok. Açının zamanla ne kadar hızlı değiştiğini açısal hız gösterir. Birimi rad/s’dir."
+      ],
+      "choices": [
+        "En altta",
+        "Uçlarda",
+        "Her yerde aynı"
+      ],
+      "correct": 0,
+      "task": "Dünya’yı seçin. İp uzunluğunu 1 m, bırakma açısını +30° olarak ayarlayın. “İlk alt geçiş” düğmesine basıp açıyı ve açısal hızı okuyun. Deneyi Ay’da tekrarlayın.",
+      "observe": "“Açısal hız” grafiğini seçin. En alt noktadaki değeri uç noktadaki değerle karşılaştırın. Eksi işareti hangi yönü gösteriyor?",
+      "solution": [
+        "Sarkaç en alt noktadan geçerken açısı sıfır, açısal hızının büyüklüğü ise en yüksek değerindedir. Sağı pozitif aldık. Top ilk geçişte sola doğru hareket ettiği için açısal hızı negatiftir. Bırakıldığı andan ilk geçişe kadar bir periyodun dörtte biri geçer."
+      ],
+      "equations": [
+        "t₁ = T/4"
+      ],
+      "extra": "Mars’taki ilk alt geçiş süresini tahmin edin. Ardından açıyı 0° olarak ayarlayın. Topun en alt noktadan geçmesiyle o noktada durgun hâlde bırakılması arasında ne fark var?"
+    },
+    "high-school": {
+      "title": "Lise",
+      "question": "Bırakma açısı büyüdüğünde periyot nasıl değişir?",
+      "intro": [
+        "Küçük açılarda periyodu ip uzunluğu ve yer çekimi ivmesinden hesaplayabiliriz. Açı büyüdüğünde bu yaklaşım ne kadar iyi sonuç verir?"
+      ],
+      "choices": [
+        "Kısalır",
+        "Aynı kalır",
+        "Uzar"
+      ],
+      "correct": 2,
+      "task": "Dünya’yı seçin ve ip uzunluğunu 1 m olarak ayarlayın. Sarkacı önce +10°, ardından +60° açıyla bırakın. Her iki durumda da bir tam salınımın ne kadar sürdüğünü karşılaştırın.",
+      "observe": "Açı grafiğinde art arda gelen iki tepe arasındaki süreyi okuyun. Eksen ölçeği değiştiğinde süreleri nasıl karşılaştırabilirsiniz?",
+      "solution": [
+        "L ip uzunluğu, g yer çekimi ivmesinin büyüklüğüdür. Küçük açı yaklaşımı 2,006 s verir. Doğrusal olmayan modelde periyot 2,010 s’den 2,153 s’ye çıkar. Açı büyüdükçe sin θ ≈ θ yaklaşımı zayıflar. θ radyan cinsindendir.",
+        "Sürtünmesiz sarkacı durgun hâlde bırakıyoruz. Küçük açılarda geri çağırıcı açısal ivme yaklaşık olarak açıyla orantılıdır. Büyük açılarda sinüs daha yavaş büyür."
+      ],
+      "equations": [
+        "θ̈ = −(g/L) sin θ",
+        "T₀ ≈ 2π√(L/g)"
+      ],
+      "extra": "Bırakma açısını −60° olarak ayarlayın. Periyot ve ilk alt geçişteki hareket yönü nasıl değişiyor?"
+    },
+    "university": {
+      "title": "Üniversite",
+      "question": "Başlangıç açısının işareti periyodu etkiler mi?",
+      "intro": [
+        "Sabit bir noktaya bağlı, kütlesiz ve esnemeyen bir ipin ucundaki noktasal kütleyi ele alalım. Sönüm ve dış kuvvetle zorlama yoktur. Açıyı aşağı yönlü düşeyden ölçüyoruz. Sağa doğru olan açıları pozitif alıyoruz."
+      ],
+      "choices": [
+        "Evet",
+        "Hayır"
+      ],
+      "correct": 1,
+      "task": "Dünya’yı seçin. İp uzunluğunu 1 m olarak ayarlayın. +60° ve −60° için periyodu ve ilk alt geçişteki açısal hızı karşılaştırın.",
+      "observe": "İki açısal hız eğrisini karşılaştırın. Yalnızca enerjiyi bilerek hareketin yönünü belirleyebilir misiniz?",
+      "solution": [
+        "θ radyan cinsindendir. Sinüs tek fonksiyondur. Başlangıç açısının işareti ters çevrildiğinde hareket düşeye göre aynalanır. Her iki durumda da T ≈ 2,153 s olur. İlk alt geçişteki açısal hızlar sırasıyla −3,1321 ve +3,1321 rad/s’dir.",
+        "Açısal ivmeyi bulmak için teğetsel ivmeyi L’ye bölün. Hareket denklemini ω = dθ/dt ile çarpın. Sarkacın a açısında durgun olduğu andan başlayarak integral alın. Enerji yalnızca açısal hızın büyüklüğünü verir. İlk geçişteki yönü başlangıç ivmesi belirler. Sönüm varsa bu enerji eşitliği geçerli değildir."
+      ],
+      "equations": [
+        "θ̈ = −(g/L) sin θ",
+        "ω² = (2g/L) (cos θ − cos a)",
+        "ω₁ = −2√(g/L) sin(a/2)"
+      ],
+      "extra": "a = 0 için denklemi inceleyin. Zaman ilerlediği hâlde neden bir periyot veya ilk alt geçiş ölçemiyoruz?"
+    }
+  }
+}

@@ -367,3 +367,52 @@ test('the scene projects signed release, tangents and equilibrium with local ref
     for (const [, ref] of svg.matchAll(/(?:href="|url\()#([^")]+)/g)) assert.ok(ids.includes(ref))
   }
 })
+
+test('Academy has the same two topics, four levels and answer keys in each locale', async () => {
+  const { lessons, levels, ui } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  const { default: Academy } = await vite.ssrLoadModule('/src/academy/Academy.svelte')
+  assert.deepEqual(levels, ['primary', 'middle', 'high-school', 'university'])
+  for (const locale of ['tr', 'en', 'de']) {
+    const body = render(Academy, { props: { locale, suspended: false, rows: false, changeLayout() {} } }).body
+    assert.ok(body.includes(ui[locale].heading))
+    assert.deepEqual(Object.keys(lessons[locale]), ['free-fall', 'simple-pendulum'])
+    for (const [topic, data] of Object.entries(lessons[locale])) {
+      assert.ok(body.includes('data-topic="' + topic + '"'))
+      assert.deepEqual(Object.keys(data), levels)
+      for (const [level, row] of Object.entries(data)) {
+        const reference = lessons.en[topic][level]
+        assert.equal(row.correct, reference.correct)
+        assert.equal(row.choices.length, reference.choices.length)
+        assert.ok(row.choices[row.correct] && row.intro.length && row.solution.length)
+        for (const line of [row.title, row.question, ...row.intro, ...row.choices,
+          row.task, row.observe, ...row.solution, ...row.equations, row.extra]) {
+          assert.ok(line.trim(), locale + ' / ' + topic + ' / ' + level)
+        }
+      }
+    }
+  }
+})
+
+test('appearance storage is optional and excludes answers, measurements and other app keys', async () => {
+  const { readAppearance, persist } = await vite.ssrLoadModule('/src/academy/preferences.ts')
+  const store = new Map([['unrelated', 'preserve']])
+  const browser = { localStorage: {
+    getItem: key => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, value),
+    removeItem: key => store.delete(key),
+  } }
+  assert.equal(readAppearance(browser).remember, false)
+  store.set('openfizika.locale.v1', 'de')
+  assert.equal(readAppearance(browser).remember, true)
+  assert.equal(store.size, 2)
+  assert.ok(persist(browser, { locale: 'tr', mode: 'gallery', rows: true, dark: true, board: false, answer: 42, result: 3 }))
+  assert.deepEqual(readAppearance(browser), { rows: true, dark: true, board: false, remember: true })
+  assert.equal(store.get('openfizika.locale.v1'), 'tr')
+  assert.equal(store.get('openfizika.homeView.v1'), 'gallery')
+  assert.deepEqual(JSON.parse(store.get('openfizika.appearance.v1')), { rows: true, dark: true, board: false })
+  assert.ok(persist(browser, null))
+  assert.deepEqual([...store], [['unrelated', 'preserve']])
+  const denied = { get localStorage() { throw new Error('denied') } }
+  assert.equal(readAppearance(denied).remember, false)
+  assert.equal(persist(denied, null), false)
+})

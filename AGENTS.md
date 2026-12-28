@@ -10,6 +10,7 @@ Handle each task directly. Delegate only at the project owner's explicit request
 
 - Inspect local changes. Before editing a subtree, read its guide in `core/AGENTS.md`, `validation/AGENTS.md` or `apps/desktop/AGENTS.md`. The desktop guide also covers `src-tauri`.
 - Use only relevant skills in `.agents/skills/` and their supporting references. Use `openfizika-education` for teaching material.
+- For Turkish UI and lessons, follow the [Turkish writing guide](docs/education/turkish-style.md).
 - Check `docs/decisions/` for existing decisions. Use `ADR-template.md` for lasting architectural changes and preserve decision history.
 - Keep changes focused and maintainable. Preserve user work, `.venv` and unrelated files. Keep secrets, private logs, build outputs and machine-specific paths out of shared files. Perform version control operations only as authorized.
 

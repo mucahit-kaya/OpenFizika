@@ -1,0 +1,145 @@
+.ac {
+  width: min(1120px, 94%); margin: clamp(18px, 3.6vh, 40px) auto 0;
+  overflow-wrap: anywhere; --ac-gap: clamp(14px, 1.7vw, 22px);
+  --ac-shadow: 0 6px 18px -8px #183e6b18;
+}
+.ac h1, .ac h2, .ac h3, .ac b { letter-spacing: -.025em; }
+.ac h1 { font-size: 2.2em; font-weight: 720; line-height: 1.14; text-wrap: balance; }
+.ac h1:focus { outline: none; }
+.ac h2 { font-size: 1.43em; }
+.ac h3 { margin: 1.2em 0 .6em; font-size: 1.1em; }
+.ac p { color: var(--of-secondary); line-height: 1.55; text-wrap: pretty; }
+.ac p + p { margin-top: .75em; }
+.ac .panel { box-shadow: var(--ac-shadow); }
+.ac i { display: grid; place-items: center; flex: none; font-style: normal; border-radius: 50%; }
+.ac-banner {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+  min-height: clamp(180px, 23vh, 230px); border-radius: 21px; color: #10294d; background: #e7f3ff;
+}
+/* The notebook and the brass instrument share a baseline. Keep the entire drawing in view. */
+.ac-banner img {
+  position: absolute; width: 64%; height: 100%; inset: 0 0 0 auto; object-fit: contain;
+  object-position: 70% center; z-index: -1; pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, black 23%);
+}
+.ac-banner>div { padding: 30px 4%; width: 52%; }
+.ac-banner h1 { font-size: clamp(2em, 3.8vw, 3em); letter-spacing: -.052em; }
+.ac-banner p { margin-top: 12px; color: #405d7b; font-size: 1.08em; max-width: 24em; }
+[data-theme=dark] .ac-banner { color: var(--of-text); background: #193458; }
+/* Convert the pale paper to a blueprint without loading a second illustration. */
+[data-theme=dark] .ac-banner img {
+  filter: invert(1) hue-rotate(180deg) contrast(1.18) saturate(.86);
+  mix-blend-mode: screen;
+}
+[data-theme=dark] .ac-banner p { color: #d5e8ff; }
+.ac-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 22px 0 14px; }
+.ac-line .of-designs { width: auto; }
+.ac-line .of-variant { padding-inline: 0; }
+.ac-tiles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--ac-gap); }
+.ac-card, .ac-level {
+  text-align: left; padding: 0; overflow: hidden; gap: 0; justify-content: start; font-size: 1em;
+  border-radius: var(--of-radius); background: var(--of-panel); border: 1px solid var(--of-divider);
+}
+.ac-card { flex-direction: column; align-items: stretch; }
+.ac-art { display: block; position: relative; overflow: hidden; }
+.ac-art svg.of-illustration { position: absolute; inset: 0; }
+.ac-card .ac-art { aspect-ratio: 2.16; }
+.ac-caption, .ac-level { display: flex; align-items: center; gap: 16px; padding: 1.3em 1.42em; }
+.ac-caption { flex: 1; }
+.ac-caption>span, .ac-level>span { flex: 1; min-width: 0; }
+.ac-caption b, .ac-level b { font-size: 1.34em; font-weight: 700; }
+.ac-caption span span, .ac-level span span {
+  display: block; margin-top: .4em; line-height: 1.46; font-weight: 420; color: var(--of-secondary);
+}
+.ac-caption i, .ac-level i { width: 2.7em; height: 2.7em; color: var(--of-accent); background: var(--of-selected); }
+.ac-tiles.rows { grid-template-columns: 1fr; }
+.rows .ac-card { flex-direction: row; }
+.rows .ac-card .ac-art { width: 24%; aspect-ratio: auto; }
+.ac + .of-signature { padding: 20px 0 16px; }
+.ac + .of-signature>svg { width: min(230px, 56vw); }
+.ac-crumb { margin: -8px 0 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ac-crumb>svg { color: var(--of-secondary); }
+.ac-crumb button { color: var(--of-accent); background: transparent; padding-inline: 6px; }
+.ac-crumb .ac-change { margin-left: auto; padding: 6px 12px; background: var(--of-panel); }
+.ac-subject { display: flex; align-items: stretch; overflow: hidden; }
+.ac-subject .ac-art { flex: none; width: 32%; }
+.ac-subject>div+div { align-self: center; padding: clamp(18px, 3vw, 36px); }
+.ac-subject b { color: var(--of-accent); }
+.ac-subject h1 { margin: .2em 0 .28em; }
+.ac-question { margin: 1.25em 0 .78em; }
+.ac-level { padding-block: 1.55em; }
+.ac-level>svg { color: var(--of-secondary); }
+.ac-level i { width: 3.2em; height: 3.2em; border-radius: 15px; }
+.ac-level i svg { width: 1.65em; height: 1.65em; }
+.ac-level:first-child i { background: #dcf4ea; color: #106451; }
+.ac-level:nth-child(3) i { background: #fff0d3; color: #95500c; }
+.ac-level:nth-child(4) i { background: #efe7ff; color: #64459d; }
+@media (hover: hover) {
+  .ac-tiles button:hover { border-color: var(--of-accent); box-shadow: 0 5px 16px #17579f19; }
+  .ac-card:hover i { color: var(--of-on-action); background: var(--of-action); }
+}
+.ac-lesson { display: grid; grid-template-columns: .92fr 1.08fr; align-items: start; gap: var(--ac-gap); padding-bottom: 6px; }
+.ac-lesson article {
+  min-width: 0; background: var(--of-panel); padding: clamp(18px, 2.3vw, 32px);
+  border-radius: var(--of-radius); border: 1px solid var(--of-divider); box-shadow: var(--ac-shadow);
+}
+.ac-lesson h1 { font-size: clamp(1.55em, 2.3vw, 2em); line-height: 1.21; }
+.ac-lesson article>p { font-size: 1.05em; }
+.ac-steps { display: flex; gap: 3px; flex-wrap: wrap; margin: 22px 0; padding: 4px; background: var(--of-control); border-radius: 14px; }
+.ac-steps button { flex: 1 1 auto; padding-inline: 6px; font-size: .9em; }
+.ac-steps i, .ac-answer i { width: 1.6em; height: 1.6em; font-size: .89em; border: 1px solid var(--of-divider); }
+.ac-steps [aria-pressed=true] { background: var(--of-panel); box-shadow: var(--ac-shadow); }
+.ac [aria-pressed=true] i { background: var(--of-action); color: var(--of-on-action); border-color: transparent; }
+.ac-answer { display: flex; width: 100%; justify-content: start; gap: 12px; margin-top: 9px; padding: .8em; text-align: left; line-height: 1.45; }
+.ac-answer i { background: var(--of-panel); }
+.ac-answer svg { margin-left: auto; }
+.ac-reveal { margin-top: 18px; color: var(--of-accent); }
+.ac-flow { display: flex; justify-content: end; gap: 8px; margin-top: 22px; }
+.ac-go { background: var(--of-action); color: var(--of-on-action); padding-inline: 20px; }
+.ac-solution { margin-top: 14px; padding: 16px; border-radius: 12px; background: var(--of-selected); }
+.ac-solution p { margin-top: .6em; color: var(--of-text); }
+.ac-equation { font-family: math, serif; font-size: 1.17em; }
+.ac-lab { min-width: 0; padding: clamp(12px,1.3vw,18px); container-type: inline-size; }
+.ac-places, .ac-inputs, .ac-plots { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ac-places span { margin-left: auto; font-size: .9em; color: var(--of-secondary); }
+.ac-scene { position: relative; display: flex; height: clamp(222px, 28vh, 295px); margin-block: 12px 0; }
+.ac-scene .scene { height: 100%; min-height: 0; width: 100%; min-width: 0; border-radius: 12px; }
+.ac-scene>span { position: absolute; bottom: 8px; right: 8px; padding: 6px; border-radius: 7px; background: var(--of-panel); }
+.ac-inputs { margin-block: 12px; gap: 14px; }
+.ac-control { flex: 1 1 190px; min-width: 0; }
+.ac-control label { display: flex; justify-content: space-between; flex-wrap: wrap; font-size: .91em; margin-bottom: 5px; gap: 5px; }
+.ac-plots button { flex: 1 1 auto; display: flex; flex-wrap: wrap; font-size: .88em; padding-inline: 8px; }
+.ac-lab .transport { padding-inline: 0; }
+.ac-lab .plot .caption { display: none; }
+.ac-lab .plot { margin-top: 12px; min-height: 135px; }
+.ac-lab .ac-note { font-size: .83em; margin-top: 10px; }
+@container (max-width: 26em) {
+  .ac-lab .timeline { gap: 6px; }
+  .ac-lab .actions { gap: 5px; }
+  .ac-places button { flex: 1; padding-inline: 4px; }
+  .ac-places span { width: 100%; text-align: end; }
+}
+@media (max-width: 58em) {
+  .ac-lesson { grid-template-columns: 1fr; }
+  .ac-subject .ac-art { width: 37%; }
+  .ac-tiles { gap: 12px; }
+  .ac-caption, .ac-level { padding: 1em; gap: 11px; }
+}
+@media (max-width: 43em) {
+  .ac-banner { flex-direction: column-reverse; align-items: stretch; }
+  .ac-banner>div { width: 100%; padding: 20px 20px 6px; }
+  .ac-banner img { position: relative; width: 118%; height: auto; margin: 0 0 5px -18%; mask-image: none; }
+  .ac-banner p { margin-top: 8px; }
+  .ac-tiles { grid-template-columns: 1fr; }
+  .ac-line { margin: 14px 0 10px; }
+  .ac-caption b, .ac-level b { font-size: 1.15em; }
+  .ac-caption i, .ac-level i { width: 2.2em; height: 2.2em; }
+  .ac-level i svg { width: 1.3em; height: 1.3em; }
+  .ac-crumb { gap: 3px; }
+  .ac-crumb b { font-size: .89em; }
+  .ac-crumb .ac-change { margin-left: 0; }
+  .ac-subject { display: block; }
+  .ac-subject .ac-art { width: 100%; aspect-ratio: 2.35; }
+  .ac-subject h1 { font-size: 1.6em; }
+  .ac-steps i { display: none; }
+}

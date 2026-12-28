@@ -23,7 +23,7 @@ export const pendulumText = {
     preview: 'Tarayıcı, her bırakma açısı için önceden hesaplanan sarkaç verilerinden ara değerleme yapar.',
     loading: 'Sarkaç yükleniyor…', nativeError: 'Sarkaç deneyi masaüstünde çalıştırılamadı.',
     previewError: 'Sarkacın tarayıcı önizlemesi yüklenemedi.',
-    range: 'Modelin süre sınırına ulaşıldı. Yeni bir deneme için yeniden dene.',
+    range: 'Modelin süre sınırına ulaşıldı. Yeni bir deneme için “Yeniden dene” düğmesine basın.',
   },
   de: {
     experiment: 'Experiment', length: 'Fadenlänge', release: 'Startwinkel',

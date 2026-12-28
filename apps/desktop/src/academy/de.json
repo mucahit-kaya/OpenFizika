@@ -1,0 +1,189 @@
+{
+  "free-fall": {
+    "primary": {
+      "title": "Grundschule",
+      "question": "Wo landet der Ball zuerst, auf der Erde oder auf dem Mond?",
+      "intro": [
+        "Stell dir vor, du lässt einen Ball los. Die Schwerkraft zieht ihn nach unten. Er wird immer schneller.",
+        "Lass die Kugel ohne Schubs los. Wir vernachlässigen den Luftwiderstand. Nutze die Uhr auf dem Bildschirm."
+      ],
+      "choices": [
+        "Auf der Erde",
+        "Auf dem Mond",
+        "Gleichzeitig"
+      ],
+      "correct": 0,
+      "task": "Lass den Ball aus 40 m zuerst auf der Erde und dann auf dem Mond los. Drücke jedes Mal Start und lies die Zeit bei der Landung ab. Behalte die Höhe bei.",
+      "observe": "Lies bei jeder Landung die Zeit ab. Wo blieb der Ball länger in der Luft?",
+      "solution": [
+        "Auf der Erde dauert der Fall etwa 2,9 Sekunden, auf dem Mond 7 Sekunden. Auch auf dem Mond gibt es Schwerkraft. Dort ist sie schwächer und der Ball gewinnt langsamer an Tempo."
+      ],
+      "equations": [],
+      "extra": "Wo liegt die Fallzeit auf dem Mars im Vergleich zu den beiden anderen?"
+    },
+    "middle": {
+      "title": "Mittelstufe",
+      "question": "Wie hoch ist der Ball nach der halben Fallzeit?",
+      "intro": [
+        "Ein Ball fällt aus 40 m Höhe aus der Ruhe. Legt er in der ersten oder letzten Sekunde mehr Strecke zurück?",
+        "Die Höhe wird über dem Boden gemessen. Die Fallstrecke ist die seit dem Start verlorene Höhe. Wir vernachlässigen den Luftwiderstand."
+      ],
+      "choices": [
+        "10 m",
+        "20 m",
+        "30 m"
+      ],
+      "correct": 2,
+      "task": "Wähle 40 m auf der Erde. Drücke auf Halbe Fallzeit. Ziehe die angezeigte Höhe von der Starthöhe ab.",
+      "observe": "Schiebe den Zeitregler ans Ende. Vergleiche die Fallstrecken in beiden Hälften.",
+      "solution": [
+        "Der Ball fällt in der ersten Hälfte 10 m und in der zweiten 30 m. Je schneller er wird, desto weiter kommt er in gleich langen Zeitabschnitten."
+      ],
+      "equations": [
+        "40 m − 10 m = 30 m"
+      ],
+      "extra": "Welche Höhe bleibt nach der halben Fallzeit aus 20 m?"
+    },
+    "high-school": {
+      "title": "Oberstufe",
+      "question": "Wie ändert sich die Fallzeit bei vierfacher Höhe?",
+      "intro": [
+        "Wir vernachlässigen den Luftwiderstand. Beim Fall aus der Ruhe wächst das Tempo linear mit der Zeit, die Fallstrecke mit dem Quadrat der Zeit."
+      ],
+      "choices": [
+        "Unverändert",
+        "Sie verdoppelt sich",
+        "Sie vervierfacht sich"
+      ],
+      "correct": 1,
+      "task": "Starte auf der Erde je einen Fall aus 10 m und 40 m. Vergleiche Fallzeit und Aufpralltempo.",
+      "observe": "Wähle die Vertikalgeschwindigkeit. Vergleiche die Steigungen anhand der Achsenwerte. Warum ist das Tempo trotz negativer Geschwindigkeit positiv?",
+      "solution": [
+        "H ist die Starthöhe, g der Betrag der Fallbeschleunigung und T die Fallzeit. Beim Aufprall ist h gleich null. Die Wurzel der vierfachen Höhe ist doppelt so groß. Die Zeit steigt von 1,428 s auf 2,856 s.",
+        "Nach oben zählen wir positiv. Die Vertikalgeschwindigkeit beträgt v = −gt, das Tempo ∣v∣. Beide messen wir in m/s, g in m/s². Auch das Aufpralltempo verdoppelt sich am selben Ort."
+      ],
+      "equations": [
+        "h = H − ½gt²",
+        "T = √(2H/g)"
+      ],
+      "extra": "Um welchen Faktor ändert sich die Zeit von 5 m auf 45 m?"
+    },
+    "university": {
+      "title": "Hochschule",
+      "question": "Hängt die Höhe zur halben Fallzeit von g ab?",
+      "intro": [
+        "Nach oben sei positiv. Die Beschleunigung ist konstant −g, der Anfangsort H und die Anfangsgeschwindigkeit null. Normiere die Zeit mit der gesamten Fallzeit."
+      ],
+      "choices": [
+        "Ja",
+        "Nein"
+      ],
+      "correct": 1,
+      "task": "Wiederhole die Messung zur halben Fallzeit für alle drei Himmelskörper aus 40 m. Vergleiche Höhen, Zeiten und Geschwindigkeitsbeträge.",
+      "observe": "Teile jede Zeitachse durch die jeweilige Fallzeit. Vergleichst du die Höhen zur gleichen Sekunde oder beim gleichen Zeitanteil?",
+      "solution": [
+        "τ ist der Anteil der gesamten Fallzeit. Bei τ = 1/2 ist h/H = 3/4. Die normierten Ortskurven stimmen überein, obwohl Zeit und Tempo von g abhängen. Das gilt bei konstantem g und Start aus der Ruhe.",
+        "Integriere die Beschleunigung zweimal. Die Konstanten folgen aus v(0) = 0 und h(0) = H. Aus h(T) = 0 folgt gT² = 2H. Setze t = τT in die Ortsgleichung ein. Luftwiderstand kann die Skalierung verändern."
+      ],
+      "equations": [
+        "v = −gt   h = H − ½gt²",
+        "τ = t/T   h/H = 1 − τ²"
+      ],
+      "extra": "Berechne den verbleibenden Anteil bei τ = 1/4. Welcher Term käme bei einer Anfangsgeschwindigkeit ungleich null hinzu?"
+    }
+  },
+  "simple-pendulum": {
+    "primary": {
+      "title": "Grundschule",
+      "question": "Welches Pendel kommt zuerst zurück?",
+      "intro": [
+        "Ziehe eine Schaukel ein Stück zurück und lass sie los. Einmal zur anderen Seite und zurück ist eine volle Schwingung.",
+        "Lass die Kugel ohne Schubs los. Im Modell gibt es weder Reibung noch Luftwiderstand."
+      ],
+      "choices": [
+        "Das längere",
+        "Das kürzere",
+        "Beide gleichzeitig"
+      ],
+      "correct": 1,
+      "task": "Starte auf der Erde bei +30°. Wähle erst 0,50 m und dann 2,00 m Fadenlänge. Vergleiche die Zeit bis zur Rückkehr.",
+      "observe": "Drücke Start. Die Zeit für die vollständige Rückkehr heißt Periodendauer. Die Zeichnung wird angepasst. Lies die Länge am Regler ab.",
+      "solution": [
+        "Das kurze Pendel kehrt nach etwa 1,44 Sekunden zurück, das lange nach 2,89 Sekunden. Bei gleicher Auslenkung schwingt das längere Pendel langsamer."
+      ],
+      "equations": [],
+      "extra": "Teste 0,25 m und 1,00 m. Um welchen Faktor wächst die Periodendauer?"
+    },
+    "middle": {
+      "title": "Mittelstufe",
+      "question": "Wo ist das Pendel am schnellsten?",
+      "intro": [
+        "Der Winkel wird zur Senkrechten nach unten gemessen. Bleibt die Kugel stehen, wenn der Winkel null ist?",
+        "Die Kugel startet aus der Ruhe ohne Reibung. Die Winkelgeschwindigkeit gibt die Änderung des Winkels pro Zeit in rad/s an."
+      ],
+      "choices": [
+        "Am tiefsten Punkt",
+        "An den Enden",
+        "Überall gleich"
+      ],
+      "correct": 0,
+      "task": "Wähle auf der Erde 1 m und +30°. Gehe zum ersten Nulldurchgang. Lies Winkel und Winkelgeschwindigkeit ab. Wiederhole den Versuch auf dem Mond.",
+      "observe": "Wähle das Diagramm der Winkelgeschwindigkeit. Vergleiche den tiefsten Punkt mit einem Umkehrpunkt. Welche Richtung zeigt das Minuszeichen an?",
+      "solution": [
+        "Am tiefsten Punkt ist der Winkel null und der Betrag der Winkelgeschwindigkeit maximal. Rechts ist positiv. Beim ersten Durchgang bewegt sich die Kugel nach links. Nach einem Viertel der Periodendauer ist sie unten. Die Winkelgeschwindigkeit ist dabei negativ."
+      ],
+      "equations": [
+        "t₁ = T/4"
+      ],
+      "extra": "Schätze die Zeit bis zum ersten Durchgang auf dem Mars. Stelle dann 0° ein. Wie unterscheidet sich der Durchgang vom Start aus der Ruhe im tiefsten Punkt?"
+    },
+    "high-school": {
+      "title": "Oberstufe",
+      "question": "Wie ändert ein größerer Startwinkel die Periodendauer?",
+      "intro": [
+        "Bei kleinen Winkeln können wir die Periodendauer aus Länge und Fallbeschleunigung abschätzen. Prüfe diese Näherung bei größeren Winkeln."
+      ],
+      "choices": [
+        "Sie sinkt",
+        "Sie bleibt gleich",
+        "Sie steigt"
+      ],
+      "correct": 2,
+      "task": "Halte die Länge auf der Erde bei 1 m. Vergleiche die Periodendauer bei +10° und +60°. Achte auf die vollständige Rückkehr.",
+      "observe": "Lies die Zeit zwischen zwei Maxima auf derselben Seite ab. Wie vergleichst du die Abstände in Sekunden, wenn sich die Skala ändert?",
+      "solution": [
+        "L ist die Fadenlänge, g der Betrag der Fallbeschleunigung. Die Kleinwinkelnäherung liefert 2,006 s. Im nichtlinearen Modell steigt die Periodendauer von 2,010 s auf 2,153 s. Bei größeren Winkeln wird sin θ ≈ θ ungenauer. Verwende das Bogenmaß.",
+        "Das Pendel startet ohne Reibung aus der Ruhe. Bei kleinen Auslenkungen ist die rücktreibende Winkelbeschleunigung annähernd proportional zum Winkel. Bei größeren Winkeln wächst der Sinus langsamer."
+      ],
+      "equations": [
+        "θ̈ = −(g/L) sin θ",
+        "T₀ ≈ 2π√(L/g)"
+      ],
+      "extra": "Wechsle zu −60°. Was passiert mit Periodendauer und Richtung des ersten Durchgangs?"
+    },
+    "university": {
+      "title": "Hochschule",
+      "question": "Hängt die Periode vom Vorzeichen des Startwinkels ab?",
+      "intro": [
+        "Betrachte eine Punktmasse an einem masselosen, nicht dehnbaren Faden mit festem Aufhängepunkt. Es gibt weder Dämpfung noch Antrieb. Rechts der Vertikalen ist der Winkel positiv."
+      ],
+      "choices": [
+        "Ja",
+        "Nein"
+      ],
+      "correct": 1,
+      "task": "Vergleiche bei 1 m auf der Erde +60° und −60°. Notiere die Periodendauer und die Winkelgeschwindigkeit beim ersten Nulldurchgang.",
+      "observe": "Vergleiche die beiden Kurven der Winkelgeschwindigkeit. Lässt sich die Bewegungsrichtung allein aus der Energie bestimmen?",
+      "solution": [
+        "θ wird im Bogenmaß angegeben. Der Sinus ist ungerade. Der Vorzeichenwechsel spiegelt die Bewegung. Beide Perioden betragen etwa 2,153 s, die Winkelgeschwindigkeiten beim ersten Nulldurchgang −3,1321 bzw. +3,1321 rad/s.",
+        "Teile die Tangentialbeschleunigung durch L. Multipliziere die Bewegungsgleichung mit ω = dθ/dt und integriere vom Startwinkel a aus der Ruhe. Die Energie liefert nur den Betrag. Die Anfangsbeschleunigung bestimmt die Richtung beim ersten Durchgang. Bei Dämpfung gilt diese Energiegleichung nicht."
+      ],
+      "equations": [
+        "θ̈ = −(g/L) sin θ",
+        "ω² = (2g/L) (cos θ − cos a)",
+        "ω₁ = −2√(g/L) sin(a/2)"
+      ],
+      "extra": "Setze a = 0. Warum gibt es trotz laufender Uhr weder eine messbare Periodendauer noch einen ersten Durchgang?"
+    }
+  }
+}

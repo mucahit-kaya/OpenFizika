@@ -14,7 +14,7 @@ export default defineConfig({
     strictPort: true,
     fs: {
       strict: true,
-      allow: ['index.html', 'src', 'node_modules', '../../docs/design/openfizika-tokens.css'].map(local),
+      allow: ['index.html', 'src', 'node_modules', '../../LICENSE', '../../docs/design/openfizika-tokens.css'].map(local),
     },
     watch: { ignored: ['**/src-tauri/**'] },
   },

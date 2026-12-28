@@ -1,0 +1,189 @@
+{
+  "free-fall": {
+    "primary": {
+      "title": "Primary",
+      "question": "Will the ball land first on Earth or on the Moon?",
+      "intro": [
+        "Imagine letting go of a ball. Gravity pulls it down, so it moves faster and faster.",
+        "Let go without pushing. We ignore air resistance. Use the clock on the screen."
+      ],
+      "choices": [
+        "On Earth",
+        "On the Moon",
+        "At the same time"
+      ],
+      "correct": 0,
+      "task": "Drop the ball from 40 m on Earth and then on the Moon. Press Play for each trial and read the clock at landing. Keep the height the same.",
+      "observe": "Read the clock when the ball lands in each trial. Where did the ball stay in the air longer?",
+      "solution": [
+        "The fall takes about 2.9 seconds on Earth and 7 seconds on the Moon. The Moon has gravity too. Its weaker pull makes the ball gain speed more slowly."
+      ],
+      "equations": [],
+      "extra": "Where will the time on Mars fall between the other two?"
+    },
+    "middle": {
+      "title": "Middle school",
+      "question": "How high is the ball halfway through the fall time?",
+      "intro": [
+        "A ball starts from rest 40 m above the ground. Does it travel farther in the first second or the last?",
+        "Height is measured above the ground. Distance fallen is the height lost since release. We ignore air resistance."
+      ],
+      "choices": [
+        "10 m",
+        "20 m",
+        "30 m"
+      ],
+      "correct": 2,
+      "task": "Choose 40 m on Earth. Press Halfway. Subtract the height you read from the starting height.",
+      "observe": "Move the time slider to the end. Compare the distances fallen in the second and first halves.",
+      "solution": [
+        "The ball falls 10 m in the first half and 30 m in the second. As it speeds up, it covers more ground in equal times."
+      ],
+      "equations": [
+        "40 m − 10 m = 30 m"
+      ],
+      "extra": "What height remains halfway through a drop from 20 m?"
+    },
+    "high-school": {
+      "title": "High school",
+      "question": "How does quadrupling the height change the fall time?",
+      "intro": [
+        "Ignore air resistance. For an object released from rest, speed grows linearly with time and distance fallen grows with time squared."
+      ],
+      "choices": [
+        "Unchanged",
+        "It doubles",
+        "It quadruples"
+      ],
+      "correct": 1,
+      "task": "Run drops from 10 m and 40 m on Earth. Compare the time and speed at impact for each drop.",
+      "observe": "Select vertical velocity. Compare the slopes using the axis values. Why is speed positive when velocity is negative?",
+      "solution": [
+        "H is the release height, g the magnitude of gravitational acceleration and T the fall time. At impact h is zero. Quadrupling H doubles its square root, so time increases from 1.428 s to 2.856 s.",
+        "With upward positive, vertical velocity is v = −gt and speed is ∣v∣. Both use m/s, while g uses m/s². At the same location the impact speed also doubles."
+      ],
+      "equations": [
+        "h = H − ½gt²",
+        "T = √(2H/g)"
+      ],
+      "extra": "By what factor does the time change from 5 m to 45 m?"
+    },
+    "university": {
+      "title": "University",
+      "question": "Does gravity affect the remaining height at half time?",
+      "intro": [
+        "Take upward as positive, acceleration as −g, initial velocity as zero and initial height as H. Normalize time by the total fall time."
+      ],
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "correct": 1,
+      "task": "At 40 m repeat the halfway reading on all three worlds. Compare remaining heights, times and speeds.",
+      "observe": "Divide each time axis by its own fall time. Should you compare heights at the same second or the same fraction of the fall?",
+      "solution": [
+        "τ is the fraction of total fall time. At τ = 1/2 we get h/H = 3/4. The normalized position curves coincide even though time and speed depend on g. This assumes constant g and release from rest.",
+        "Integrate acceleration twice. The conditions v(0) = 0 and h(0) = H fix the constants. At h(T) = 0 we have gT² = 2H. Substitute t = τT in the position equation. Air resistance can break the scaling."
+      ],
+      "equations": [
+        "v = −gt   h = H − ½gt²",
+        "τ = t/T   h/H = 1 − τ²"
+      ],
+      "extra": "Predict the fraction remaining at τ = 1/4. What term would appear for a nonzero initial velocity?"
+    }
+  },
+  "simple-pendulum": {
+    "primary": {
+      "title": "Primary",
+      "question": "Which pendulum returns first?",
+      "intro": [
+        "Pull a swing back gently and let it go. One complete swing takes it to the other side and back to the starting point.",
+        "Release without a push. Our model ignores friction and air resistance."
+      ],
+      "choices": [
+        "The longer one",
+        "The shorter one",
+        "Both together"
+      ],
+      "correct": 1,
+      "task": "Start at +30° on Earth. Use a 0.50 m string, then a 2.00 m string. Compare the time it takes the bob to return.",
+      "observe": "Press Play. The time for a complete return is the period. The picture rescales, so read the length from the control.",
+      "solution": [
+        "The short pendulum returns in about 1.44 seconds and the long one in 2.89 seconds. At the same release angle, the longer pendulum swings more slowly."
+      ],
+      "equations": [],
+      "extra": "Try 0.25 m and 1.00 m. How many times as long is the new period?"
+    },
+    "middle": {
+      "title": "Middle school",
+      "question": "Where does the pendulum move fastest?",
+      "intro": [
+        "The angle is measured from the downward vertical. Does the bob stop moving when the angle reaches zero?",
+        "The bob starts from rest without friction. Angular velocity measures how quickly the angle changes, in rad/s."
+      ],
+      "choices": [
+        "At the bottom",
+        "At the ends",
+        "Everywhere equally"
+      ],
+      "correct": 0,
+      "task": "On Earth set the length to 1 m and angle to +30°. Go to First crossing. Read the angle and angular velocity. Repeat on the Moon.",
+      "observe": "Select the angular velocity graph. Compare the bottom with a turning point. Which direction does the minus sign represent?",
+      "solution": [
+        "At the bottom the angle is zero and angular speed is greatest. Right is positive. The first crossing is leftward, so angular velocity is negative. The first crossing occurs after one quarter of a period."
+      ],
+      "equations": [
+        "t₁ = T/4"
+      ],
+      "extra": "Predict the first crossing time on Mars. Then set 0°. How does crossing the bottom differ from starting there at rest?"
+    },
+    "high-school": {
+      "title": "High school",
+      "question": "How does a larger release angle affect the period?",
+      "intro": [
+        "At small angles, length and gravity let us estimate the period. Test that approximation at a larger angle."
+      ],
+      "choices": [
+        "It decreases",
+        "It stays constant",
+        "It increases"
+      ],
+      "correct": 2,
+      "task": "On Earth keep the string at 1 m. Compare periods at +10° and +60°. Watch for a full return to the start.",
+      "observe": "Read the time between peaks on the same side. How do you compare the gaps in seconds when the axes rescale?",
+      "solution": [
+        "L is string length and g is gravitational acceleration in magnitude. The small-angle estimate gives 2.006 s. The nonlinear period rises from 2.010 s to 2.153 s. The approximation sin θ ≈ θ becomes less accurate at larger angles. Use radians.",
+        "Release from rest without friction. For small deflections the restoring angular acceleration is nearly proportional to the angle. At larger deflections the sine grows more slowly."
+      ],
+      "equations": [
+        "θ̈ = −(g/L) sin θ",
+        "T₀ ≈ 2π√(L/g)"
+      ],
+      "extra": "Switch to −60°. What happens to the period and first crossing direction?"
+    },
+    "university": {
+      "title": "University",
+      "question": "Does the sign of the initial angle affect the period?",
+      "intro": [
+        "Consider a point mass on a massless inextensible string with a fixed pivot. Ignore damping and driving. Measure positive angles to the right of the downward vertical."
+      ],
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "correct": 1,
+      "task": "Compare +60° and −60° at 1 m on Earth. Record the period and angular velocity at the first crossing.",
+      "observe": "Compare the two angular velocity curves. Can energy alone tell you the direction of motion?",
+      "solution": [
+        "Use radians for θ. Sine is odd, so reversing the release angle mirrors the motion. Both periods are about 2.153 s. First-crossing angular velocities are −3.1321 and +3.1321 rad/s respectively.",
+        "Divide tangential acceleration by L. Multiply the equation of motion by ω = dθ/dt and integrate from rest at angle a. Energy gives only the magnitude. Initial acceleration sets the first crossing direction. Damping invalidates this energy equality."
+      ],
+      "equations": [
+        "θ̈ = −(g/L) sin θ",
+        "ω² = (2g/L) (cos θ − cos a)",
+        "ω₁ = −2√(g/L) sin(a/2)"
+      ],
+      "extra": "Set a = 0. Why is there no measurable period or first crossing even as the clock advances?"
+    }
+  }
+}

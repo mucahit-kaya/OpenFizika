@@ -5,14 +5,18 @@
   import { locales, names, type Locale } from './locale'
   import { messages } from './text'
 
-  let { locale, prompt, choose, visibility }: {
+  let { locale, prompt, choose, visibility, remember, rememberLabel, toggleRemember }: {
     locale: Locale
     prompt: () => boolean
     choose: (locale: Locale) => void
     visibility?: (open: boolean) => void
+    remember?: boolean
+    rememberLabel?: string
+    toggleRemember?: () => void
   } = $props()
   const text = $derived(messages[locale].text)
   const label = $derived(text.changeLanguage + ' · ' + names[locale])
+  let first = $state(false)
   let trigger: HTMLButtonElement
   let dialog: HTMLDialogElement
 
@@ -25,7 +29,8 @@
 
   onMount(() => {
     const element = dialog
-    if (prompt()) open()
+    first = prompt()
+    if (first) open()
     return () => {
       if (element.open) element.close()
     }
@@ -39,6 +44,7 @@
 
 <dialog bind:this={dialog} aria-labelledby="language-heading" onkeydown={containTab}
   onclose={() => {
+    first = false
     if (trigger?.isConnected && document.activeElement !== trigger) trigger.focus({ preventScroll: true })
     visibility?.(false)
   }}>
@@ -47,6 +53,11 @@
     <button class="icon" aria-label={text.close} title={text.close} onclick={() => dialog.close()}><X /></button>
   </div>
   <h2 id="language-heading">{text.chooseLanguage}</h2>
+  {#if first && toggleRemember}
+    <button class="option" role="switch" aria-checked={remember} onclick={toggleRemember}>
+      {rememberLabel}<span aria-hidden="true"></span>
+    </button>
+  {/if}
   <div class="choices">
     {#each locales as code}
       <button lang={code} aria-pressed={code === locale} onclick={() => {
@@ -81,6 +92,7 @@
   dialog::backdrop { background: color-mix(in srgb, var(--of-window) 44%, #07142d 56%); opacity: .56; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   h2 { margin: 16px 0 12px; }
+  .option { width: 100%; margin-bottom: 12px; text-align: start; }
   .choices { display: grid; gap: 10px; }
   .choices button { justify-content: space-between; padding-inline: 16px; }
   footer {

@@ -3,11 +3,11 @@
   overflow-wrap: anywhere; --ac-gap: clamp(14px, 1.7vw, 22px);
   --ac-shadow: 0 6px 18px -8px #183e6b18;
 }
-.ac h1, .ac h2, .ac h3, .ac b { letter-spacing: -.025em; }
+.ac h1, .ac h2, .ac b { letter-spacing: -.025em; }
 .ac h1 { font-size: 2.2em; font-weight: 720; line-height: 1.14; text-wrap: balance; }
 .ac h1:focus { outline: none; }
 .ac h2 { font-size: 1.43em; }
-.ac h3 { margin: 1.2em 0 .6em; font-size: 1.1em; }
+.ac-lesson h2 { margin: 1.2em 0 .6em; font-size: 1.1em; }
 .ac p { color: var(--of-secondary); line-height: 1.55; text-wrap: pretty; }
 .ac p + p { margin-top: .75em; }
 .ac .panel { box-shadow: var(--ac-shadow); }
@@ -84,7 +84,16 @@
   border-radius: var(--of-radius); border: 1px solid var(--of-divider); box-shadow: var(--ac-shadow);
 }
 .ac-lesson h1 { font-size: clamp(1.55em, 2.3vw, 2em); line-height: 1.21; }
-.ac-lesson article>p { font-size: 1.05em; }
+.ac-lesson article>p, .ac-task { font-size: 1.05em; }
+.ac-task { margin: 0; padding-inline-start: 1.6em; line-height: 1.55; }
+.ac-task li + li { margin-top: .8em; }
+.ac-task li::marker { color: var(--of-accent); font-weight: 700; }
+.ac-transfer summary {
+  margin-top: .45em; min-height: var(--of-hit); padding-block: .7em; color: var(--of-accent);
+  font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.ac-transfer p { margin-top: .55em; }
+.ac-transfer summary:focus-visible { outline: 3px solid var(--of-focus); outline-offset: 3px; }
 .ac-steps { display: flex; gap: 3px; flex-wrap: wrap; margin: 22px 0; padding: 4px; background: var(--of-control); border-radius: 14px; }
 .ac-steps button { flex: 1 1 auto; padding-inline: 6px; font-size: .9em; }
 .ac-steps i, .ac-answer i { width: 1.6em; height: 1.6em; font-size: .89em; border: 1px solid var(--of-divider); }
@@ -94,7 +103,7 @@
 .ac-answer i { background: var(--of-panel); }
 .ac-answer svg { margin-left: auto; }
 .ac-reveal { margin-top: 18px; color: var(--of-accent); }
-.ac-flow { display: flex; justify-content: end; gap: 8px; margin-top: 22px; }
+.ac-flow { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; margin-top: 22px; }
 .ac-go { background: var(--of-action); color: var(--of-on-action); padding-inline: 20px; }
 .ac-solution { margin-top: 14px; padding: 16px; border-radius: 12px; background: var(--of-selected); }
 .ac-solution p { margin-top: .6em; color: var(--of-text); }

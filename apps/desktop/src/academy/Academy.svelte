@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte'
-  import { ArrowLeft, ArrowRight, Check, ChevronRight, EyeOff, GraduationCap,
+  import { ArrowLeft, ArrowRight, ChevronRight, CircleDot, EyeOff, GraduationCap,
     LayoutGrid, Layers, Lightbulb, PencilRuler, Rows3, Shapes, Sprout } from '@lucide/svelte'
   import type { Locale } from '../locale'
   import { experiments } from '../experiments'
@@ -34,6 +34,7 @@
   const entry = $derived(subject!)
   const course = $derived(subject && lessons[locale][subject.id])
   const lesson = $derived(course && level && course[level])
+  const prediction = $derived(answer === undefined ? undefined : lesson?.choices[answer])
 
   async function visit(entry?: Entry, next?: Level) {
     const back = level ? level : subject?.id
@@ -119,33 +120,36 @@
           </div>
           {#if step === 0}
             {#each lesson.intro as line}<p>{line}</p>{/each}
-            <h3>{t.guess}</h3>
+            <h2>{t.guess}</h2>
             {#each lesson.choices as option, i}
               <button class="ac-answer" aria-pressed={answer === i} onclick={() => { answer = i; solution = false }}>
-                <i>{'ABC'[i]}</i>{option}{#if answer === i}<Check />{/if}
+                <i>{'ABC'[i]}</i>{option.label}{#if answer === i}<CircleDot aria-hidden="true" />{/if}
               </button>
             {/each}
           {:else if step === 1}
-            <p>{lesson.task}</p>
+            <ol class="ac-task">
+              {#each lesson.task as action}<li>{action}</li>{/each}
+            </ol>
           {:else}
             <p>{lesson.observe}</p>
-            {#if answer !== undefined}
-              <p>{t.prediction} · <b>{lesson.choices[answer]}</b></p>
+            {#if prediction}
+              <p>{t.prediction} · <b>{prediction.label}</b></p>
             {/if}
             <button class="ac-reveal" aria-expanded={solution} onclick={() => solution = !solution}>
               {#if solution}<EyeOff />{guide[locale].hide}{:else}<Lightbulb />{guide[locale].show}{/if}
             </button>
             {#if solution}
               <div class="ac-solution">
-                {#if answer === lesson.correct}
-                  <b>{t.yes}</b>
-                {:else}
-                  <b>{answer === undefined ? '' : t.compare} {lesson.choices[lesson.correct]}</b>
-                {/if}
+                <b>{t.result} · {lesson.choices[lesson.correct].label}</b>
+                {#if prediction}<p>{prediction.feedback}</p>{/if}
                 {#each lesson.solution as line}<p>{line}</p>{/each}
                 {#each lesson.equations as expression}<p class="ac-equation">{expression}</p>{/each}
               </div>
-              <h3>{t.extra}</h3><p>{lesson.extra}</p>
+              <h2>{t.extra}</h2><p>{lesson.extra}</p>
+              <details class="ac-transfer">
+                <summary>{t.checkAnswer}</summary>
+                <p>{lesson.extraAnswer}</p>
+              </details>
             {/if}
           {/if}
           <div class="ac-flow">

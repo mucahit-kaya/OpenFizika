@@ -1,0 +1,32 @@
+export const motionText = {
+  tr: {
+    projectile: 'Eğik atış', spring: 'Yaylı sarkaç',
+    launch: 'Atış açısı menzili nasıl etkiler?', bounce: 'Yaya bağlı kütle artarsa salınım süresi nasıl değişir?',
+    speed: 'İlk sürat', angle: 'Atış açısı', mass: 'Kütle', stiffness: 'Yay sabiti', amplitude: 'Genlik',
+    position: 'Uzanım', velocity: 'Hız', vertical: 'Düşey hız', horizontal: 'Yatay hız',
+    range: 'Menzil', apex: 'En yüksek nokta', crossing: 'İlk denge geçişi',
+    period: 'Periyot', equilibrium: 'Denge', path: 'Yörünge', marks: 'Ölçek',
+    fallNote: 'Hava direnci yoktur. Sağa ve yukarı yönler pozitiftir. Ölçek her atışa göre ayarlanır.',
+    note: 'Sürtünme yoktur. Sağ yön pozitiftir. Gösterim 10 tam salınımdan sonra durur.',
+  },
+  en: {
+    projectile: 'Projectile motion', spring: 'Mass–spring system',
+    launch: 'How does the launch angle affect the range?', bounce: 'What happens to the period when the mass increases?',
+    speed: 'Launch speed', angle: 'Launch angle', mass: 'Mass', stiffness: 'Spring constant', amplitude: 'Amplitude',
+    position: 'Displacement', velocity: 'Velocity', vertical: 'Vertical velocity', horizontal: 'Horizontal velocity',
+    range: 'Range', apex: 'Highest point', crossing: 'First crossing',
+    period: 'Period', equilibrium: 'Equilibrium', path: 'Trajectory', marks: 'Scale',
+    fallNote: 'No air resistance. Right and up are positive. The scale adjusts to each flight.',
+    note: 'No friction. Right is positive. Playback stops after 10 full cycles.',
+  },
+  de: {
+    projectile: 'Schräger Wurf', spring: 'Federpendel',
+    launch: 'Wie beeinflusst der Abwurfwinkel die Wurfweite?', bounce: 'Wie ändert sich die Schwingungsdauer mit der Masse?',
+    speed: 'Anfangstempo', angle: 'Abwurfwinkel', mass: 'Masse', stiffness: 'Federkonstante', amplitude: 'Amplitude',
+    position: 'Auslenkung', velocity: 'Geschwindigkeit', vertical: 'Vertikalgeschwindigkeit', horizontal: 'Horizontalgeschwindigkeit',
+    range: 'Wurfweite', apex: 'Höchster Punkt', crossing: 'Erster Nulldurchgang',
+    period: 'Periode', equilibrium: 'Ruhelage', path: 'Flugbahn', marks: 'Skala',
+    fallNote: 'Ohne Luftwiderstand. Rechts und oben sind positiv. Der Maßstab passt sich jedem Wurf an.',
+    note: 'Ohne Reibung. Rechts ist positiv. Die Anzeige hält nach 10 vollen Schwingungen an.',
+  },
+}

@@ -1,3 +1,4 @@
+import { motionText } from '../motion/text'
 import type { Locale } from '../locale'
 import tr from './tr.json'
 import en from './en.json'
@@ -11,10 +12,11 @@ const turkish = {
   academy: 'Akademi', heading: 'Fizik Akademisi', topics: 'Konular',
   lead: 'Bir konu seçin. Önce sonucu tahmin edin, sonra tahmininizi deneyle sınayın.',
   topicsText: {
+    projectile: motionText.tr.launch, spring: motionText.tr.bounce,
     'free-fall': 'Yer çekimi topun hareketini nasıl etkiler?',
     'simple-pendulum': 'Bir salınımın süresini neler belirler?',
   },
-  categories: { 'free-fall': 'Hareket', 'simple-pendulum': 'Salınımlar' },
+  categories: { 'free-fall': 'Hareket', 'simple-pendulum': 'Salınımlar', projectile: 'Hareket', spring: 'Salınımlar' },
   choose: 'Hangi düzeyde çalışmak istersiniz?', change: 'Düzeyi değiştir',
   steps: ['Tahmin', 'Deney', 'Yorum'], guess: 'Tahmininiz nedir?',
   next: 'Deneye geç', explain: 'Sonucu yorumla', prediction: 'Tahmininiz',
@@ -43,10 +45,11 @@ export const ui = {
     academy: 'Academy', heading: 'Physics Academy', topics: 'Topics',
     lead: 'Pick a topic, make a prediction and test it.',
     topicsText: {
+      projectile: motionText.en.launch, spring: motionText.en.bounce,
       'free-fall': 'How does gravity change the motion of a ball?',
       'simple-pendulum': 'What determines the time for one full swing?',
     },
-    categories: { 'free-fall': 'Motion', 'simple-pendulum': 'Oscillations' },
+    categories: { 'free-fall': 'Motion', 'simple-pendulum': 'Oscillations', projectile: 'Motion', spring: 'Oscillations' },
     choose: 'Choose a learning level', change: 'Change level',
     steps: ['Predict', 'Try it', 'Explain'], guess: 'What do you predict?',
     next: 'Try the experiment', explain: 'Explain the result', prediction: 'Your prediction',
@@ -73,10 +76,11 @@ export const ui = {
     academy: 'Akademie', heading: 'Physikakademie', topics: 'Themen',
     lead: 'Wähle ein Thema, stelle eine Vermutung auf und teste sie.',
     topicsText: {
+      projectile: motionText.de.launch, spring: motionText.de.bounce,
       'free-fall': 'Wie wirkt die Schwerkraft auf einen fallenden Ball?',
       'simple-pendulum': 'Was bestimmt die Dauer einer Schwingung?',
     },
-    categories: { 'free-fall': 'Bewegung', 'simple-pendulum': 'Schwingungen' },
+    categories: { 'free-fall': 'Bewegung', 'simple-pendulum': 'Schwingungen', projectile: 'Bewegung', spring: 'Schwingungen' },
     choose: 'Wähle deine Lernstufe', change: 'Stufe ändern',
     steps: ['Vermuten', 'Testen', 'Erklären'], guess: 'Was vermutest du?',
     next: 'Zum Experiment', explain: 'Ergebnis erklären', prediction: 'Deine Vermutung',

@@ -301,5 +301,294 @@
       "extra": "a = 0 olduğunda saat ilerlediği hâlde neden ilk alt geçiş yok? Küçük açı limitinde periyodun sonlu olmasıyla bu durum çelişir mi?",
       "extraAnswer": "Denge konumunda durgun bırakılan sarkaç için θ ve ω sıfır kalır. Ölçülebilecek bir salınım yoktur. 2π√(L/g) ise genliği sıfıra yaklaşan salınımların periyotlarının limitidir."
     }
+  },
+  "projectile": {
+    "primary": {
+      "title": "İlkokul",
+      "question": "Top en yükseğe ulaştığında durur mu?",
+      "intro": [
+        "Bir arkadaşınıza top attığınızı düşünün. Top önce yükselir, sonra alçalır. Peki en tepede nereye gider?"
+      ],
+      "choices": [
+        {
+          "label": "Olduğu yerde kalır",
+          "feedback": "Topun yüksekliği bir an için değişmese de sağa doğru aldığı yola bakın."
+        },
+        {
+          "label": "Sağa doğru gider",
+          "feedback": "Eşit zaman aralıklarını gösteren noktalar arasındaki yatay uzaklıklara bakın."
+        },
+        {
+          "label": "Geri döner",
+          "feedback": "Topun sola dönmesi için onu sola iten bir etki gerekir."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Dünya’yı seçin. İlk sürati 20 m/s, atış açısını 45° olarak ayarlayın.",
+        "“En yüksek nokta” düğmesine basın. Topun altındaki x değerini okuyun.",
+        "+0,1 s düğmesine bir kez basın. Yeni x değerini okuyun."
+      ],
+      "observe": "Hangi sayı büyüdü? Top biraz aşağıya indi mi?",
+      "solution": [
+        "Top en tepede de sağa gider. Yalnızca yükselmesi sona erer. Bir adım sonra hem daha sağda hem de biraz daha aşağıdadır."
+      ],
+      "equations": [],
+      "extra": "Açıyı 60° yaparsanız top yine sağa gider mi?",
+      "extraAnswer": "Evet. Top daha dik yükselir ama sağa doğru da yol alır."
+    },
+    "middle": {
+      "title": "Ortaokul",
+      "question": "Aynı top nerede daha uzağa gider?",
+      "intro": [
+        "Topu Dünya’da ve Ay’da aynı süratle, aynı açıyla atın. İki yerde de hava direncini yok sayıyoruz."
+      ],
+      "choices": [
+        {
+          "label": "Dünya’da",
+          "feedback": "Daha güçlü çekim topu yere daha erken indirir."
+        },
+        {
+          "label": "İkisinde de aynı uzaklığa",
+          "feedback": "Yatay hızlar aynı. Peki topun havada kaldığı süreler de aynı mı?"
+        },
+        {
+          "label": "Ay’da",
+          "feedback": "Menzili karşılaştırırken topun havada ne kadar kaldığına da bakın."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Dünya’da 20 m/s ve 45° seçin.",
+        "“Menzil” değerini ve zaman çizelgesinin sonundaki süreyi okuyun.",
+        "Ay’a geçin. Aynı iki değeri karşılaştırın."
+      ],
+      "observe": "Yörüngeler ekranda benzer görünebilir. Metre cinsinden ölçümler ne söylüyor?",
+      "solution": [
+        "Top Dünya’da 40,77 m, Ay’da 246,91 m uzağa düşer. Ay’da yer çekimi daha zayıftır. Top aynı yatay hızla daha uzun süre yol alır."
+      ],
+      "equations": [],
+      "extra": "Mars’taki menzil bu iki değerin neresinde kalır?",
+      "extraAnswer": "Mars’ta menzil 107,82 m’dir. Mars’ın çekimi de diğer iki değerin arasındadır."
+    },
+    "high-school": {
+      "title": "Lise",
+      "question": "30° ve 60° ile yapılan atışlardan hangisinin menzili daha büyük?",
+      "intro": [
+        "Top yerden atılıyor ve aynı düzeye düşüyor. İlk sürat iki atışta da 20 m/s."
+      ],
+      "choices": [
+        {
+          "label": "Menziller eşit",
+          "feedback": "Yatay hızla uçuş süresinin çarpımını karşılaştırın."
+        },
+        {
+          "label": "30° ile yapılanın",
+          "feedback": "Yatay hız daha büyük ama uçuş daha kısa sürer."
+        },
+        {
+          "label": "60° ile yapılanın",
+          "feedback": "Havada daha uzun kalan top yatayda daha yavaş gider."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Dünya’da 20 m/s ve 30° seçin. Menzili okuyun.",
+        "“En yüksek nokta” düğmesiyle yüksekliği ölçün.",
+        "60° için tekrarlayın. İki ölçüm çiftini karşılaştırın."
+      ],
+      "observe": "Menziller aynıysa tepe yükseklikleri de aynı olmak zorunda mı?",
+      "solution": [
+        "Her iki menzil de 35,31 m’dir. Tepe yükseklikleri ise sırasıyla 5,10 m ve 15,29 m’dir. Açılar birbirini 90°’ye tamamladığında sin(2α) aynı kalır. Burada u ilk sürat, g yer çekimi ivmesinin büyüklüğüdür."
+      ],
+      "equations": [
+        "R = u² sin(2α) / g",
+        "t = 2u sin(α) / g"
+      ],
+      "extra": "45° için ne değişir?",
+      "extraAnswer": "sin(90°) = 1 olduğundan en büyük menzil olan 40,77 m’ye ulaşılır."
+    },
+    "university": {
+      "title": "Üniversite",
+      "question": "Uçuşun ilk çeyreğinde tepe yüksekliğinin ne kadarına ulaşılır?",
+      "intro": [
+        "Top aynı düzeye dönüyor. Uçuş süresine D, en büyük yüksekliğe H diyelim. Ölçekleri değiştirince y/H oranını izleyin."
+      ],
+      "choices": [
+        {
+          "label": "1/4",
+          "feedback": "Düşey hız sabit olmadığı için yükseklik zamanla doğrusal artmaz."
+        },
+        {
+          "label": "3/4",
+          "feedback": "τ = 1/4 değerini boyutsuz ifadede sınayın."
+        },
+        {
+          "label": "1/2",
+          "feedback": "İlk çeyrekteki ortalama düşey hız ikinci çeyrektekinden büyüktür."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Dünya’da 20 m/s ve 45° seçin. Tepe yüksekliğini okuyun.",
+        "Zaman çizelgesini yaklaşık 0,721 s’ye getirin. Yüksekliği H’ye bölün.",
+        "Ay’da 4,365 s için oranı yeniden ölçün."
+      ],
+      "observe": "Yer çekimi değiştiğinde oran neden aynı kalır?",
+      "solution": [
+        "D = 2v₀ᵧ/g ve H = v₀ᵧ²/(2g) yazılınca başlangıç hızının düşey bileşeni ve g sadeleşir. Her iki durumda da τ = 1/4 için y/H = 0,75 olur."
+      ],
+      "equations": [
+        "y = v₀ᵧ t − gt²/2",
+        "τ = t / D",
+        "y / H = 4τ(1 − τ)"
+      ],
+      "extra": "İniş sırasında aynı yüksekliğe ne zaman ulaşılır?",
+      "extraAnswer": "τ = 3/4 olduğunda. İki anda düşey hızlar eşit büyüklükte ve zıt yönlüdür."
+    }
+  },
+  "spring": {
+    "primary": {
+      "title": "İlkokul",
+      "question": "Blok ilk olarak hangi yöne gider?",
+      "intro": [
+        "Bir yayı sağa doğru çekip ucundaki bloğu bırakıyorsunuz. Kesikli çizgi, yayın bloğu çekmediği ve itmediği yeri gösterir."
+      ],
+      "choices": [
+        {
+          "label": "Sola",
+          "feedback": "Blok çizgiye doğru gelirken yay kısalır."
+        },
+        {
+          "label": "Sağa",
+          "feedback": "Bloğu sağa doğru çekmeyi bıraktınız. Şimdi yayı düşünün."
+        },
+        {
+          "label": "Yerinde kalır",
+          "feedback": "İlk anda durgun olması, biraz sonra da duracağı anlamına gelmez."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Kütleyi 1 kg, yay sabitini 10 N/m, genliği 0,20 m yapın.",
+        "+0,1 s düğmesine üç kez basın. Blok çizgiye yaklaştı mı?",
+        "“Başlat” düğmesine basın. Çizgiyi geçtikten sonra bloğu izleyin."
+      ],
+      "observe": "Blok çizgiye gelince hemen durdu mu?",
+      "solution": [
+        "Gerilmiş yay bloğu sola çeker. Blok çizgiye geldiğinde hâlâ hareket eder. Çizgiyi geçince yay sıkışır ve blok yavaşlar."
+      ],
+      "equations": [],
+      "extra": "Genliği 0,40 m yapın. Blok hangi taraftan başlar?",
+      "extraAnswer": "Yine sağdan başlar. Bu kez çizgiye uzaklığı iki katıdır."
+    },
+    "middle": {
+      "title": "Ortaokul",
+      "question": "Yayı daha fazla uzatırsanız bir salınım daha uzun mu sürer?",
+      "intro": [
+        "Genlik, bloğun denge noktasından en fazla ne kadar uzaklaştığını gösterir. Bir tam salınımın süresine periyot denir."
+      ],
+      "choices": [
+        {
+          "label": "Daha uzun sürer",
+          "feedback": "Yol uzar. Peki blok aynı süratle mi gider?"
+        },
+        {
+          "label": "Daha kısa sürer",
+          "feedback": "Blok hızlanır ama alacağı yol da artar."
+        },
+        {
+          "label": "Aynı sürede tamamlanır",
+          "feedback": "Periyotları ve denge geçişindeki süratleri ayrı ayrı karşılaştırın."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "1 kg ve 10 N/m seçin. Genliği 0,10 m yapın.",
+        "“Periyot” değerini okuyun. “İlk denge geçişi” düğmesine basıp hızı kaydedin.",
+        "Genliği 0,20 m yapıp iki ölçümü tekrarlayın."
+      ],
+      "observe": "Yol iki katına çıkınca geçişteki sürat nasıl değişti?",
+      "solution": [
+        "Her iki periyot da 1,987 s’dir. Denge noktasından geçerken sürat yaklaşık 0,316 m/s’den 0,632 m/s’ye çıkar. Eksi işareti sola doğru hareketi gösterir."
+      ],
+      "equations": [],
+      "extra": "0,40 m genlikte periyot nedir?",
+      "extraAnswer": "İdeal yayda yine 1,987 s’dir. Gerçek bir yay çok gerildiğinde bu model geçerli olmayabilir."
+    },
+    "high-school": {
+      "title": "Lise",
+      "question": "Kütleyi dört katına çıkarırsanız periyot nasıl değişir?",
+      "intro": [
+        "Aynı yaya önce 0,50 kg, sonra 2 kg kütle bağlayın. Her iki denemede de bloğu aynı yerden serbest bırakın."
+      ],
+      "choices": [
+        {
+          "label": "Dört katına çıkar",
+          "feedback": "Periyot kütlenin kendisiyle mi, kareköküyle mi orantılı?"
+        },
+        {
+          "label": "İki katına çıkar",
+          "feedback": "İlk geçiş sürelerinin oranını da hesaplayın."
+        },
+        {
+          "label": "Yarıya iner",
+          "feedback": "Aynı kuvvet daha büyük kütleye daha küçük ivme kazandırır."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Yay sabitini 10 N/m, genliği 0,20 m seçin.",
+        "0,50 kg için periyodu ve ilk denge geçişinin zamanını kaydedin.",
+        "Kütleyi 2 kg yapın. Süreleri yeniden ölçün."
+      ],
+      "observe": "İlk geçişe kadar geçen süre periyodun kaçta biridir?",
+      "solution": [
+        "Periyot 1,405 s’den 2,810 s’ye çıkar. Yay sabiti k değişmediğinde periyot T, kütlenin kareköküyle orantılıdır. Blok uçtan durgun bırakıldığı için ilk denge geçişi çeyrek periyot sonra gerçekleşir."
+      ],
+      "equations": [
+        "T = 2π√(m/k)",
+        "t₁ = T/4"
+      ],
+      "extra": "Kütle 2 kg iken yay sabitini 40 N/m yapın. Ne değişti?",
+      "extraAnswer": "m/k ilk değerine döner. Periyot yeniden 1,405 s olur."
+    },
+    "university": {
+      "title": "Üniversite",
+      "question": "Enerji korunumu ilk geçişteki hızın işaretini belirler mi?",
+      "intro": [
+        "Blok +A konumundan durgun bırakılıyor. Sağı pozitif alın. m = 1 kg, k = 10 N/m ve A = 0,20 m."
+      ],
+      "choices": [
+        {
+          "label": "Evet, hız pozitiftir",
+          "feedback": "Karekökün pozitif dalı sağa hareketi gösterir. İlk geçişte blok hangi yöne gidiyor?"
+        },
+        {
+          "label": "Evet, hız negatiftir",
+          "feedback": "İşaret doğru. Peki yalnızca v² içeren denklem iki yönü ayırt edebilir mi?"
+        },
+        {
+          "label": "Hayır, hareketin yönünü de bilmek gerekir",
+          "feedback": "Başlangıçtaki geri çağırıcı kuvvetin yönüne bakın."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Belirtilen değerlerle başlayın. Yayın başlangıç enerjisini hesaplayın.",
+        "“İlk denge geçişi” düğmesine basın. Hızı ve uzanımı okuyun.",
+        "Bu hızdan kinetik enerjiyi hesaplayıp başlangıç enerjisiyle karşılaştırın."
+      ],
+      "observe": "Aynı enerji, bir sonraki denge geçişinde nasıl farklı bir hızla bağdaşır?",
+      "solution": [
+        "Başlangıçta enerjinin tamamı yayda depolanır. Dengede 0,20 J kinetik enerjiye dönüşür. Enerji sürati verir. İlk geçiş sola olduğu için hız −0,632 m/s’dir."
+      ],
+      "equations": [
+        "E = (kx² + mv²)/2 = kA²/2",
+        "v₁ = −A√(k/m)"
+      ],
+      "extra": "Zaman çizelgesinde 1,490 s’ye yaklaşın. Hızın işareti nedir?",
+      "extraAnswer": "İkinci geçişte hız yaklaşık +0,632 m/s’dir. Enerji aynı kalır. Yuvarlatılmış hızdan hesaplanan enerjide küçük bir fark görülebilir."
+    }
   }
 }

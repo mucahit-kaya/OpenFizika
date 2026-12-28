@@ -4,7 +4,11 @@ fn main() {
     tauri_build::build();
 
     let core = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../core");
-    let sources = ["src/free_fall.cpp", "src/simple_pendulum.cpp"];
+    let sources = [
+        "src/free_fall.cpp",
+        "src/simple_pendulum.cpp",
+        "src/motion.cpp",
+    ];
     let mut build = cxx_build::bridge("src/bridge.rs");
     if matches!(env::var("CARGO_CFG_TARGET_ENV").as_deref(), Ok("msvc")) {
         // Enable C++ stack unwinding for exceptions caught at the CXX boundary.
@@ -23,6 +27,7 @@ fn main() {
     for file in sources.into_iter().chain([
         "src/pendulum_rk4.hpp",
         "include/openfizika/free_fall.hpp",
+        "include/openfizika/motion.hpp",
         "include/openfizika/simple_pendulum.hpp",
     ]) {
         println!("cargo:rerun-if-changed={}", core.join(file).display());

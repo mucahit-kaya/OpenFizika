@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Mars from './landscapes/Mars.svelte'
+  import Track from './motion/Track.svelte'
   import Earth from './landscapes/Earth.svelte'
   import Moon from './landscapes/Moon.svelte'
   import type { EntryId } from './home'
@@ -45,6 +47,18 @@
       <circle {r} fill={'url(#'+id+'-blue)'} stroke="white" stroke-width={compact?5:3.5}/>
       <ellipse cx={-.3*r} cy={-.39*r} rx={.19*r} ry={.125*r} fill="#fff" opacity=".66" transform="rotate(-25)"/>
     </g>
+  {:else if kind === 'projectile'}
+    <Mars width={640} height={H}/>
+    <g transform={'translate(0 '+(H-324)/2+')'}>
+      <path d="M80 260Q320 -112 560 260" stroke="#fffbef" stroke-width="10" fill="none" opacity=".8"/>
+      <path d="M80 260Q320 -112 560 260" stroke="#163958" stroke-width="4" stroke-dasharray="10 10" fill="none"/>
+      {#each [0,.125,.25,.375,.5] as p,i}
+        <circle cx={80+480*p} cy={260-744*p*(1-p)} r={6+i*2} fill="#1267c7" stroke="#fff" stroke-width="2" opacity={.4+i*.13}/>
+      {/each}
+      <circle cx="380" cy="85.625" {r} fill={'url(#'+id+'-blue)'} stroke="#fff" stroke-width="4"/>
+    </g>
+  {:else if kind === 'spring'}
+    <g transform={'translate(0 '+(H-324)/2+')'}><Track x={.22} cover/></g>
   {:else}
     <Moon width={640} height={H} />
     <path d={'M '+X(-angle)+' '+Y(-angle)+' A '+L+' '+L+' 0 0 0 '+X(angle)+' '+Y(angle)}

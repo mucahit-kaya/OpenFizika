@@ -1,6 +1,7 @@
 #include "openfizika/src/bridge.rs.h"
 #include "openfizika/free_fall.hpp"
 
+#include "openfizika/motion.hpp"
 #include <stdexcept>
 
 namespace openfizika::desktop {
@@ -12,7 +13,19 @@ FreeFall drop(Model model) {
 Sample copy_state(DropState state) {
     return {state.time_s, state.height_m, state.velocity_m_s};
 }
+
+MotionSample copy_motion(MotionState s) {
+    return {s.time_s, s.duration_s, s.x_m, s.y_m, s.vx_m_s, s.vy_m_s};
+}
 }  // namespace
+
+MotionSample launch(double speed, double angle, double gravity, double time_s) {
+    return copy_motion(projectile(speed, angle, gravity, time_s));
+}
+
+MotionSample oscillate(double mass, double k, double amplitude, double time_s) {
+    return copy_motion(horizontal_spring(mass, k, amplitude, time_s));
+}
 
 std::unique_ptr<SimplePendulum> make_pendulum(double length_m, double gravity_m_s2,
                                               double initial_angle_rad) {

@@ -5,7 +5,7 @@ mod bridge;
 mod graphics;
 mod session;
 
-use session::{pendulum, Action, Frame, Lab, Opening, Parameters, Version};
+use session::{motion, pendulum, Action, Frame, Lab, Opening, Parameters, Version};
 use std::{sync::Mutex, time::Instant};
 
 type Playback = Mutex<Lab>;
@@ -55,6 +55,25 @@ fn pendulum_window(
 }
 
 #[tauri::command]
+fn open_motion(
+    state: tauri::State<'_, Playback>,
+    spec: motion::Spec,
+) -> Result<motion::Opening, String> {
+    lock(&state)?.open_motion(spec)
+}
+
+#[tauri::command]
+fn control_motion(
+    state: tauri::State<'_, Playback>,
+    version: Version,
+    action: Action,
+) -> Result<motion::Frame, String> {
+    lock(&state)?
+        .motion()?
+        .apply(version, action, Instant::now())
+}
+
+#[tauri::command]
 fn open_drop(state: tauri::State<'_, Playback>) -> Result<Opening, String> {
     lock(&state)?.open_drop()
 }
@@ -92,6 +111,8 @@ fn main() {
             graphics::graphics_prompt,
             #[cfg(target_os = "linux")]
             graphics::answer_graphics,
+            open_motion,
+            control_motion,
             open_drop,
             control_drop,
             configure_drop,

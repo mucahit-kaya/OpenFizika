@@ -1,3 +1,4 @@
+import { motionText } from './motion/text.js'
 import { experiments } from './experiments.js'
 import type { Locale } from './locale.js'
 import { messages } from './text.js'
@@ -45,6 +46,7 @@ export const homeText = {
     titleCol: 'Deney', graph: 'Grafikler', start: 'Aç', enter: 'Deneyi aç',
     menu: 'Ana menüye dön', shortMenu: 'Ana menü',
     question: {
+      projectile: motionText.tr.launch, spring: motionText.tr.bounce,
       'free-fall': 'Aynı yükseklikten bırakılan bir top Dünya’da mı, Ay’da mı önce yere düşer?',
       'simple-pendulum': 'İp uzadıkça bir salınımın süresi nasıl değişir?',
     },
@@ -54,6 +56,7 @@ export const homeText = {
     titleCol: 'Experiment', graph: 'Graphs', start: 'Open', enter: 'Open experiment',
     menu: 'Back to main menu', shortMenu: 'Main menu',
     question: {
+      projectile: motionText.en.launch, spring: motionText.en.bounce,
       'free-fall': 'Drop a ball from the same height on Earth and the Moon. Where does it land first?',
       'simple-pendulum': 'How does a longer string change the time for one full swing?',
     },
@@ -63,6 +66,7 @@ export const homeText = {
     titleCol: 'Experiment', graph: 'Diagramme', start: 'Öffnen', enter: 'Experiment öffnen',
     menu: 'Zurück zum Hauptmenü', shortMenu: 'Hauptmenü',
     question: {
+      projectile: motionText.de.launch, spring: motionText.de.bounce,
       'free-fall': 'Ein Ball fällt aus gleicher Höhe. Wo kommt er zuerst an, auf der Erde oder auf dem Mond?',
       'simple-pendulum': 'Wie verändert sich die Schwingungsdauer, wenn der Faden länger wird?',
     },
@@ -74,6 +78,14 @@ export function graphKeys(locale: Locale) {
   const { text } = messages[locale]
   const swing = pendulumText[locale]
   return {
+    projectile: [
+      { label: text.height, path: 'M2 21 Q30 -15 58 21' },
+      { label: motionText[locale].vertical, path: 'M2 3 L58 21' },
+    ],
+    spring: [
+      { label: motionText[locale].position, path: 'M2 3 C9 3 9 21 16 21 S23 3 30 3 S37 21 44 21 S51 3 58 3' },
+      { label: motionText[locale].velocity, path: 'M2 12 Q9 30 16 12 T30 12 T44 12 T58 12' },
+    ],
     'free-fall': [
       { label: text.height, path: 'M2 3 Q30 3 58 21' },
       { label: text.speed, path: 'M2 21 L58 3' },

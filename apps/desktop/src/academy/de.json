@@ -301,5 +301,294 @@
       "extra": "Bei a = 0 läuft die Uhr, aber es gibt keinen ersten Durchgang. Passt das zu einem endlichen Grenzwert der Periodendauer für kleine Winkel?",
       "extraAnswer": "Im Gleichgewicht bleiben θ und ω null. Es gibt keine Schwingung, deren Dauer man messen könnte. Der Wert 2π√(L/g) ist der Grenzwert der Periodendauern für gegen null gehende Amplituden."
     }
+  },
+  "projectile": {
+    "primary": {
+      "title": "Grundschule",
+      "question": "Hält der Ball am höchsten Punkt an?",
+      "intro": [
+        "Du wirfst jemandem einen Ball zu. Er steigt und fällt wieder. Wohin bewegt er sich ganz oben?"
+      ],
+      "choices": [
+        {
+          "label": "Er bleibt stehen",
+          "feedback": "Die Höhe ändert sich für einen Augenblick nicht. Prüfe auch die waagerechte Strecke."
+        },
+        {
+          "label": "Nach rechts",
+          "feedback": "Vergleiche die waagerechten Abstände zwischen den Punkten in gleichen Zeitabständen."
+        },
+        {
+          "label": "Er kehrt um",
+          "feedback": "Damit er umkehrt, müsste ihn etwas nach links drücken."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Wähle die Erde, 20 m/s und 45°.",
+        "Wähle „Höchster Punkt“. Lies x unter dem Ball ab.",
+        "Drücke einmal auf +0,1 s und lies x erneut ab."
+      ],
+      "observe": "Welche Zahl ist größer geworden? Ist der Ball etwas gesunken?",
+      "solution": [
+        "Der Ball fliegt auch ganz oben nach rechts. Nur die Aufwärtsbewegung endet. Einen Schritt später ist er weiter rechts und etwas tiefer."
+      ],
+      "equations": [],
+      "extra": "Fliegt der Ball auch bei 60° nach rechts?",
+      "extraAnswer": "Ja. Er steigt steiler auf und bewegt sich dabei weiter nach rechts."
+    },
+    "middle": {
+      "title": "Mittelstufe",
+      "question": "Wo fliegt derselbe Ball weiter?",
+      "intro": [
+        "Wirf auf der Erde und auf dem Mond mit gleichem Tempo und Winkel. Vernachlässige in beiden Fällen den Luftwiderstand."
+      ],
+      "choices": [
+        {
+          "label": "Auf der Erde",
+          "feedback": "Die stärkere Anziehung bringt den Ball früher zu Boden."
+        },
+        {
+          "label": "Gleich weit",
+          "feedback": "Die Horizontalgeschwindigkeit ist gleich. Gilt das auch für die Flugzeit?"
+        },
+        {
+          "label": "Auf dem Mond",
+          "feedback": "Vergleiche neben der Weite auch die Flugzeiten."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Wähle die Erde, 20 m/s und 45°.",
+        "Lies die „Wurfweite“ und die Zeit am Ende des Reglers ab.",
+        "Wechsle zum Mond und vergleiche beide Werte."
+      ],
+      "observe": "Die Bahnen sehen ähnlich aus. Was sagen die Strecken in Metern aus?",
+      "solution": [
+        "Der Ball fliegt auf der Erde 40,77 m und auf dem Mond 246,91 m weit. Bei schwächerer Anziehung bleibt ihm bei gleicher Horizontalgeschwindigkeit mehr Zeit."
+      ],
+      "equations": [],
+      "extra": "Wo liegt die Wurfweite auf dem Mars?",
+      "extraAnswer": "Mit 107,82 m liegt sie zwischen den beiden Werten, ebenso wie die Fallbeschleunigung."
+    },
+    "high-school": {
+      "title": "Oberstufe",
+      "question": "Welcher Wurf reicht weiter, 30° oder 60°?",
+      "intro": [
+        "Der Ball landet auf Abwurfhöhe. Beide Würfe beginnen mit 20 m/s."
+      ],
+      "choices": [
+        {
+          "label": "Beide gleich weit",
+          "feedback": "Vergleiche die Produkte aus Horizontalgeschwindigkeit und Flugzeit."
+        },
+        {
+          "label": "30°",
+          "feedback": "Die horizontale Komponente ist größer, die Flugzeit aber kürzer."
+        },
+        {
+          "label": "60°",
+          "feedback": "Zur längeren Flugzeit gehört eine kleinere Horizontalgeschwindigkeit."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Wähle Erde, 20 m/s und 30°. Lies die Wurfweite ab.",
+        "Wähle „Höchster Punkt“ und notiere die Höhe.",
+        "Wiederhole den Versuch bei 60° und vergleiche beide Wertepaare."
+      ],
+      "observe": "Bedeutet gleiche Wurfweite auch gleiche maximale Höhe?",
+      "solution": [
+        "Beide Würfe reichen 35,31 m weit. Die maximalen Höhen betragen 5,10 m und 15,29 m. Komplementäre Winkel ergeben denselben Wert für sin(2α). Dabei ist u das Anfangstempo und g der Betrag der Fallbeschleunigung."
+      ],
+      "equations": [
+        "R = u² sin(2α) / g",
+        "t = 2u sin(α) / g"
+      ],
+      "extra": "Was ändert sich bei 45°?",
+      "extraAnswer": "Wegen sin(90°) = 1 ist die Wurfweite mit 40,77 m maximal."
+    },
+    "university": {
+      "title": "Hochschule",
+      "question": "Welchen Anteil der maximalen Höhe erreicht der Ball nach einem Viertel der Flugzeit?",
+      "intro": [
+        "Abwurf und Landung liegen auf gleicher Höhe. D steht für die Flugzeit, H für die maximale Höhe. Vergleiche y/H bei verschiedenen Maßstäben."
+      ],
+      "choices": [
+        {
+          "label": "1/4",
+          "feedback": "Die Vertikalgeschwindigkeit ändert sich. Die Höhe wächst daher nicht linear."
+        },
+        {
+          "label": "3/4",
+          "feedback": "Setze τ = 1/4 in die dimensionslose Gleichung ein."
+        },
+        {
+          "label": "1/2",
+          "feedback": "Die mittlere Vertikalgeschwindigkeit ist im ersten Viertel größer als im zweiten."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Wähle Erde, 20 m/s und 45°. Lies die maximale Höhe ab.",
+        "Stelle etwa 0,721 s ein. Teile die Höhe durch H.",
+        "Wiederhole die Messung auf dem Mond bei 4,365 s."
+      ],
+      "observe": "Warum bleibt das Verhältnis bei anderer Schwerkraft gleich?",
+      "solution": [
+        "Setzt man D = 2v₀ᵧ/g und H = v₀ᵧ²/(2g) ein, kürzen sich die vertikale Anfangsgeschwindigkeit und g heraus. Bei τ = 1/4 gilt in beiden Fällen y/H = 0,75."
+      ],
+      "equations": [
+        "y = v₀ᵧ t − gt²/2",
+        "τ = t / D",
+        "y / H = 4τ(1 − τ)"
+      ],
+      "extra": "Wann erreicht der Ball beim Fallen dieselbe Höhe?",
+      "extraAnswer": "Bei τ = 3/4. Die Vertikalgeschwindigkeiten sind betragsgleich und entgegengesetzt."
+    }
+  },
+  "spring": {
+    "primary": {
+      "title": "Grundschule",
+      "question": "In welche Richtung bewegt sich der Klotz zuerst?",
+      "intro": [
+        "Du ziehst die Feder nach rechts und lässt den Klotz los. An der gestrichelten Linie zieht und drückt die Feder nicht."
+      ],
+      "choices": [
+        {
+          "label": "Nach links",
+          "feedback": "Die Feder wird kürzer, während sich der Klotz der Linie nähert."
+        },
+        {
+          "label": "Nach rechts",
+          "feedback": "Deine Hand zieht nicht mehr nach rechts. Was macht die Feder?"
+        },
+        {
+          "label": "Er bleibt stehen",
+          "feedback": "Zu Beginn ist er in Ruhe. Das muss nicht so bleiben."
+        }
+      ],
+      "correct": 0,
+      "task": [
+        "Stelle 1 kg, 10 N/m und 0,20 m Amplitude ein.",
+        "Drücke dreimal auf +0,1 s. Ist der Klotz der Linie näher gekommen?",
+        "Drücke auf „Start“ und beobachte den Klotz nach dem Durchgang."
+      ],
+      "observe": "Hält der Klotz an der Linie an?",
+      "solution": [
+        "Die gedehnte Feder zieht nach links. An der Linie bewegt sich der Klotz noch. Dahinter wird die Feder zusammengedrückt und bremst den Klotz."
+      ],
+      "equations": [],
+      "extra": "Auf welcher Seite startet er bei 0,40 m Amplitude?",
+      "extraAnswer": "Wieder rechts, doppelt so weit von der Linie entfernt."
+    },
+    "middle": {
+      "title": "Mittelstufe",
+      "question": "Dauert eine Schwingung bei größerer Auslenkung länger?",
+      "intro": [
+        "Die Amplitude ist der größte Abstand von der Ruhelage. Die Zeit für eine volle Schwingung heißt Periodendauer."
+      ],
+      "choices": [
+        {
+          "label": "Länger",
+          "feedback": "Der Weg ist länger. Bleibt das Tempo gleich?"
+        },
+        {
+          "label": "Kürzer",
+          "feedback": "Der Klotz bewegt sich schneller, legt aber auch mehr Weg zurück."
+        },
+        {
+          "label": "Gleich lang",
+          "feedback": "Vergleiche Zeiten und Durchgangsgeschwindigkeiten getrennt."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Wähle 1 kg und 10 N/m. Stelle 0,10 m Amplitude ein.",
+        "Lies „Periode“ ab. Wähle „Erster Nulldurchgang“ und notiere die Geschwindigkeit.",
+        "Wiederhole beide Messungen bei 0,20 m."
+      ],
+      "observe": "Wie ändert sich das Tempo beim Durchgang, wenn sich der Weg verdoppelt?",
+      "solution": [
+        "Beide Perioden dauern 1,987 s. Das Tempo beim Durchgang steigt von etwa 0,316 m/s auf 0,632 m/s. Das Minuszeichen steht für die Bewegung nach links."
+      ],
+      "equations": [],
+      "extra": "Wie lang dauert eine Periode bei 0,40 m?",
+      "extraAnswer": "Bei einer idealen Feder weiterhin 1,987 s. Für eine zu stark gedehnte reale Feder gilt das Modell womöglich nicht mehr."
+    },
+    "high-school": {
+      "title": "Oberstufe",
+      "question": "Was bewirkt die vierfache Masse bei der Schwingungsdauer?",
+      "intro": [
+        "Befestige erst 0,50 kg und dann 2 kg an derselben Feder. Lasse beide am selben Ort los."
+      ],
+      "choices": [
+        {
+          "label": "Vierfache Dauer",
+          "feedback": "Ist die Dauer proportional zur Masse oder zu ihrer Wurzel?"
+        },
+        {
+          "label": "Doppelte Dauer",
+          "feedback": "Vergleiche auch das Verhältnis der Zeiten bis zum ersten Durchgang."
+        },
+        {
+          "label": "Halbe Dauer",
+          "feedback": "Dieselbe Kraft beschleunigt eine größere Masse weniger stark."
+        }
+      ],
+      "correct": 1,
+      "task": [
+        "Wähle 10 N/m und 0,20 m Amplitude.",
+        "Notiere bei 0,50 kg die Periodendauer und die Zeit bis zum ersten Nulldurchgang.",
+        "Wiederhole die Messungen mit 2 kg."
+      ],
+      "observe": "Welcher Bruchteil der Periode vergeht bis zum ersten Durchgang?",
+      "solution": [
+        "Die Periodendauer steigt von 1,405 s auf 2,810 s. Bei festem k ist sie proportional zur Wurzel der Masse. Vom Umkehrpunkt aus erreicht der Klotz nach einer Viertelperiode die Ruhelage."
+      ],
+      "equations": [
+        "T = 2π√(m/k)",
+        "t₁ = T/4"
+      ],
+      "extra": "Erhöhe bei 2 kg die Federkonstante auf 40 N/m. Was ändert sich?",
+      "extraAnswer": "Das ursprüngliche Verhältnis m/k ist wiederhergestellt. Die Periode dauert erneut 1,405 s."
+    },
+    "university": {
+      "title": "Hochschule",
+      "question": "Bestimmt die Energieerhaltung das Vorzeichen der Geschwindigkeit beim ersten Durchgang?",
+      "intro": [
+        "Lasse den Klotz bei +A aus der Ruhe los. Rechts ist positiv. Wähle m = 1 kg, k = 10 N/m und A = 0,20 m."
+      ],
+      "choices": [
+        {
+          "label": "Ja, positiv",
+          "feedback": "Die positive Wurzel beschreibt eine Bewegung nach rechts. In welche Richtung geht der erste Durchgang?"
+        },
+        {
+          "label": "Ja, negativ",
+          "feedback": "Das Vorzeichen stimmt. Kann eine Gleichung mit v² allein die Richtungen unterscheiden?"
+        },
+        {
+          "label": "Nein, die Richtung ist ebenfalls nötig",
+          "feedback": "Betrachte die anfängliche Rückstellkraft."
+        }
+      ],
+      "correct": 2,
+      "task": [
+        "Stelle die angegebenen Werte ein. Berechne die anfängliche Spannenergie.",
+        "Wähle „Erster Nulldurchgang“. Lies Geschwindigkeit und Auslenkung ab.",
+        "Berechne die kinetische Energie und vergleiche sie mit der Anfangsenergie."
+      ],
+      "observe": "Wie kann beim nächsten Durchgang trotz gleicher Energie eine andere Geschwindigkeit vorliegen?",
+      "solution": [
+        "Anfangs steckt die gesamte Energie in der Feder. In der Ruhelage sind alle 0,20 J kinetisch. Die Energie liefert den Betrag. Beim ersten Durchgang nach links beträgt die Geschwindigkeit −0,632 m/s."
+      ],
+      "equations": [
+        "E = (kx² + mv²)/2 = kA²/2",
+        "v₁ = −A√(k/m)"
+      ],
+      "extra": "Stelle etwa 1,490 s ein. Welches Vorzeichen hat die Geschwindigkeit jetzt?",
+      "extraAnswer": "Beim zweiten Durchgang beträgt sie etwa +0,632 m/s. Die Energie bleibt gleich. Gerundete Werte können kleine Abweichungen ergeben."
+    }
   }
 }

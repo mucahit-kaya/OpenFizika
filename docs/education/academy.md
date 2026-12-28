@@ -13,7 +13,8 @@ before opening its answer.
 Read time from the simulation clock. The browser interpolates between
 samples, so compare rounded readings. Use the controls to read string
 length because the drawing can rescale. The lessons use the ideal models
-described in [Free fall](free-fall.md) and [Simple pendulum](simple-pendulum.md).
+described in [Free fall](free-fall.md), [Simple pendulum](simple-pendulum.md)
+and [Projectile motion and horizontal spring](../experiments/flight-and-spring.md).
 
 ## What to listen for
 
@@ -27,6 +28,14 @@ described in [Free fall](free-fall.md) and [Simple pendulum](simple-pendulum.md)
 | Pendulum, middle | Interpret a sign | From +30°, the first crossing is leftward at maximum angular speed. At 0° release from rest, both angle and angular velocity stay zero. |
 | Pendulum, high school | Read peak spacing | At 1.00 m on Earth the 2.006 s estimate misses the +60° period by about 0.147 s. The linear restoring term overestimates the magnitude. |
 | Pendulum, university | Use symmetry and energy | At ±60° the periods agree. Energy gives the magnitude of angular velocity. Reflection reverses its sign. A stationary bob has no measured period. |
+| Projectile, primary | Follow a moving object | At the highest point vertical velocity vanishes while x continues to increase. |
+| Projectile, middle | Compare scales | A weaker gravitational field increases flight time at fixed launch speed and angle. Read metres, as the scene rescales. |
+| Projectile, high school | Resolve velocity | Complementary launch angles give equal ranges at equal launch and landing heights without drag. |
+| Projectile, university | Normalize time and height | A quarter of the flight takes the ball to three quarters of its peak height. |
+| Spring, primary | Predict direction | From positive displacement the block moves left and passes through equilibrium. |
+| Spring, middle | Compare cycles | Doubling amplitude doubles peak speed at fixed mass and stiffness. The period is unchanged. |
+| Spring, high school | Test a scaling law | Quadrupling mass doubles the period at fixed stiffness. |
+| Spring, university | Interpret energy | Energy determines speed. Direction determines which sign to use at each crossing. |
 
 Accept equivalent reasoning. For a partial answer, ask which input was
 held fixed or which reading supports the claim. For a guess alone, repeat

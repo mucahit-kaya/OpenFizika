@@ -70,3 +70,19 @@ Convert velocity back using √(g/L) ≤ √(9.81/0.25). The preview limits of
 3 × 10⁻⁵ rad and 2 × 10⁻⁴ rad/s include rounding margin. Keep the tighter
 [native budgets](../../../../docs/experiments/simple-pendulum.md#reproducing-the-numerical-checks)
 for the independent Python comparison.
+
+## Projectile motion and mass–spring system
+
+`motion.json` holds 513 equally spaced, normalized samples per model
+and SI scale factors for each allowed control setting. The projectile
+keys are speed in m/s, angle in degrees and location. Spring keys are
+mass in grams, stiffness in N/m and amplitude in centimetres. The first
+factor gives the trace duration in seconds. Each spring trace covers two
+periods. The browser repeats it five times for ten full oscillations,
+sharing the endpoints. The next four factors convert the table columns
+to x, y, vx and vy. The browser linearly interpolates the resulting samples.
+The desktop queries the analytic C++ model for each requested time.
+
+From the repository root, build the test targets and run
+`python validation/validate_motion.py build/core/motion_probe`.
+Use `--write` only to intentionally regenerate the data after validation.

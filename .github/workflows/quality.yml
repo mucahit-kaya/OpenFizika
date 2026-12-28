@@ -59,6 +59,7 @@ jobs:
       - run: python validation/validate_free_fall.py build/core/drop_probe --desktop-csv apps/desktop/src/data/earth-40m.csv
       - run: python -m unittest discover -s validation -p 'test_*.py' -v
       - run: python validation/validate_pendulum.py build/core/pendulum_probe
+      - run: python validation/validate_motion.py build/core/motion_probe
 
   frontend:
     runs-on: ubuntu-latest

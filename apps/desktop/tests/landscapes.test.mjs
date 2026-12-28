@@ -368,14 +368,14 @@ test('the scene projects signed release, tangents and equilibrium with local ref
   }
 })
 
-test('Academy has the same two topics, four levels and answer keys in each locale', async () => {
+test('Academy has the same four topics, four levels and answer keys in each locale', async () => {
   const { lessons, levels, ui } = await vite.ssrLoadModule('/src/academy/copy.ts')
   const { default: Academy } = await vite.ssrLoadModule('/src/academy/Academy.svelte')
   assert.deepEqual(levels, ['primary', 'middle', 'high-school', 'university'])
   for (const locale of ['tr', 'en', 'de']) {
     const body = render(Academy, { props: { locale, suspended: false, rows: false, changeLayout() {} } }).body
     assert.ok(body.includes(ui[locale].heading))
-    assert.deepEqual(Object.keys(lessons[locale]), ['free-fall', 'simple-pendulum'])
+    assert.deepEqual(Object.keys(lessons[locale]), ['free-fall', 'simple-pendulum', 'projectile', 'spring'])
     for (const [topic, data] of Object.entries(lessons[locale])) {
       assert.ok(body.includes('data-topic="' + topic + '"'))
       assert.deepEqual(Object.keys(data), levels)
@@ -499,4 +499,112 @@ test('appearance storage is optional and excludes answers, measurements and othe
   const denied = { get localStorage() { throw new Error('denied') } }
   assert.equal(readAppearance(denied).remember, false)
   assert.equal(persist(denied, null), false)
+})
+
+const motion = await vite.ssrLoadModule('/src/motion/model.ts')
+const tables = JSON.parse((await vite.ssrLoadModule('/src/data/motion.json?raw')).default)
+
+test('motion tables cover the control grid and reject broken openings', () => {
+  for (const [kind,count] of [['projectile',234],['spring',384]]) {
+    const keys = Object.keys(tables[kind].scales)
+    assert.equal(keys.length,count)
+    for (const key of keys) {
+      const [a,b,c] = key.split('-')
+      const spec = kind === 'projectile' ? {kind,speed:+a,angle:+b,location:c}
+        : {kind,grams:+a,stiffness:+b,cm:+c}
+      const data = motion.checkOpening(motion.fromTable(spec,tables),spec)
+      assert.ok(!data.frame.playing && !data.frame.contact)
+      assert.equal(data.trajectory.length,kind === 'projectile' ? 513 : 2561)
+      const mid = data.trajectory[kind === 'projectile' ? 256 : 64]
+      if (kind === 'projectile') {
+        assert.ok(mid.y_m > 0 && mid.vy_m_s === 0 && mid.vx_m_s > 0)
+        assert.ok(data.trajectory.at(-1).vy_m_s < 0)
+      } else {
+        const period = 2*Math.PI*Math.sqrt(+a/1000/+b)
+        assert.ok(Math.abs(data.frame.sample.duration_s - 10*period) < 3e-10)
+        assert.ok(Math.abs(mid.time_s - period/4) < 1e-10)
+        assert.ok(mid.x_m === 0 && mid.vx_m_s < 0)
+        assert.equal(data.trajectory.at(-1).x_m,+c/100)
+      }
+    }
+    const spec = motion.defaults[kind]
+    const bad = motion.fromTable(spec,tables)
+    bad.trajectory[50].x_m = NaN
+    assert.throws(() => motion.checkOpening(bad,spec))
+  }
+})
+
+test('crossings, end of playback, stale commands and replay', () => {
+  for (const [kind,spec] of Object.entries(motion.defaults)) {
+    const data = motion.fromTable(spec,tables)
+    let f = data.frame
+    const end = f.sample.duration_s
+    const apply = (action,dt=0) => {
+      const next = motion.previewFrame(data.trajectory,f,action,dt,kind)
+      motion.checkFrame(next,end,f,action)
+      assert.throws(() => motion.checkFrame({...next,version:f.version},end,f,action))
+      f = next
+    }
+    apply({type:'seek',time_s:end/(kind === 'projectile' ? 2 : 40)})
+    assert.equal(f.playing,false)
+    if (kind === 'projectile') assert.equal(f.sample.vy_m_s,0)
+    else assert.ok(f.sample.vx_m_s < 0 && f.sample.x_m === 0)
+    apply({type:'play'})
+    apply({type:'rate',rate:.25},.1)
+    const t = f.sample.time_s
+    apply({type:'pause'},.4)
+    assert.ok(Math.abs(f.sample.time_s-t-.1) < 1e-12)
+    apply({type:'seek',time_s:end-.01})
+    apply({type:'step'})
+    assert.equal(f.sample.time_s,end)
+    assert.equal(f.contact,kind === 'projectile')
+    apply({type:'tick'})
+    assert.ok(!f.contact && !f.playing)
+    apply({type:'replay'})
+    assert.ok(f.playing && f.sample.time_s === 0)
+  }
+})
+
+test('spring playback crosses the old endpoint and stops after exactly ten cycles', () => {
+  const spec = motion.defaults.spring
+  const {frame,trajectory} = motion.fromTable(spec,tables)
+  const period = 2*Math.PI/Math.sqrt(10)
+  const end = frame.sample.duration_s
+  const play = motion.previewFrame(trajectory,frame,{type:'play'},0,'spring')
+  const at = time => motion.previewFrame(trajectory,play,{type:'tick'},time,'spring')
+  for (let cycle=0; cycle<10; cycle++) {
+    const crossing = at((cycle+.25)*period)
+    assert.ok(crossing.playing && !crossing.contact)
+    assert.ok(Math.abs(crossing.sample.x_m) < .000031)
+    assert.ok(Math.abs(crossing.sample.vx_m_s + .2*Math.sqrt(10)) < .00028)
+  }
+  assert.ok(at(end-.001).playing)
+  for (const time of [end, end+.1]) {
+    const stopped = at(time)
+    assert.ok(!stopped.playing && !stopped.contact)
+    assert.equal(stopped.sample.time_s,end)
+    assert.equal(stopped.sample.x_m,.2)
+    assert.equal(Math.abs(stopped.sample.vx_m_s),0)
+  }
+})
+
+test('new Academy values match independent SI calculations in each locale', async () => {
+  const { lessons } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  const { motionText } = await vite.ssrLoadModule('/src/motion/text.ts')
+  for (const [locale,{projectile,spring}] of Object.entries(lessons)) {
+    const fmt = academyNumber(locale)
+    const t = motionText[locale]
+    for (const [row,label] of [[projectile.primary,t.apex],[projectile.middle,t.range],
+      [spring.middle,t.period],[spring.university,t.crossing]]) assert.ok(row.task.join(' ').includes(label))
+    for (const g of [9.81,1.62]) assert.ok(projectile.middle.solution[0].includes(fmt(400/g,2)+' m'))
+    for (const a of [Math.PI/6,Math.PI/3]) {
+      const solution = projectile['high-school'].solution[0]
+      assert.ok(solution.includes(fmt(400*Math.sin(2*a)/9.81,2)+' m'))
+      assert.ok(solution.includes(fmt((20*Math.sin(a))**2/19.62,2)+' m'))
+    }
+    for (const m of [.5,2]) {
+      assert.ok(spring['high-school'].solution[0].includes(fmt(2*Math.PI*Math.sqrt(m/10),3)+' s'))
+    }
+    assert.ok(spring.university.solution[0].includes(fmt(-.2*Math.sqrt(10),3)+' m/s'))
+  }
 })

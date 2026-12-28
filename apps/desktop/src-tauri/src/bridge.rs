@@ -25,6 +25,16 @@ pub mod ffi {
         angular_velocity_rad_s: f64,
     }
 
+    #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+    struct MotionSample {
+        time_s: f64,
+        duration_s: f64,
+        x_m: f64,
+        y_m: f64,
+        vx_m_s: f64,
+        vy_m_s: f64,
+    }
+
     // Only owned values cross the bridge. CXX translates C++ exceptions into errors.
     unsafe extern "C++" {
         include!("openfizika/src/bridge.hpp");
@@ -37,6 +47,9 @@ pub mod ffi {
         ) -> Result<UniquePtr<SimplePendulum>>;
         fn read_period(model: &SimplePendulum, seconds: &mut f64) -> bool;
         fn swing(model: &SimplePendulum, time_s: f64) -> Result<SwingSample>;
+
+        fn launch(speed: f64, angle: f64, gravity: f64, time_s: f64) -> Result<MotionSample>;
+        fn oscillate(mass: f64, k: f64, amplitude: f64, time_s: f64) -> Result<MotionSample>;
 
         fn impact_time_s(model: Model) -> Result<f64>;
         fn sample(model: Model, time_s: f64) -> Result<Sample>;

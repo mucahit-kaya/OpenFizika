@@ -10,6 +10,10 @@ std::unique_ptr<SimplePendulum> make_pendulum(double length_m, double gravity_m_
 bool read_period(const SimplePendulum& model, double& seconds) noexcept;
 SwingSample swing(const SimplePendulum& model, double time_s);
 
+struct MotionSample;
+MotionSample launch(double speed, double angle, double gravity, double time_s);
+MotionSample oscillate(double mass, double k, double amplitude, double time_s);
+
 struct Model;
 struct Sample;
 struct Step;

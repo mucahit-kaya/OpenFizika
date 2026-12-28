@@ -16,14 +16,17 @@ The checksum helps detect incomplete or altered downloads. If it differs, stop a
 
 ![OpenFizika's experiment table with Free fall and Simple pendulum](docs/screenshots/table.png)
 
-## Two experiments to try
+## Experiments to try
 
 | Experiment | Try it | What to look for |
 | --- | --- | --- |
 | [Free fall](docs/education/free-fall.md) | Drop a ball from 40 m and choose **Halfway**. | After half the time, the ball is still 30 m above the ground. |
 | [Simple pendulum](docs/education/simple-pendulum.md) | Keep the location and nonzero release angle fixed. Change the length from 0.50 m to 2.00 m. | The period doubles. |
+| [Projectile motion](docs/experiments/flight-and-spring.md) | Launch at 20 m/s on Earth at 30° and 60°. | Both ranges are 35.31 m, but the peak heights differ. |
+| [Mass–spring system](docs/experiments/flight-and-spring.md) | Double the amplitude with the same mass and spring. | The period stays the same and the peak speed doubles. |
 
-Repeat on Earth, the Moon and Mars. Open the book in either experiment for a guided activity.
+The last two experiments are in the development build for v0.2.0.
+Open the book in an experiment for guided activities or choose a level in the Academy.
 
 <details>
 <summary>Gallery and experiment screenshots</summary>

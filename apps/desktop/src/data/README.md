@@ -8,7 +8,7 @@ zero and velocity retains its incident value.
 
 Times are the sorted union of i/100 s (integers i ≥ 0, i/100 < T), T/2 and T.
 The 288 rows use round-trip precision. Only the browser preview loads this
-file. Desktop playback uses C++ directly, including between rows.
+file. The single desktop drop uses C++ directly, including between rows.
 
 ## Browser preview
 
@@ -22,6 +22,22 @@ preview. Interpolate linearly between adjacent samples. The original maximum
 interval is 0.01 s, so the height error is bounded by r × 9.81 × 0.01² / 8 m,
 below 0.00016 m across the controls. This bound applies only to the preview.
 Use independent analytical references for scientific checks.
+
+## Two-location comparison
+
+Release both balls from the same height at the same simulated instant.
+Prepare the shorter trajectory first. Its checked samples are retained,
+but its playback version is discarded. The longer drop owns the only
+clock, including in the native session. Both views use seconds, never
+a fraction of each flight. Each speed reading freezes at the incident
+value and each graph ends at its own contact. No bounce is modelled.
+
+On desktop, the left ball uses linear interpolation of C++ samples
+spaced at most 0.01 s apart. Its maximum height error is bounded by
+9.81 × 0.01² / 8 m (under 0.13 mm). Velocity is linear. The right ball
+uses the current C++ snapshot. In the browser both tracks use the scaled
+CSV bound above. Contact times are taken directly from the validated
+endpoints, never inferred from rounded readouts.
 
 ## Display
 

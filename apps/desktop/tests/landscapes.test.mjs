@@ -734,3 +734,33 @@ test('incline pivots on a stationary base at all thirteen angle settings', async
     }
   }
 })
+
+test('two landscapes share a ruler and independent SVG references in each comparison', async () => {
+  const { default: Pair } = await vite.ssrLoadModule('/src/comparison/DropPairScene.svelte')
+  const { comparisonText } = await vite.ssrLoadModule('/src/comparison/copy.ts')
+  const lane = (location, height_m) => ({ location, point: { height_m }, dots: [] })
+  for (const [locale, labels] of Object.entries(comparisonText)) {
+    assert.ok(guide[locale].where.try.includes(labels.compare))
+    assert.ok(guide[locale].where.try.includes(labels.first))
+    for (const [a, b] of [['earth', 'moon'], ['earth', 'mars'], ['mars', 'moon']]) {
+      function centres(left, right) {
+        const { body } = render(Pair, { props: {
+          locale, start: 40, landscape: true, trail: false,
+          left: lane(a, left), right: lane(b, right),
+        } })
+        const ids = [...body.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])
+        assert.equal(new Set(ids).size, ids.length)
+        for (const [, ref] of body.matchAll(/(?:href="|url\()#([^")]+)/g)) assert.ok(ids.includes(ref), ref)
+        assert.ok(ids.includes(drawings[a]) && ids.includes(drawings[b]))
+        return [...body.matchAll(/<circle [^>]*class="ball"[^>]* cy="([^"]+)"/g)].map(m => Number(m[1]))
+      }
+      const top = centres(40, 40)
+      const bottom = centres(0, 0)
+      assert.equal(top.length, 2)
+      assert.equal(top[0], top[1])
+      assert.equal(bottom[0], bottom[1])
+      assert.ok(bottom[0] > top[0])
+      assert.deepEqual(centres(0, 30), [bottom[0], top[1] + (bottom[1] - top[1]) / 4])
+    }
+  }
+})

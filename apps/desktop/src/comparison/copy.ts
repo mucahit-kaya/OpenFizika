@@ -3,9 +3,9 @@ import type { Locale } from '../locale'
 const tr = {
   compare: 'Karşılaştır', single: 'Tekli görünüm', title: 'İki konumda serbest düşüş',
   pairs: 'Konumlar', first: 'İlk temas', fallTime: 'Düşüş süresi', gap: 'Süre farkı',
-  question: 'Bir top yere değdiğinde diğeri ne kadar yüksekte olacak?',
-  incident: 'Temastan hemen önceki sürat',
-  approximation: 'Ara değerler yaklaşıktır.',
+  question: 'İlk top yere değdiğinde diğer top yerden kaç metre yüksektedir?',
+  incident: 'Yere değmeden hemen önceki sürat',
+  approximation: 'Ara değerler yaklaşık olarak hesaplanır.',
 }
 
 type Copy = Record<keyof typeof tr, string>

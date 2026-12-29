@@ -28,10 +28,10 @@ type Labels = Record<'title' | 'enter' | 'exit' | 'toggle' | 'escape' | 'play' |
 export const keys = {
   tr: {
     title: 'Klavye kısayolları', enter: 'Tam ekrana geç', exit: 'Tam ekrandan çık',
-    toggle: 'Tam ekranı aç veya kapat', escape: 'Açık iletişim kutusunu kapat veya tam ekrandan çık',
+    toggle: 'Tam ekranı aç veya kapat', escape: 'İletişim kutusunu kapat veya tam ekrandan çık',
     play: 'Başlat veya duraklat', space: 'Boşluk',
-    hint: 'Oynatma kısayolları için deney sahnesinde boş bir yere tıklayın. Düğmeler ve kaydırıcılar kendi tuşlarını kullanır.',
-    error: 'Tam ekran değiştirilemedi. Pencere ayarlarınızı kontrol edin.',
+    hint: 'Oynatma kısayollarını kullanmak için deney alanında boş bir yere tıklayın. Bir düğme veya kaydırıcı seçiliyse tuşlar o öğeyi denetler.',
+    error: 'Tam ekran ayarı değiştirilemedi. Pencere ayarlarınızı kontrol edin.',
   },
   en: {
     title: 'Keyboard shortcuts', enter: 'Enter full screen', exit: 'Exit full screen',

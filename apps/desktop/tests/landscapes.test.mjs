@@ -120,6 +120,21 @@ test('table rows have one matching native Open action each and no stretched over
   assert.doesNotMatch(css, /\.of-row::?after\b/, 'Open must not overlay other rows or the home screen')
 })
 
+test('decorative covers leave pointer input to the experiment row or card', async () => {
+  const { default: HomeCover } = await vite.ssrLoadModule('/src/HomeCover.svelte')
+  const { experiments } = await vite.ssrLoadModule('/src/experiments.ts')
+  for (const { id, status } of experiments) {
+    if (status !== 'runnable') continue
+    for (const compact of [false, true]) {
+      const { body } = render(HomeCover, { props: { kind: id, compact } })
+      const root = body.match(/<svg\b[^>]*>/)?.[0]
+      assert.ok(root, id)
+      assert.match(root, /\baria-hidden="true"/, id)
+      assert.match(root, /\bpointer-events="none"/, id)
+    }
+  }
+})
+
 test('home remembers only a valid view and tolerates blocked storage', async () => {
   const { readMode, saveMode } = await vite.ssrLoadModule('/src/home.ts')
   const key = 'openfizika.homeView.v1'

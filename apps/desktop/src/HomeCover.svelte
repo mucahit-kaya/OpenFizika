@@ -21,7 +21,8 @@
   const ink = '#f7f6ec'
 </script>
 
-<svg class="of-illustration" viewBox={'0 0 640 ' + H} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<svg class="of-illustration" viewBox={'0 0 640 ' + H} preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true" pointer-events="none">
   <defs>
     <radialGradient id={id+'-blue'} cx=".29" cy=".2" r=".82">
       <stop stop-color="#b6e4ff"/><stop offset=".35" stop-color="#369bff"/><stop offset=".77" stop-color="#1760e5"/><stop offset="1" stop-color="#083995"/>

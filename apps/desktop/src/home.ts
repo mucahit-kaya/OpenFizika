@@ -48,7 +48,7 @@ export const homeText = {
     question: {
       projectile: motionText.tr.launch, spring: motionText.tr.bounce,
       ramp: motionText.tr.slide, circle: motionText.tr.turn,
-      'free-fall': 'Aynı yükseklikten bırakılan bir top Dünya’da mı, Ay’da mı önce yere düşer?',
+      'free-fall': 'Aynı yükseklikten bırakılan top önce Dünya’da mı, Ay’da mı yere değer?',
       'simple-pendulum': 'İp uzadıkça bir salınımın süresi nasıl değişir?',
     },
   },

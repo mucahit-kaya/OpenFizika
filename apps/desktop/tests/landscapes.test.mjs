@@ -428,6 +428,53 @@ function academyNumber(locale) {
   return (x, places) => x.toFixed(places).replace('.', locale === 'en' ? '.' : ',').replace('-', '−')
 }
 
+test('Turkish lesson and guide instructions quote labels from the matching experiment', async () => {
+  const { lessons } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  const { messages } = await vite.ssrLoadModule('/src/text.ts')
+  const { pendulumText } = await vite.ssrLoadModule('/src/pendulumText.ts')
+  const { motionText } = await vite.ssrLoadModule('/src/motion/text.ts')
+  const { comparisonText } = await vite.ssrLoadModule('/src/comparison/copy.ts')
+  const { guide } = await vite.ssrLoadModule('/src/guide.ts')
+  const { lessons: pendulumGuide } = await vite.ssrLoadModule('/src/pendulumGuide.ts')
+  const { text: t, tickLabel } = messages.tr
+  const p = pendulumText.tr, m = motionText.tr, c = comparisonText.tr
+  const common = [t.play, t.pause, t.reset, t.replay, '+' + tickLabel(0.1) + ' s']
+  const labels = {
+    'free-fall': [t.halfway, t.height, t.velocity],
+    'simple-pendulum': [p.length, p.release, p.angle, p.velocity, p.crossing, p.period],
+    projectile: [m.apex, m.range, m.horizontal, t.height, m.vertical],
+    spring: [m.crossing, m.period, m.position, m.velocity],
+    ramp: [m.half, m.distance, m.acceleration, t.speed],
+    circle: [m.cw, m.ccw, m.quarter, m.x, m.y, m.radius, m.period, m.center, t.speed],
+  }
+  function check(name, copy, allowed) {
+    const content = JSON.stringify(copy)
+    const refs = [...content.matchAll(/“([^”]+)”/gu)]
+    assert.equal(refs.length, content.match(/[“”]/gu).length / 2, name)
+    for (const [, ref] of refs) assert.ok(allowed.includes(ref), name + ' / ' + ref)
+  }
+  for (const [topic, rows] of Object.entries(lessons.tr)) {
+    check(topic, rows, [...common, ...labels[topic]])
+  }
+  const pairs = [[t.earth, t.moon], [t.earth, t.mars], [t.mars, t.moon]]
+  check('drop guide', guide.tr, [...common, t.height, t.speed, t.halfway, guide.tr.back,
+    c.compare, c.first, c.single, ...pairs.map(pair => pair.join(' – '))])
+  check('pendulum guide', pendulumGuide.tr, [...common, ...labels['simple-pendulum'], p.restore])
+})
+
+test('Turkish spring examples distinguish signed velocity from speed at equilibrium', async () => {
+  const { lessons } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  const { middle, university } = lessons.tr.spring
+  const number = academyNumber('tr')
+  // Energy at equilibrium gives speed. Release from +A fixes the first direction.
+  const omega = Math.sqrt(10 / 1)
+  for (const amplitude of [0.1, 0.2]) {
+    assert.ok(middle.solution.join(' ').includes(number(-amplitude * omega, 3) + ' m/s'))
+  }
+  assert.ok(university.extraAnswer.includes('+' + number(0.2 * omega, 3) + ' m/s'))
+  assert.ok(university.extra.includes(number(3 * Math.PI / (2 * omega), 3) + ' s'))
+})
+
 test('Academy answers distinguish remaining height, signed velocity and elapsed time', async () => {
   const { lessons } = await vite.ssrLoadModule('/src/academy/copy.ts')
   // Release from rest. Compare the displayed precision, with upward positive.

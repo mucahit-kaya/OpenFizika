@@ -57,8 +57,8 @@ type Copy = Record<keyof typeof en, string>
 const tr: Copy = {
   experiment: 'Serbest düşüş',
   preview: 'Önizleme',
-  previewDescription: 'Ara değerler, CSV örnekleri arasında interpolasyon yapılarak yaklaşık olarak hesaplanır.',
-  nativeError: 'Masaüstü deneyi çalıştırılamadı.',
+  previewDescription: 'Tarayıcı, CSV dosyasındaki örnekler arasında interpolasyon yapar. Ara değerler yaklaşıktır.',
+  nativeError: 'Deney masaüstü uygulamasında başlatılamadı.',
   previewError: 'Tarayıcı önizlemesi yüklenemedi.',
   retry: 'Yeniden dene',
   loading: 'Serbest düşüş deneyi yükleniyor…',

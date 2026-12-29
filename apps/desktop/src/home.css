@@ -119,7 +119,6 @@ svg.of-illustration {display:block;width:100%;height:100%;flex:auto}
 .of-table td.of-go {text-align:right;width:1%;white-space:nowrap}
 .of-row {background:var(--of-selected);color:var(--of-cta);gap:10px;padding:0 19px;font-size:1em}
 .of-table tbody tr:focus-within,.of-table tbody tr:active{background:var(--of-hover)}
-.of-home button {transition:background .16s ease,color .16s ease,border-color .16s ease, box-shadow .16s ease}
 .of-gallery {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--of-feature-gap)}
 .of-gallery .of-card {display:flex;flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start;text-align:left;padding:0;font:inherit;min-width:0}
 .of-cover {display:block;aspect-ratio:640/305;overflow:hidden}
@@ -127,7 +126,7 @@ svg.of-illustration {display:block;width:100%;height:100%;flex:auto}
 .of-question {display:block;margin-bottom:1.5em}
 .of-card-heading{font-size:1.59em}
 .of-card-action {gap:10px;color:var(--of-accent);margin-top:auto;font-size:1em;font-weight:640;line-height:1.35}
-.of-card-action svg,.of-row svg {transition:transform .16s ease;width:1.28em;height:1.28em}
+.of-card-action svg,.of-row svg {width:1.28em;height:1.28em}
 .of-signature {margin:auto auto 0;text-align:center;padding:clamp(24px,4.2vh,58px) 0 23px;color:var(--of-secondary)}
 .of-signature>svg {width:min(336px,78vw);color:color-mix(in srgb,var(--of-accent) 48%,var(--of-secondary));opacity:.69;display:block;margin:auto}
 .of-signature>div {display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.45;font-weight:490;font-size:.82em;letter-spacing:.002em;margin-top:6px}
@@ -135,10 +134,10 @@ svg.of-illustration {display:block;width:100%;height:100%;flex:auto}
 @media (hover:hover) {
   .of-variant:hover:not([aria-pressed=true]) {color:var(--of-text);box-shadow:none;background:color-mix(in srgb,var(--of-panel) 52%,transparent)}
   .of-variant:hover[aria-pressed=true] {box-shadow:0 1px 3px #16356220}
+  /* Scrolling moves rows under a stationary pointer. Keep feedback instant and shadows static. */
   .of-table tbody tr:hover {background:var(--of-hover)}
   .of-table tbody tr:hover .of-row,.of-row:focus-visible{background:var(--of-action);color:#fff;box-shadow:none}
-  .of-table tbody tr:hover .of-row svg,.of-card:hover .of-card-action svg {transform:translateX(3px)}
-  .of-gallery .of-card:hover {border-color:color-mix(in srgb,var(--of-accent) 58%,var(--of-divider));box-shadow:0 4px 20px #16356212}
+  .of-gallery .of-card:hover {border-color:color-mix(in srgb,var(--of-accent) 58%,var(--of-divider));box-shadow:var(--of-shadow)}
 }
 .of-variant>span {white-space:nowrap}
 

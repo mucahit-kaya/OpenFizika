@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -291,6 +292,15 @@ class DesktopReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Staging mismatch"):
             self.draft(hashes)
         self.write.assert_not_called()
+
+    def test_lockfiles_match_the_desktop_version(self):
+        # setUp already checks the three manifests through package_names().
+        npm = json.loads((release.DESKTOP / "package-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(npm["version"], VERSION)
+        self.assertEqual(npm["packages"][""]["version"], VERSION)
+        cargo = tomllib.loads((release.TAURI / "Cargo.lock").read_text(encoding="utf-8"))
+        self.assertEqual([p["version"] for p in cargo["package"]
+                          if p["name"] == "openfizika" and "source" not in p], [VERSION])
 
     def test_reject_other_version(self):
         with self.assertRaises(ValueError):

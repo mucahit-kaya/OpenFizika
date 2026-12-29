@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { after, test } from 'node:test'
 import { createServer } from 'vite'
 
@@ -763,4 +764,67 @@ test('two landscapes share a ruler and independent SVG references in each compar
       assert.deepEqual(centres(0, 30), [bottom[0], top[1] + (bottom[1] - top[1]) / 4])
     }
   }
+})
+
+test('shortcuts leave dialogs, native controls, composition and modified keys alone', async () => {
+  const { shortcut } = await vite.ssrLoadModule('/src/shortcuts.ts')
+  const actions = { F1: 'help', F11: 'fullscreen', Escape: 'exit', ' ': 'toggle', ArrowRight: 'step', r: 'reset', R: 'reset' }
+  for (const [key, action] of Object.entries(actions)) {
+    assert.equal(shortcut({ key }, false, false), action)
+    assert.equal(shortcut({ key }, true, false), undefined)
+    assert.equal(shortcut({ key }, false, true), ['F1', 'F11', 'Escape'].includes(key) ? action : undefined)
+    for (const flag of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey', 'defaultPrevented', 'isComposing']) {
+      assert.equal(shortcut({ key, [flag]: true }, false, false), undefined)
+    }
+  }
+  for (const key of ['Enter', 'Tab', 'ArrowLeft', 'Backspace', 'Home', 'End']) {
+    assert.equal(shortcut({ key }, false, false), undefined)
+  }
+})
+
+test('fullscreen is limited to querying and setting the main window', () => {
+  const config = JSON.parse(readFileSync(new URL('../src-tauri/tauri.conf.json', import.meta.url), 'utf8'))
+  const grant = config.app.security.capabilities.find(c => c.identifier === 'main-fullscreen')
+  assert.deepEqual(grant.windows, ['main'])
+  assert.deepEqual(grant.permissions.toSorted(), ['core:window:allow-is-fullscreen', 'core:window:allow-set-fullscreen'])
+  assert.equal(grant.remote, undefined)
+})
+
+test('help identifies all six keys and localized playback controls', async () => {
+  const { default: List } = await vite.ssrLoadModule('/src/ShortcutList.svelte')
+  const { keys } = await vite.ssrLoadModule('/src/shortcuts.ts')
+  for (const [locale, space] of Object.entries({ tr: 'Boşluk', en: 'Space', de: 'Leertaste' })) {
+    const body = render(List, { props: { locale } }).body
+    for (const label of [space, 'R', '→', 'F11', 'Esc', 'F1', keys[locale].hint, keys[locale].play]) {
+      assert.ok(body.includes(label), locale + ' ' + label)
+    }
+    assert.equal(body.match(/<kbd\b/g)?.length, 6)
+    assert.doesNotMatch(body, /undefined/)
+  }
+})
+
+test('a lesson can remount with the same answer and explanation but a new level starts fresh', async () => {
+  const { Study } = await vite.ssrLoadModule('/src/academy/study.svelte.ts')
+  const { default: Academy } = await vite.ssrLoadModule('/src/academy/Academy.svelte')
+  const study = new Study()
+  study.visit('free-fall', 'primary')
+  study.answer = 0
+  study.step = 2
+  study.solution = true
+  const previous = study.lab
+  previous.drop = { parameters: { height_m: 41, location: 'earth' }, time: 0.1 }
+  const props = { locale: 'tr', suspended: false, study, rows: false, changeLayout() {} }
+  for (const locale of ['tr', 'de']) {
+    const body = render(Academy, { props: { ...props, locale } }).body
+    assert.match(body, /ac-solution/)
+    assert.equal(study.answer, 0)
+    assert.equal(study.lab.drop.time, 0.1)
+  }
+  study.visit('free-fall', 'university')
+  previous.second = true // A late teardown must not write into the next lesson.
+  assert.deepEqual(study.lab, {})
+  assert.equal(study.answer, undefined)
+  assert.equal(study.step, 0)
+  assert.equal(study.solution, false)
+  assert.equal(new Study().topic, undefined)
 })

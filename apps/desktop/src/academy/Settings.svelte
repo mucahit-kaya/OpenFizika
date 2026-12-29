@@ -4,6 +4,8 @@
   import { Atom, Copy, ExternalLink, Info, Languages, Monitor, Moon, Presentation, X } from '@lucide/svelte'
   import { names, locales, type Locale } from '../locale'
   import { messages } from '../text'
+  import ShortcutList from '../ShortcutList.svelte'
+  import { keys } from '../shortcuts'
   import { containTab } from '../dialog'
   import { ui } from './copy'
   import license from '../../../../LICENSE?raw'
@@ -64,6 +66,7 @@
         <item.icon /><b>{item.title}{#if item.help}<small>{item.help}</small>{/if}</b><span aria-hidden="true"></span>
       </button>
     {/each}
+    <details><summary>{keys[locale].title} · F1</summary><ShortcutList {locale} /></details>
     <p class="note"><Info size={20} />{t.note}</p>
     {#if error}<p role="alert">{t.error}</p>{/if}
   {:else if tab === 'privacy'}

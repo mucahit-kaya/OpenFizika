@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { Activity, BookOpen, Clock3, Eye, Gauge, Minus, Plus, SlidersHorizontal, Timer } from '@lucide/svelte'
   import type { ViewProps } from './LabShell.svelte'
   import { locations } from './locations'
@@ -15,10 +16,11 @@
   import PlaybackBar from './PlaybackBar.svelte'
   import ScientificPlot from './ScientificPlot.svelte'
 
-  let { locale, layout }: ViewProps = $props()
+  let { locale, layout, suspended = false }: ViewProps = $props()
   const labels = $derived(pendulumText[locale])
   const { text, format, formatTime, angular, fineTick, tickLabel } = $derived(messages[locale])
   const player = pendulumPlayer()
+  $effect(() => { if (suspended) untrack(player.pause) })
   const view = $derived(player.view)
   const p = $derived(view?.parameters)
   const s = $derived(view?.frame.snapshot)

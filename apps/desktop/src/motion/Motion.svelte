@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Activity, BookOpen, Clock3, Eye, Gauge, SlidersHorizontal, Timer } from '@lucide/svelte'
-  import { untrack } from 'svelte'
+  import type { Lab } from '../academy/study.svelte'
+  import { onDestroy, untrack } from 'svelte'
   import type { ViewProps } from '../LabShell.svelte'
   import { messages } from '../text'
   import { gravity } from '../locations'
@@ -16,10 +17,11 @@
   import { springCycles, type Kind, type Spec } from './model'
   import Scene from './Scene.svelte'
 
-  let { locale, kind, layout, suspended = false }: {
-    locale: ViewProps['locale']; kind: Kind; layout?: ViewProps['layout']; suspended?: boolean
+  let { locale, kind, layout, lab, suspended = false }: {
+    locale: ViewProps['locale']; kind: Kind; layout?: ViewProps['layout']; lab?: Lab; suspended?: boolean
   } = $props()
-  const player = createMotion(untrack(() => kind))
+  const saved = untrack(() => lab)
+  const player = createMotion(untrack(() => kind), saved?.motion)
   const { text, format, formatTime, formatHeight, tickLabel } = $derived(messages[locale])
   const t = $derived(motionText[locale])
   const flight = $derived(kind === 'projectile')
@@ -59,7 +61,10 @@
   let activity = $state<Level>('primary')
   const course = $derived(lessons[locale][kind])
   const lesson = $derived(course[activity])
-  $effect(() => { if (suspended) player.pause() })
+  $effect(() => { if (suspended) untrack(player.pause) })
+  onDestroy(() => {
+    if (saved && sample && data) saved.motion = { parameters: data.spec, time: sample.time_s }
+  })
 
   function fields(s: Spec) {
     if (s.kind === 'ramp') return [
@@ -248,6 +253,7 @@
 <style>
   .directions { display: flex; flex-wrap: wrap; gap: 6px; }
   .directions button { flex: 1 1 98px; font-size: .88em; padding-inline: 5px; gap: 4px; white-space: normal; }
+  .directions:lang(de) button { flex-basis: 12em; }
   .directions span { font-size: 1.44em; line-height: 1; }
   .facts dt { overflow-wrap: anywhere; }
   .motion-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }

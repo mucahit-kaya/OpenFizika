@@ -1,10 +1,11 @@
+import type { Bookmark } from '../academy/study.svelte'
 import { onMount } from 'svelte'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { openNative } from '../opens'
 import { checkOpening, checkFrame, fromTable, previewFrame, defaults,
   type Spec, type Kind, type Opening, type Action, type Frame } from './model'
 
-export function createMotion(kind: Kind) {
+export function createMotion(kind: Kind, resume?: Bookmark<Spec>) {
   const native = typeof window !== 'undefined' && isTauri()
   let spec = $state.raw<Spec>(defaults[kind])
   let data = $state.raw<Opening>()
@@ -32,7 +33,7 @@ export function createMotion(kind: Kind) {
     error = native ? 'nativeError' : 'previewError'
   }
 
-  async function configure(next: Spec) {
+  async function configure(next: Spec, restoreTime = 0) {
     dispose()
     const token = epoch
     spec = next
@@ -45,8 +46,18 @@ export function createMotion(kind: Kind) {
       if (!result) return
       if (token !== epoch) return close(result.frame.version.run_id)
       runId = result.frame.version.run_id
-      data = checkOpening(result, next)
-      frame = result.frame
+      const opening = checkOpening(result, next)
+      let current = opening.frame
+      if (restoreTime > 0) {
+        const action = { type: 'seek', time_s: restoreTime } as const
+        const restored = native
+          ? await invoke<Frame>('control_motion', { version: current.version, action })
+          : previewFrame(opening.trajectory, current, action, 0, kind)
+        if (token !== epoch) return
+        current = checkFrame(restored, current.sample.duration_s, kind, current, action)
+      }
+      data = opening
+      frame = current
       pending = false
       last = performance.now()
     } catch { if (token === epoch) fail() }
@@ -80,7 +91,8 @@ export function createMotion(kind: Kind) {
     void drain()
   }
   onMount(() => {
-    void configure(spec)
+    if (resume?.parameters.kind === kind) void configure(resume.parameters, resume.time)
+    else void configure(spec)
     return dispose
   })
   return {

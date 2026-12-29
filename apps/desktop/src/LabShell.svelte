@@ -5,14 +5,15 @@
   type Preview = { label: string; description: string }
   export type ViewProps = {
     locale: Locale
+    suspended?: boolean
     layout: Snippet<[content: Snippet, preview?: Preview, tools?: Snippet]>
   }
 </script>
 
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { invoke, isTauri } from '@tauri-apps/api/core'
-  import { ArrowLeft, Atom, Moon, Presentation, Sun, Settings, FlaskConical, GraduationCap } from '@lucide/svelte'
+  import { ArrowLeft, Atom, Moon, Presentation, Sun, Settings, FlaskConical, GraduationCap, Maximize, Minimize, X } from '@lucide/svelte'
   import GraphicsPrompt, { type GraphicsChoice } from './GraphicsPrompt.svelte'
   import Academy from './academy/Academy.svelte'
   import Preferences from './academy/Settings.svelte'
@@ -23,6 +24,11 @@
   import Home from './Home.svelte'
   import LanguagePicker from './LanguagePicker.svelte'
   import { messages } from './text'
+  import { Study } from './academy/study.svelte'
+  import { command, keys } from './shortcuts'
+  import ShortcutList from './ShortcutList.svelte'
+  import { fullscreenWindow } from './fullscreen.svelte'
+  import { containTab } from './dialog'
   import './home.css'
 
   let { View, title, navigate }: {
@@ -41,6 +47,12 @@
   let remember = $state(appearance.remember)
   let storageError = $state(false)
   let academy = $state(false)
+  const study = new Study()
+  const screen = fullscreenWindow()
+  const shortcuts = $derived(keys[locale])
+  const fullLabel = $derived(screen.active ? shortcuts.exit : shortcuts.enter)
+  let help: HTMLDialogElement
+  let helpOpen = $state(false)
   let settings = $state(false)
   let trigger = $state<HTMLButtonElement>()
   const t = $derived(ui[locale])
@@ -62,6 +74,19 @@
     return () => { firstHome = false }
   })
 
+  function keydown(event: KeyboardEvent) {
+    const action = command(event)
+    if (action === 'help') {
+      event.preventDefault()
+      if (event.repeat) return
+      helpOpen = true
+      help.showModal()
+    } else if (screen.available && (action === 'fullscreen' || (action === 'exit' && screen.active))) {
+      event.preventDefault()
+      if (!event.repeat) void screen.toggle(action === 'exit')
+    }
+  }
+
   function takePrompt() {
     const pending = promptPending
     promptPending = false
@@ -82,11 +107,15 @@
     save()
   }
 
-  function switchPage(next: boolean) {
+  let lessonScroll = 0
+  async function switchPage(next: boolean) {
     if (next === academy) return
     firstHome = false
+    if (academy) lessonScroll = window.scrollY
     academy = next
-    window.scrollTo(0, 0)
+    await tick()
+    if (academy !== next || View) return
+    window.scrollTo(0, next ? lessonScroll : 0)
   }
 
   function chooseLanguage(choice: Locale) {
@@ -105,6 +134,8 @@
     document.documentElement.dataset.board = String(board)
   })
 </script>
+
+<svelte:window onkeydown={keydown} />
 
 <svelte:head><title>{title?.(locale) ?? (academy ? t.academy : labels.title)} · OpenFizika</title></svelte:head>
 
@@ -133,6 +164,12 @@
           title={text.board} onclick={() => toggle('board')}>
           <Presentation /><span>{text.board}</span>
         </button>
+        {#if screen.available}
+          <button class="icon of-fullscreen" aria-label={fullLabel} aria-keyshortcuts="F11"
+            title={fullLabel + ' (F11)'} onclick={() => screen.toggle()}>
+            {#if screen.active}<Minimize />{:else}<Maximize />{/if}
+          </button>
+        {/if}
         <LanguagePicker {locale} {remember} rememberLabel={t.remember} toggleRemember={() => toggle('remember')} prompt={takePrompt} choose={chooseLanguage}
           visibility={open => choosingLanguage = open} />
         <button class="icon of-theme" aria-label={dark ? text.light : text.dark}
@@ -161,12 +198,12 @@
 {/snippet}
 
 {#if View}
-  <View {locale} {layout} />
+  <View {locale} {layout} suspended={choosingLanguage || helpOpen} />
 {:else if navigate}
   <div class="of-start">
     {@render header()}
     {#if academy}
-      <Academy {locale} {rows} changeLayout={value => { rows = value; save() }} suspended={settings || choosingLanguage} />
+      <Academy {locale} {rows} {study} changeLayout={value => { rows = value; save() }} suspended={settings || choosingLanguage || helpOpen} />
     {:else}
       <Home {locale} {mode} {change} open={id => {
         firstHome = false
@@ -177,8 +214,30 @@
       <Preferences {locale} choose={chooseLanguage} {board} {dark} {remember} {toggle} error={storageError}
         close={() => { settings = false; trigger?.focus({ preventScroll: true }) }} />
     {/if}
-    {#if graphics && !choosingLanguage && !settings}
+    {#if graphics && !choosingLanguage && !settings && !helpOpen}
       <GraphicsPrompt {locale} choice={graphics} done={() => graphics = null} />
     {/if}
   </div>
 {/if}
+
+<dialog class="shortcuts" bind:this={help} aria-labelledby="shortcuts-title" onkeydown={containTab}
+  onclose={() => helpOpen = false}>
+  <div class="top">
+    <h2 id="shortcuts-title">{shortcuts.title}</h2>
+    <button class="icon" aria-label={text.close} onclick={() => help.close()}><X /></button>
+  </div>
+  <ShortcutList {locale} />
+</dialog>
+{#if screen.failed}<p role="alert" class="screen-error">{shortcuts.error}</p>{/if}
+
+<style>
+  .shortcuts, .screen-error {
+    color: var(--of-text); background: var(--of-panel); border: 1px solid var(--of-divider);
+    border-radius: var(--of-radius); padding: clamp(14px, 3vw, 24px);
+    width: min(30em, 100% - 24px); max-width: none; overflow-wrap: anywhere;
+  }
+  .shortcuts { max-height: calc(100dvh - 24px); overscroll-behavior: contain; }
+  .shortcuts::backdrop { background: #0a1d3670; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .screen-error { position: fixed; bottom: 12px; inset-inline: 0; margin: auto; z-index: 4; box-shadow: var(--of-shadow); }
+</style>

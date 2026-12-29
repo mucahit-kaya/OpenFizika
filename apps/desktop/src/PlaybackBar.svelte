@@ -4,6 +4,8 @@
   import type { Locale } from './locale'
   import { messages } from './text'
 
+  import { command } from './shortcuts'
+
   type Timeline = {
     start: number
     end: number
@@ -27,6 +29,16 @@
   } = $props()
   const { text, formatTime } = $derived(messages[locale])
 
+  // The mounted transport owns playback keys, including in an Academy lab.
+  function playbackKeys(event: KeyboardEvent) {
+    const action = command(event)
+    const run = action === 'toggle' ? toggle : action === 'reset' ? reset :
+      action === 'step' && !step?.disabled ? step?.run : undefined
+    if (!run || disabled) return
+    event.preventDefault()
+    if (!event.repeat) run()
+  }
+
   function timelineKeys(event: KeyboardEvent) {
     if (!timeline) return
     // A continuous range preserves exact endpoints. Arrow keys move 0.01 s.
@@ -42,6 +54,8 @@
     }
   }
 </script>
+
+<svelte:window onkeydown={playbackKeys} />
 
 <div class="transport">
   {#if timeline}
@@ -61,16 +75,16 @@
     </div>
   {/if}
   <div class="actions">
-    <button class="icon" title={text.reset} aria-label={text.reset} onclick={reset} {disabled}>
+    <button class="icon" aria-keyshortcuts="R" title={text.reset} aria-label={text.reset} onclick={reset} {disabled}>
       <RotateCcw />
     </button>
-    <button class="primary" onclick={toggle} {disabled}>
+    <button class="primary" aria-keyshortcuts="Space" onclick={toggle} {disabled}>
       {#if mode === 'pause'}<Pause fill="currentColor" />
       {:else if mode === 'replay'}<RotateCw />
       {:else}<Play fill="currentColor" />{/if}{text[mode]}
     </button>
     {#if step}
-      <button aria-label={step.label} title={step.label} onclick={step.run} disabled={step.disabled || disabled}>
+      <button aria-keyshortcuts="ArrowRight" aria-label={step.label} title={step.label} onclick={step.run} disabled={step.disabled || disabled}>
         <StepForward />{step.caption}
       </button>
     {/if}

@@ -19,7 +19,11 @@
       "decorations": true
     }],
     "security": {
-      "capabilities": [],
+      "capabilities": [{
+        "identifier": "main-fullscreen",
+        "windows": ["main"],
+        "permissions": ["core:window:allow-is-fullscreen", "core:window:allow-set-fullscreen"]
+      }],
       "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
     }
   },

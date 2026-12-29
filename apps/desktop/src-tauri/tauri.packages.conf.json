@@ -8,7 +8,7 @@
     "homepage": "https://github.com/mucahit-kaya/OpenFizika",
     "license": "MIT",
     "shortDescription": "Offline physics experiments for classrooms",
-    "longDescription": "Explore free fall and the simple pendulum with interactive controls, synchronized graphs and guided activities in Turkish, English and German.",
+    "longDescription": "Explore six mechanics experiments with synchronized graphs. Compare free fall on Earth, the Moon and Mars or follow Academy lessons in Turkish, English and German.",
     "linux": {
       "deb": {
         "section": "education",

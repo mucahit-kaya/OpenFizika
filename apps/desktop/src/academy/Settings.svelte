@@ -1,15 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { isTauri } from '@tauri-apps/api/core'
-  import { Atom, Copy, ExternalLink, Info, Languages, Monitor, Moon, Presentation, X } from '@lucide/svelte'
+  import { Info, Languages, Monitor, Moon, Presentation, X } from '@lucide/svelte'
   import { names, locales, type Locale } from '../locale'
   import { messages } from '../text'
   import ShortcutList from '../ShortcutList.svelte'
   import { keys } from '../shortcuts'
   import { containTab } from '../dialog'
   import { ui } from './copy'
-  import license from '../../../../LICENSE?raw'
-  import IstanbulSignature from '../IstanbulSignature.svelte'
+  import About from './About.svelte'
 
   let { locale, choose, board, dark, remember, toggle, error, close }: {
     locale: Locale
@@ -26,19 +25,11 @@
   const tabs = ['settings', 'privacy', 'about'] as const
   let tab = $state<typeof tabs[number]>('settings')
   const native = typeof window !== 'undefined' && isTauri()
-  const url = 'https://github.com/mucahit-kaya/OpenFizika/issues/new'
-  let copied = $state<'copied' | 'manual'>()
   let dialog: HTMLDialogElement
   onMount(() => {
     dialog.showModal()
     dialog.querySelector('button')?.focus()
   })
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(url)
-      copied = 'copied'
-    } catch { copied = 'manual' }
-  }
 </script>
 
 <dialog bind:this={dialog} aria-labelledby="prefs-title" onkeydown={containTab} onclose={close}>
@@ -76,20 +67,7 @@
     <h3>{t.network}</h3><p>{t.offline}</p>
     {#if !native}<p>{t.web}</p>{/if}
   {:else}
-    <div class="brand"><div class="logo"><Atom /></div>OpenFizika</div>
-    <p>{t.aboutApp}</p>
-    <p>{native ? t.native : t.browser}</p>
-    {#if native}
-      <p>{t.action}</p>
-      <code>{url}</code>
-      <button onclick={copyLink}><Copy />{t.copy}</button>
-      {#if copied}<p role="status">{t[copied]}</p>{/if}
-    {:else}
-      <a href={url} target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{t.propose}<ExternalLink size={18}/></a>
-    {/if}
-    <p>© 2026 Mücahit Kaya</p>
-    <details><summary>{t.license}</summary><pre lang="en">{license}</pre></details>
-    <IstanbulSignature />
+    <About {locale} {native} />
   {/if}
 </dialog>
 
@@ -111,13 +89,10 @@
   .row :global(svg), .note :global(svg) { color: var(--of-accent); flex: none; width: 22px; }
   small { display: block; font-size: .89em; color: var(--of-secondary); font-weight: 400; margin-top: 5px; }
   select { font: inherit; margin-left: auto; min-height: var(--of-hit); padding-inline: 12px; border-radius: 10px; background: var(--of-panel); color: inherit; border: 1px solid var(--of-divider); }
-  p, code { margin-top: .85em; line-height: 1.52; color: var(--of-secondary); }
+  p { margin-top: .85em; line-height: 1.52; color: var(--of-secondary); }
   .note { border-radius: 12px; padding: 14px; color: var(--of-accent); background: var(--of-selected); font-size: .91em; }
-  h3, .brand { margin: 1.2em 0 0; }
-  code { display: block; user-select: all; margin-bottom: 12px; }
-  a, summary { min-height: var(--of-hit); display: inline-flex; gap: 9px; align-items: center; color: var(--of-accent); font-weight: 650; margin-top: 10px; cursor: pointer; }
-  summary { display: list-item; padding-block: 12px; }
-  pre { font-size: .83em; white-space: pre-wrap; }
+  h3 { margin: 1.2em 0 0; }
+  summary { display: list-item; min-height: var(--of-hit); padding-block: 12px; color: var(--of-accent); font-weight: 650; margin-top: 10px; cursor: pointer; }
   @media(max-width: 425px) {
     .row { gap: 7px; }
     .row :global(svg) { display: none; }

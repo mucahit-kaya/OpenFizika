@@ -37,8 +37,10 @@ const turkish = {
   aboutApp: 'OpenFizika, farklı eğitim düzeyleri için tasarlanmış açık kaynaklı bir fizik simülatörüdür.',
   browser: 'Tarayıcı önizlemesinde ara değerler, OpenFizika’nın referans verilerinden hesaplanır. Ekrandaki değerler yaklaşıktır.',
   native: 'Masaüstü uygulaması, cismin hareketini seçtiğiniz koşullara göre C++ fizik modeliyle hesaplar. Ekrandaki değerler yaklaşıktır.',
-  propose: 'GitHub’da deney öner', copy: 'Bağlantıyı kopyala', copied: 'Bağlantı kopyalandı', manual: 'Bağlantıyı seçip kopyalayın.',
-  license: 'MIT lisansı', action: 'GitHub’da yeni bir deney önerebilirsiniz.',
+  version: 'Sürüm', docs: 'Belgeler', downloads: 'Sürümler ve indirmeler', source: 'Kaynak kodu',
+  propose: 'Deney öner veya hata bildir', action: 'Bağlantıyı kopyalayıp tarayıcınızda açabilirsiniz.',
+  copy: 'Bağlantıyı kopyala', copied: 'Bağlantı kopyalandı', manual: 'Bağlantıyı seçip kopyalayın.',
+  license: 'MIT lisansı',
 }
 export const ui = {
   tr: turkish,
@@ -71,8 +73,10 @@ export const ui = {
     aboutApp: 'An open-source physics simulator for learners at different educational levels.',
     browser: 'The browser preview interpolates OpenFizika reference data. Readings are approximate.',
     native: 'The desktop app uses the C++ physics model and your chosen settings. Readings are approximate.',
-    propose: 'Suggest an experiment on GitHub', copy: 'Copy link', copied: 'Link copied', manual: 'Select and copy the link.',
-    license: 'MIT license', action: 'You can suggest new experiments on GitHub.',
+    version: 'Version', docs: 'Documentation', downloads: 'Releases and downloads', source: 'Source code',
+    propose: 'Suggest an experiment or report a bug', action: 'Copy a link to open it in your browser.',
+    copy: 'Copy link', copied: 'Link copied', manual: 'Select and copy the link.',
+    license: 'MIT license',
   },
   de: {
     academy: 'Akademie', heading: 'Physikakademie', topics: 'Themen',
@@ -103,7 +107,9 @@ export const ui = {
     aboutApp: 'Eine quelloffene Anwendung für Physiksimulationen auf verschiedenen Bildungsstufen.',
     browser: 'Die Webvorschau interpoliert Referenzdaten von OpenFizika. Die Werte sind Näherungen.',
     native: 'Die Desktop-App verwendet das C++-Physikmodell und deine Einstellungen. Die Messwerte sind Näherungen.',
-    propose: 'Experiment auf GitHub vorschlagen', copy: 'Link kopieren', copied: 'Link kopiert', manual: 'Markiere und kopiere den Link.',
-    license: 'MIT-Lizenz', action: 'Auf GitHub kannst du neue Experimente vorschlagen.',
+    version: 'Version', docs: 'Dokumentation', downloads: 'Versionen und Downloads', source: 'Quellcode',
+    propose: 'Experiment vorschlagen oder Fehler melden', action: 'Kopiere einen Link und öffne ihn im Browser.',
+    copy: 'Link kopieren', copied: 'Link kopiert', manual: 'Markiere und kopiere den Link.',
+    license: 'MIT-Lizenz',
   },
 } satisfies Record<Locale, typeof turkish>

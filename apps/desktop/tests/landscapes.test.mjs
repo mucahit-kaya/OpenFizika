@@ -828,3 +828,33 @@ test('a lesson can remount with the same answer and explanation but a new level 
   assert.equal(study.solution, false)
   assert.equal(new Study().topic, undefined)
 })
+
+test('About shows the packaged version, offline license and localized resources in both runtimes', async () => {
+  const { default: About } = await vite.ssrLoadModule('/src/academy/About.svelte')
+  const { ui } = await vite.ssrLoadModule('/src/academy/copy.ts')
+  const { version } = JSON.parse(readFileSync(new URL('../src-tauri/tauri.conf.json', import.meta.url), 'utf8'))
+  const repo = 'https://github.com/mucahit-kaya/OpenFizika'
+  const docs = 'https://mucahit-kaya.github.io/OpenFizika/'
+  for (const [locale, prefix] of [['tr', 'tr/'], ['en', ''], ['de', 'de/']]) {
+    const t = ui[locale]
+    const about = native => render(About, { props: { locale, native } }).body
+    const web = about(false)
+    const desktop = about(true)
+    for (const body of [web, desktop]) {
+      for (const label of [version, t.version, t.license, t.docs, t.downloads, t.source, t.propose,
+        'Copyright (c) 2026 Mücahit Kaya', 'THE SOFTWARE IS PROVIDED', 'Made in Istanbul']) {
+        assert.ok(body.includes(label), locale + ' lacks ' + label)
+      }
+      assert.doesNotMatch(body, /undefined/)
+    }
+    assert.ok(web.includes(t.browser) && !web.includes(t.native))
+    assert.ok(desktop.includes(t.native) && !desktop.includes(t.browser))
+    assert.doesNotMatch(desktop, /<a\b/)
+    for (const href of [docs + prefix, repo + '/releases', repo, repo + '/issues/new']) {
+      assert.ok(web.includes('href="' + href + '"'), href)
+      assert.ok(desktop.includes('title="' + href + '"'), href)
+    }
+    assert.equal(web.match(/rel="noopener noreferrer"/g)?.length, 4)
+    assert.equal(desktop.match(/<button\b/g)?.length, 4)
+  }
+})

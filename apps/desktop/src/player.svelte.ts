@@ -1,3 +1,4 @@
+import type { Bookmark } from './academy/study.svelte'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import type { LocationId } from './locations'
 import { openNative } from './opens'
@@ -27,7 +28,7 @@ async function open(native: boolean) {
   return preview(csv.default)
 }
 
-export function createPlayer() {
+export function createPlayer(resume?: Bookmark<Parameters>) {
   const native = typeof window !== 'undefined' && isTauri()
   let view = $state.raw<DropView>()
   let saved: { parameters: Parameters; time: number; rate: number } | undefined
@@ -132,7 +133,12 @@ export function createPlayer() {
         arrivals = locations
         contactId = [snapshot.run_id, snapshot.generation, snapshot.sequence].join('-')
       }, fail)
-      display(session)
+      if (resume) {
+        const { parameters, time } = resume
+        resume = undefined
+        channel.change(parameters)
+        request({ type: 'seek', time_s: time })
+      } else display(session)
     } catch {
       if (!destroyed) fail()
     }

@@ -45,7 +45,7 @@ export const motionText = {
     rampNote: 'Start aus der Ruhe auf der Erde. Haft- und Gleitreibungskoeffizient sind gleich. Die langen Striche liegen 1 m auseinander.',
     finish: 'Der Klotz hat das Ende der Rampe erreicht.', half: 'Halbe Zeit',
     x: 'Horizontale Position', y: 'Vertikale Position', radius: 'Radius', quarter: 'Vierteldrehung',
-    cw: 'Im Uhrzeigersinn', ccw: 'Gegen den Uhrzeigersinn', sense: 'Drehsinn', center: 'Zentripetalbeschleunigung',
+    cw: 'Im Uhrzeigersinn', ccw: 'Gegen den Uhrzeigersinn', sense: 'Drehsinn', center: 'Zentripetal\u00adbeschleunigung',
     arrows: 'Richtungspfeile', circleNote: 'Grün zeigt die Richtung der Geschwindigkeit (v), Gelb die der Beschleunigung (a). Die Anzeige endet nach zwei Runden.',
     projectile: 'Schräger Wurf', spring: 'Federpendel',
     launch: 'Wie beeinflusst der Abwurfwinkel die Wurfweite?', bounce: 'Wie ändert sich die Schwingungsdauer mit der Masse?',

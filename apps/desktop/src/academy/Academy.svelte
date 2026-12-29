@@ -1,5 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
+  import { MediaQuery } from 'svelte/reactivity'
+  import { Study } from './study.svelte'
   import { ArrowLeft, ArrowRight, ChevronRight, CircleDot, EyeOff, GraduationCap,
     LayoutGrid, Layers, Lightbulb, PencilRuler, Rows3, Shapes, Sprout } from '@lucide/svelte'
   import type { Locale } from '../locale'
@@ -15,7 +17,8 @@
   import library from './academy-library.webp?no-inline'
   import './academy.css'
 
-  let { locale, suspended, rows, changeLayout }: {
+  let { locale, suspended, rows, changeLayout, study = new Study() }: {
+    study?: Study
     locale: Locale
     suspended: boolean
     rows: boolean
@@ -26,25 +29,20 @@
   const options = levels.map((id, i) => ({ id, Icon: icons[i] }))
   const t = $derived(ui[locale])
   const labels = $derived(homeText[locale])
-  let subject = $state<Entry>()
-  let level = $state<Level>()
-  let step = $state(0)
-  let answer = $state<number>()
-  let solution = $state(false)
+  const subject = $derived(experiments.find(item => item.id === study.topic))
+  const level = $derived(study.level)
+  const stacked = new MediaQuery('(max-width: 58em)')
+  const belowLab = $derived(stacked.current && study.step === 1)
   let page: HTMLElement
   const entry = $derived(subject!)
   const course = $derived(subject && lessons[locale][subject.id])
   const lesson = $derived(course && level && course[level])
-  const prediction = $derived(answer === undefined ? undefined : lesson?.choices[answer])
+  const prediction = $derived(study.answer === undefined ? undefined : lesson?.choices[study.answer])
 
   async function visit(entry?: Entry, next?: Level) {
     const back = level ? level : subject?.id
     const returning = level !== undefined || !entry
-    subject = entry
-    level = next
-    step = 0
-    answer = undefined
-    solution = false
+    study.visit(entry?.id, next)
     await tick()
     const previous = returning && page?.querySelector<HTMLElement>('[data-topic="' + back + '"]')
     if (previous) {
@@ -57,10 +55,18 @@
   }
 
   async function advance(index: number) {
-    step = index
+    study.step = index
     await tick()
-    page?.querySelector<HTMLButtonElement>('.ac-steps [aria-pressed=true]')?.focus({ preventScroll: true })
-    if (page?.getBoundingClientRect().top < 0) page.scrollIntoView()
+    if (!page?.isConnected || study.step !== index) return
+    const play = page.querySelector<HTMLButtonElement>('.ac-lab .primary')
+    if (index === 1 && play && (stacked.current || play.getBoundingClientRect().bottom > window.innerHeight)) {
+      play.focus({ preventScroll: true })
+      play.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    const selected = page.querySelector<HTMLButtonElement>('.ac-steps [aria-pressed=true]')
+    selected?.focus({ preventScroll: true })
+    selected?.scrollIntoView({ block: 'nearest' })
   }
 </script>
 
@@ -111,23 +117,35 @@
         {/each}
       </div>
     {:else}
+      {#snippet flow()}
+        <div class="ac-flow">
+          {#if study.step > 0}
+            <button class="icon" aria-label={t.steps[study.step-1]} onclick={() => advance(study.step-1)}><ArrowLeft /></button>
+          {/if}
+          {#if study.step < 2}
+            <button class="ac-go" onclick={() => advance(study.step+1)}>{study.step ? t.explain : t.next}<ArrowRight /></button>
+          {:else}
+            <button onclick={() => visit(entry)}><Layers />{t.more}</button>
+          {/if}
+        </div>
+      {/snippet}
       <div class="ac-lesson">
         <article>
           <h1 tabindex="-1">{lesson.question}</h1>
           <div class="ac-steps">
             {#each t.steps as label, i}
-              <button aria-pressed={step === i} onclick={() => step = i}><i>{i+1}</i>{label}</button>
+              <button aria-pressed={study.step === i} onclick={() => advance(i)}><i>{i+1}</i>{label}</button>
             {/each}
           </div>
-          {#if step === 0}
+          {#if study.step === 0}
             {#each lesson.intro as line}<p>{line}</p>{/each}
             <h2>{t.guess}</h2>
             {#each lesson.choices as option, i}
-              <button class="ac-answer" aria-pressed={answer === i} onclick={() => { answer = i; solution = false }}>
-                <i>{'ABC'[i]}</i>{option.label}{#if answer === i}<CircleDot aria-hidden="true" />{/if}
+              <button class="ac-answer" aria-pressed={study.answer === i} onclick={() => { study.answer = i; study.solution = false }}>
+                <i>{'ABC'[i]}</i>{option.label}{#if study.answer === i}<CircleDot aria-hidden="true" />{/if}
               </button>
             {/each}
-          {:else if step === 1}
+          {:else if study.step === 1}
             <ol class="ac-task">
               {#each lesson.task as action}<li>{action}</li>{/each}
             </ol>
@@ -136,10 +154,10 @@
             {#if prediction}
               <p>{t.prediction} · <b>{prediction.label}</b></p>
             {/if}
-            <button class="ac-reveal" aria-expanded={solution} onclick={() => solution = !solution}>
-              {#if solution}<EyeOff />{guide[locale].hide}{:else}<Lightbulb />{guide[locale].show}{/if}
+            <button class="ac-reveal" aria-expanded={study.solution} onclick={() => study.solution = !study.solution}>
+              {#if study.solution}<EyeOff />{guide[locale].hide}{:else}<Lightbulb />{guide[locale].show}{/if}
             </button>
-            {#if solution}
+            {#if study.solution}
               <div class="ac-solution">
                 <b>{t.result} · {lesson.choices[lesson.correct].label}</b>
                 {#if prediction}<p>{prediction.feedback}</p>{/if}
@@ -153,26 +171,18 @@
               </details>
             {/if}
           {/if}
-          <div class="ac-flow">
-            {#if step > 0}
-              <button class="icon" aria-label={t.steps[step-1]} onclick={() => advance(step-1)}><ArrowLeft /></button>
-            {/if}
-            {#if step < 2}
-              <button class="ac-go" onclick={() => advance(step+1)}>{step ? t.explain : t.next}<ArrowRight /></button>
-            {:else}
-              <button onclick={() => visit(entry)}><Layers />{t.more}</button>
-            {/if}
-          </div>
+          {#if !belowLab}{@render flow()}{/if}
         </article>
         <div class="ac-lab panel">
           {#if entry.id === 'free-fall'}
-            <DropLab {locale} {suspended} />
+            <DropLab {locale} {suspended} lab={study.lab} />
           {:else if entry.id === 'simple-pendulum'}
-            <SwingLab {locale} {suspended} />
+            <SwingLab {locale} {suspended} lab={study.lab} />
           {:else}
-            <Motion kind={entry.id} {locale} {suspended} />
+            <Motion kind={entry.id} {locale} {suspended} lab={study.lab} />
           {/if}
         </div>
+        {#if belowLab}{@render flow()}{/if}
       </div>
     {/if}
   {/if}

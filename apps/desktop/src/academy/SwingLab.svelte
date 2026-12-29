@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte'
+  import type { Lab } from './study.svelte'
   import { Timer } from '@lucide/svelte'
   import { pendulumPlayer } from '../pendulumPlayer.svelte'
   import { messages } from '../text'
@@ -11,8 +13,9 @@
   import Places from './Places.svelte'
   import Quantity from './Quantity.svelte'
 
-  let { locale, suspended }: { locale: Locale; suspended: boolean } = $props()
-  const player = pendulumPlayer()
+  let { locale, suspended, lab }: { locale: Locale; suspended: boolean; lab: Lab } = $props()
+  const saved = untrack(() => lab)
+  const player = pendulumPlayer(saved.swing)
   const { text, format, formatTime, fineTick, angular, tickLabel } = $derived(messages[locale])
   const labels = $derived(pendulumText[locale])
   const view = $derived(player.view)
@@ -22,11 +25,15 @@
   const range = $derived(view?.window)
   const degrees = (a: number) => a * 180 / Math.PI
   const release = $derived(Math.round(degrees(p?.initial_angle_rad ?? 0)))
-  let second = $state(false)
+  let second = $state(saved.second ?? false)
   const series = $derived((range?.samples ?? []).map(row => ({
     time_s: row.time_s, value: second ? row.angular_velocity_rad_s : degrees(row.angle_rad),
   })))
-  $effect(() => { if (suspended) player.pause() })
+  $effect(() => { if (suspended) untrack(player.pause) })
+  onDestroy(() => {
+    saved.second = second
+    if (s && p) saved.swing = { parameters: p, time: s.time_s }
+  })
 </script>
 
 <svelte:document onvisibilitychange={() => { if (document.hidden) player.pause() }} />

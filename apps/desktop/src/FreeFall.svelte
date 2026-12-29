@@ -16,10 +16,11 @@
   import Scene from './Scene.svelte'
   import Plot from './Plot.svelte'
 
-  let { locale, layout }: ViewProps = $props()
+  let { locale, layout, suspended = false }: ViewProps = $props()
   const { text, format, formatHeight, spokenHeight, formatTime, tickLabel, timelineValue } = $derived(messages[locale])
 
   const player = createPlayer()
+  $effect(() => { if (suspended) untrack(player.pause) })
   const labels = $derived(comparisonText[locale])
   const switchLabel = $derived(player.companion ? labels.single : labels.compare)
 
@@ -205,7 +206,7 @@
     .compare-toggle { width: var(--of-hit); padding-inline: 0; }
     .compare-toggle span { display: none; }
   }
-  @container toolbar (max-width: 345px) {
+  @container toolbar (max-width: 425px) {
     :global([data-board=true]) .compare-toggle { width: auto; padding-inline: 8px; }
     :global([data-board=true]) .compare-toggle span { display: inline; }
   }

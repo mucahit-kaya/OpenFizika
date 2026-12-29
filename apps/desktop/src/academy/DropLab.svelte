@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte'
+  import type { Lab } from './study.svelte'
   import { Timer } from '@lucide/svelte'
   import { createPlayer } from '../player.svelte'
   import { messages } from '../text'
@@ -11,8 +13,9 @@
   import Places from './Places.svelte'
   import Quantity from './Quantity.svelte'
 
-  let { locale, suspended }: { locale: Locale; suspended: boolean } = $props()
-  const player = createPlayer()
+  let { locale, suspended, lab }: { locale: Locale; suspended: boolean; lab: Lab } = $props()
+  const saved = untrack(() => lab)
+  const player = createPlayer(saved.drop)
   const { text, format, formatHeight, formatTime, tickLabel, timelineValue } = $derived(messages[locale])
   const h = $derived(player.parameters?.height_m ?? 0)
   const frame = $derived(player.frame)
@@ -20,8 +23,12 @@
   const duration = $derived(player.duration)
   const samples = $derived(player.trajectory)
   const velocity = $derived(samples.map(s => ({ time_s: s.time_s, value: s.velocity_m_s })))
-  let second = $state(false)
-  $effect(() => { if (suspended) player.pause() })
+  let second = $state(saved.second ?? false)
+  $effect(() => { if (suspended) untrack(player.pause) })
+  onDestroy(() => {
+    saved.second = second
+    if (point && player.parameters) saved.drop = { parameters: player.parameters, time: point.time_s }
+  })
 </script>
 
 <svelte:document onvisibilitychange={() => { if (document.hidden) player.pause() }} />

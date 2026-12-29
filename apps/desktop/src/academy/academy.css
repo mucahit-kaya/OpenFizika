@@ -119,6 +119,7 @@
 .ac-control label { display: flex; justify-content: space-between; flex-wrap: wrap; font-size: .91em; margin-bottom: 5px; gap: 5px; }
 .ac-plots button { flex: 1 1 auto; display: flex; flex-wrap: wrap; font-size: .88em; padding-inline: 8px; }
 .ac-lab .transport { padding-inline: 0; }
+.ac-lab .primary { scroll-margin-block: 14px; }
 .ac-lab .plot .caption { display: none; }
 .ac-lab .plot { margin-top: 12px; min-height: 135px; }
 .ac-lab .ac-note { font-size: .83em; margin-top: 10px; }

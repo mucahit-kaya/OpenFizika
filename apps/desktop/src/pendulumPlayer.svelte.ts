@@ -1,3 +1,4 @@
+import type { Bookmark } from './academy/study.svelte'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { onMount } from 'svelte'
 import { openNative } from './opens'
@@ -20,7 +21,7 @@ async function open(native: boolean) {
   return preview(raw.default)
 }
 
-export function pendulumPlayer() {
+export function pendulumPlayer(resume?: Bookmark<Opening['parameters']>) {
   const native = typeof window !== 'undefined' && isTauri()
   let view = $state.raw<Opening>()
   let error = $state<'nativeError' | 'previewError' | 'range'>()
@@ -79,7 +80,12 @@ export function pendulumPlayer() {
       if (disposed) return release()
       checkOpening(initial, pendulumDefaults, !native)
       channel = connect(initial, api, !native, display, fail, () => frozen)
-      display(initial, true)
+      if (resume) {
+        const { parameters, time } = resume
+        resume = undefined
+        channel.configure(parameters)
+        request({ type: 'seek', time_s: time })
+      } else display(initial, true)
     } catch (reason) {
       if (!disposed) fail(reason)
     }

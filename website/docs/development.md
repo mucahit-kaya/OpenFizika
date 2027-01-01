@@ -48,10 +48,11 @@ ctest --test-dir build/core --output-on-failure --no-tests=error
 .venv/bin/python -m unittest discover -s validation -p 'test_*.py' -v
 .venv/bin/python validation/validate_free_fall.py build/core/drop_probe --desktop-csv apps/desktop/src/data/earth-40m.csv
 .venv/bin/python validation/validate_pendulum.py build/core/pendulum_probe
+.venv/bin/python validation/validate_motion.py build/core/motion_probe
 ```
 
 ## Continuous integration {#ci}
 
-Quality checks run on pull requests and pushes to main. The separate Linux workflow builds native x86_64 and ARM64 artifacts for relevant pull requests into main or on manual request. These artifacts are temporary. Publishing a release requires separate verification and approval.
+Quality checks run on pull requests and pushes to main. For relevant, ready pull requests, Linux, Windows and macOS packaging follows the required checks. The artifacts are temporary. A separate workflow prepares a release draft from verified packages. The maintainer publishes it manually.
 
-English sources · [CTest](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/core/README.md#verification) · [CI](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/development/quality-gates.md) · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/.github/workflows/linux-packages.yml)
+English sources · [CTest](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/core/README.md#verification) · [CI](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/development/quality-gates.md) · [GitHub Actions](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/.github/workflows/quality.yml)

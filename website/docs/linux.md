@@ -32,6 +32,10 @@ Only if the window stays blank, close the app and try this separate launch as a 
 WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
 ```
 
+## Slow scrolling {#scrolling}
+
+Scrolling through Experiments or Academy may feel uneven on some Linux systems. This was observed in compatibility mode on an iMac running Ubuntu with X11 and WebKitGTK 2.52.6. If it persists, [report the issue](https://github.com/mucahit-kaya/OpenFizika/issues) with your graphics hardware, session type, WebKitGTK version and input device. Mention whether window size or compatibility mode makes a difference.
+
 ## Build locally {#build}
 
 Follow the [native prerequisites](./development.md#native) and run `npm ci` in `apps/desktop`. In that directory choose **one** command for the native host.
@@ -42,4 +46,4 @@ Follow the [native prerequisites](./development.md#native) and run `npm ci` in `
 
 Find packages under `src-tauri/target/release/bundle/` in `deb/` or `rpm/`. A custom `CARGO_TARGET_DIR` replaces `src-tauri/target`. For Fedora Asahi Remix, check `getconf PAGESIZE` and the ELF segment alignment of local builds. Verify checksums against trusted manifests before installing.
 
-English sources · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/decisions/ADR-006-distribution-and-updates.md)
+English sources · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/decisions/ADR-006-distribution-and-updates.md)

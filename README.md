@@ -1,8 +1,11 @@
 # <img src="apps/desktop/src-tauri/icons/icon.png" width="24" height="24" alt=""> OpenFizika
 
 OpenFizika is an open-source physics simulator for desktops and classroom boards.
-Run experiments offline, read synchronized graphs and explore guided activities
-in English, Turkish or German.
+Explore motion offline in English, Turkish or German.
+
+**In v0.2.0** · Six experiments, a two-location free fall comparison and
+24 Academy lessons across four learning levels. This README describes the
+source on this branch. Check the release notes for the features in your installer.
 
 ## Download and install
 
@@ -14,7 +17,13 @@ The checksum helps detect incomplete or altered downloads. If it differs, stop a
 
 **Documentation** · [English](https://mucahit-kaya.github.io/OpenFizika/) · [Türkçe](https://mucahit-kaya.github.io/OpenFizika/tr/) · [Deutsch](https://mucahit-kaya.github.io/OpenFizika/de/) · [Local preview](website/README.md)
 
-![OpenFizika's experiment table with Free fall and Simple pendulum](docs/screenshots/table.png)
+![Earth and Moon at the same instant, when the ball on Earth lands](docs/screenshots/comparison.png)
+
+**Try it** · Open **Free fall → Compare**, choose Earth and the Moon, and keep the height at 40 m.
+Predict the height of the second ball, then choose **First contact**. The Moon reading is **33.39 m**.
+Both balls have been falling for the same amount of time.
+
+*The screenshots show the v0.2.0 browser preview. Its measurements are approximate.*
 
 ## Experiments to try
 
@@ -27,15 +36,20 @@ The checksum helps detect incomplete or altered downloads. If it differs, stop a
 | [Inclined plane](docs/experiments/ramp-and-circle.md) | Release a block on an 8 m, 30° ramp without friction. Choose **Halfway in time**. | The block has travelled 2 m. Set the friction coefficient to 0.6 and it stays at rest. |
 | [Uniform circular motion](docs/experiments/ramp-and-circle.md) | Keep the radius at 2 m and change the period from 4 s to 2 s. | Speed doubles and centripetal acceleration quadruples. |
 
-The last four experiments are in the development build for v0.2.0.
-Open the book in an experiment for guided activities or choose a level in the Academy.
+## Teach with OpenFizika
+
+Choose **Experiments** for the full controls and synchronized graphs. The book opens a guide and pauses the run.
+In **Academy**, choose a topic and a level, make a prediction, try the experiment and compare your reasoning with the explanation.
+
+Use **Board mode** for larger controls, **F11** for full screen and **F1** for keyboard shortcuts.
+Open **Settings** to choose whether to keep interface preferences on this device. Predictions and measurements are not saved.
 
 <details>
-<summary>Gallery and experiment screenshots</summary>
+<summary>Explore the catalog and an Academy lesson</summary>
 
-![Gallery view](docs/screenshots/gallery.png)
-![Free fall at half the fall time](docs/screenshots/free-fall.png)
-![Pendulum at its first crossing with negative angular velocity](docs/screenshots/simple-pendulum.png)
+![Gallery of the six experiments](docs/screenshots/gallery.png)
+![Free fall questions at four learning levels](docs/screenshots/academy.png)
+![Middle school activity with the ball at 30 m halfway through the fall](docs/screenshots/lesson.png)
 
 </details>
 
@@ -50,7 +64,7 @@ npm run dev
 ```
 
 Open [the preview](http://127.0.0.1:5173). It interpolates [recorded samples](apps/desktop/src/data/README.md).
-The offline desktop app computes each state in [C++20](core/README.md).
+The offline desktop app uses the [C++20 physics engine](core/README.md).
 To run it, stop the preview, install the [native prerequisites](website/docs/development.md)
 and run `npm run tauri dev` from `apps/desktop`.
 

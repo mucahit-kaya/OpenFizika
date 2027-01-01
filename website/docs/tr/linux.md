@@ -32,6 +32,10 @@ Pencere hâlâ boşsa uygulamayı kapatın. Son çare olarak ayrı bir denemede 
 WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
 ```
 
+## Kaydırmada yavaşlama {#scrolling}
+
+Bazı Linux sistemlerinde Deneyler veya Akademi ekranında kaydırma sırasında takılmalar olabilir. Bu durum, Ubuntu üzerinde X11 ve WebKitGTK 2.52.6 kullanan bir iMac’te uyumluluk modunda gözlendi. Sorun sürerse [bildiriminize](https://github.com/mucahit-kaya/OpenFizika/issues) ekran kartınızı, oturum türünü, WebKitGTK sürümünü ve kullandığınız giriş aygıtını ekleyin. Pencere boyutunun veya uyumluluk modunun etkisini de belirtin.
+
 ## Yerel paket oluşturma {#build}
 
 [Yerel derleme gereksinimlerini](./development.md#native) karşılayın ve `apps/desktop` içinde `npm ci` çalıştırın. Aynı dizinde makineniz için **tek bir** komut seçin.
@@ -42,4 +46,4 @@ WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
 
 Paketler `src-tauri/target/release/bundle/` altında `deb/` veya `rpm/` dizinine yazılır. `CARGO_TARGET_DIR` ayarlıysa `src-tauri/target` yerine o dizin kullanılır. Fedora Asahi Remix için yerel derlemelerde `getconf PAGESIZE` çıktısını ve ELF segmentlerinin hizalamasını kontrol edin. Kurmadan önce sağlama toplamlarını güvenilir bir kayıtla karşılaştırın.
 
-İngilizce kaynaklar · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/decisions/ADR-006-distribution-and-updates.md)
+İngilizce kaynaklar · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/decisions/ADR-006-distribution-and-updates.md)

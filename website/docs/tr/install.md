@@ -1,5 +1,7 @@
 # OpenFizika kurulumu {#install}
 
+Bu kılavuz v0.2.0 sürümünü anlatır. İndirmeden önce sürüm sayfasındaki numarayı kontrol edin. v0.2.0’da kurulu sürümü **Ayarlar → Hakkında** bölümünde görebilirsiniz.
+
 [GitHub Releases](https://github.com/mucahit-kaya/OpenFizika/releases) sayfasında sürüm notlarından test edilen sistemleri ve bilinen sorunları kontrol edin. **Assets** altında **bir kurulum dosyası** ve sonuna `.sha256` eklenmiş aynı adlı dosyayı indirin. **Source code** arşivleri geliştiriciler içindir.
 
 Sisteminize uygun paket listede yoksa uyumlu bir sürüm yayımlanana kadar bekleyin.

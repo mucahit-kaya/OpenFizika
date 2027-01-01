@@ -1,21 +1,38 @@
 # Uygulama kullanımı {#usage}
 
-Kurulu uygulama hareketi cihazda C++ ile hesaplar ve çevrimdışı çalışır. Geliştiriciler için ayrı bir tarayıcı önizlemesi, örnekler arasındaki değerleri interpolasyonla hesaplar. Bu site iki sürümü de açıklar ve simülasyon çalıştırmaz.
-
 ## Deneyi açma {#open}
 
-İlk açılışta dilinizi seçin. **Tablo** grafik adlarını, **Galeri** daha büyük görselleri gösterir. Bir satıra ya da karta dokunun. Deney duraklatılmış olarak açılır. Yerel depolama açıksa uygulama dilinizi ve görünümünüzü hatırlar.
+İlk açılışta dilinizi seçin. **Tablo** görünümünde grafik adlarını, **Galeri** görünümünde daha büyük görselleri görebilirsiniz. Bir satıra veya karta dokunun. Deney duraklatılmış olarak açılır. **Ana menüye dön** düğmesi deneyi sonlandırır. Deneyi yeniden açtığınızda başlangıç ayarları geri gelir.
 
-![Tabloda Serbest düşüş ve Basit sarkaç deneyleri](/project/table.png)
-
-Daha büyük düğmeler için **Tahta modu**’nu açın. Dil ve temayı üst çubuktan değiştirin. **Ana menüye dön** deneyi sonlandırır. Deneyi yeniden açtığınızda varsayılan ayarlar gelir.
+![Altı deneyin ve her deneye ait grafiklerin listelendiği tablo](/project/tr/table.png)
 
 ## Oynatma ve ölçümler {#controls}
 
-**Başlat**’a basın veya 0,1 s ilerleyin. Zaman çubuğuyla seçtiğiniz anda deney duraklar. **Sıfırla** ayarlarınızı korur. Fiziksel bir girdiyi değiştirince saat sıfırlanır. Oynatma hızı değişse de simülasyon süresini okuyun.
+**Başlat** düğmesine basın, 0,1 s ilerleyin veya zaman çubuğundan bir an seçerek deneyi duraklatın. Oynatma hızını değiştirseniz de simülasyon saatini okuyun. İki grafikteki imleçler aynı anı gösterir.
 
-Değerleri sürgülerle veya − ve + düğmeleriyle ayarlayın. [Serbest düşüş](./free-fall.md) deneyinde **Sürenin yarısı** düşüş süresinin ortasını seçer. [Basit sarkaç](./simple-pendulum.md) deneyinde **İlk alt geçiş** en alt noktadan ilk geçiş anına döner.
+Değerleri kaydırıcıyla veya − ve + düğmeleriyle ayarlayın. Fiziksel bir değeri değiştirdiğinizde süre sıfırlanır. **Sıfırla** düğmesi seçtiğiniz değerleri korur.
 
 ## Deney rehberleri {#guides}
 
-Deney adının yanındaki kitap simgesine dokunun. Tahmininizi yapın, deneye dönüp deneyin. Aynı etkinliğin açıklamasını görmek için kitabı yeniden açın. Rehberi açınca deney duraklar. Escape ile kapatın ve devam etmek için **Başlat**’a basın.
+Deney adının yanındaki kitap simgesine dokunduğunuzda deney duraklar. Bir etkinlik seçin, sonucu tahmin edin ve rehberi kapatıp tahmininizi sınayın. Açıklamayı görmek için rehberi yeniden açın. Devam etmek için **Başlat** düğmesine basın. Düzeyinize uygun bir ders için [Akademi’ye](./academy.md) geçin.
+
+## Ayarlar ve gizlilik {#settings}
+
+Ana menüdeki dişli simgesine dokunun. **Tercihlerimi hatırla** seçeneği dil, tema, tahta modu ve görünüm tercihlerinizi bu cihazda saklar. Seçeneği kapatırsanız kayıtlı arayüz tercihleri silinir. [Linux grafik ayarı](./linux.md#graphics) ayrı tutulur. Tahminleriniz ve ölçümleriniz kaydedilmez.
+
+![Ayarlar bölümündeki dil, koyu tema, tahta modu ve tercihleri hatırlama seçenekleri](/project/tr/settings.png)
+
+**Gizlilik** bölümünde cihazda hangi bilgilerin saklandığını okuyabilirsiniz. **Hakkında** bölümünde sürüm, lisans ve kopyalayıp tarayıcınızda açabileceğiniz bağlantılar yer alır.
+
+## Tahta modu ve kısayollar {#shortcuts}
+
+**Tahta modu** yazıları ve dokunma alanlarını büyütür. Oynatma kısayolları için deney alanında boş bir yere tıklayın. Bir düğme veya kaydırıcı seçiliyse tuşlar o öğeyi denetler.
+
+| Tuş | İşlev |
+| --- | --- |
+| F1 | Klavye kısayollarını gösterir |
+| F11 | Desteklenen ortamlarda tam ekranı açar veya kapatır |
+| Esc | Açık iletişim kutusunu kapatır veya tam ekrandan çıkar |
+| Boşluk | Deneyi başlatır veya duraklatır |
+| → | 0,1 s ilerletir |
+| R | Süreyi sıfırlar |

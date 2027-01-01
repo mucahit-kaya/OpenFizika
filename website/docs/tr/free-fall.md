@@ -1,6 +1,6 @@
 # Serbest düşüş {#free-fall}
 
-Noktasal bir cisim sabit yerçekimi altında durgun hâlden düşer. Hava direnci yoktur. Masaüstünde 1–50 m arasında 1 m aralıklarla yükseklik seçilir. Başlangıç ayarı Dünya’da 40 m’dir.
+Noktasal bir cisim sabit yer çekimi altında durgun hâlden düşer. Hava direnci yoktur. Masaüstünde 1–50 m arasında 1 m aralıklarla yükseklik seçilir. Başlangıç ayarı Dünya’da 40 m’dir.
 
 ## Yükseklik ve hız {#model}
 
@@ -18,7 +18,7 @@ v_y=-gt,\quad T=\sqrt{2H/g}
 
 İşaretli düşey hızın birimi m/s’dir. Büyüklüğü sürattir. Son değer çarpmadan hemen önceki hareketi gösterir.
 
-İlk temasta saat durur. Model temas öncesi hızı korur ve sekmeyi hesaplamaz. Yalnızca ilerleyerek yere ulaşınca temas bildirimi verilir. Zaman çubuğunu sona taşımak bildirim üretmez.
+Tekli görünümde ilk temasta saat durur. Model temas öncesi hızı korur ve sekmeyi hesaplamaz. Yalnızca ilerleyerek yere ulaşınca temas bildirimi verilir. Zaman çubuğunu sona taşımak bildirim üretmez.
 
 ## Yarı sürede kontrol {#check}
 
@@ -26,6 +26,16 @@ Sürenin yarısında ne kadar yükseklik kalır? Dünya’da 40 m seçip **Süre
 
 Düşey hız **−14,01 m/s**, sürat ise **14,01 m/s** olur.
 
-![Dünya’da yarı sürede iki grafik imleci de 1,428 s anını gösteriyor](/project/free-fall.png)
+![Dünya’da yarı sürede iki grafik imleci de 1,428 s anını gösteriyor](/project/tr/free-fall.png)
 
-İngilizce kaynaklar · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/core/README.md#free-fall-from-rest) · [Free fall](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/education/free-fall.md)
+## İki konumu karşılaştırın {#compare}
+
+Dünya’daki top yere değdiğinde Ay’daki top kaç metre yüksekte olur? **Karşılaştır** düğmesine basın. **Dünya – Ay** çiftini ve 40 m yüksekliği seçin. **İlk temas** düğmesine basın. **2,856 s** sonunda Dünya’daki yükseklik sıfır, Ay’daki yükseklik **33,39 m** olur.
+
+![Dünya’daki top yere değdiği anda Ay’daki top yerden 33,39 m yüksekte](/project/tr/comparison.png)
+
+Toplar aynı anda bırakılır. İkinci top **7,027 s** sonunda yere ulaşana kadar deneyi sürdürün. Her eğri, ilgili top yere değdiğinde sona erer. Temastan sonra ekranda görülen sürat, temastan hemen önceki değerdir. Modelde top sekmez.
+
+Yüksekliği sabit tutarak önce Dünya ile Mars’ı, sonra Mars ile Ay’ı karşılaştırın. İlk yere ulaşan topun bulunduğu yerde yer çekimi ivmesi g₁, diğerinde g₂ ise ilk temas anında diğer topun yüksekliği H(1 − g₂/g₁) olur.
+
+İngilizce kaynaklar · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/core/README.md#free-fall-from-rest) · [Free fall](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/education/free-fall.md) · [Karşılaştırma](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/apps/desktop/src/data/README.md#two-location-comparison)

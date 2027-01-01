@@ -3,8 +3,16 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 // Keep the canonical screenshots and app icon in their original locations.
 const target = 'docs/public/project'
 await mkdir(target, { recursive: true })
-for (const name of ['table', 'free-fall', 'simple-pendulum']) {
-  await copyFile('../docs/screenshots/' + name + '.png', target + '/' + name + '.png')
+const screenshots = [
+  'table', 'gallery', 'settings', 'topics', 'academy', 'lesson', 'free-fall',
+  'comparison', 'simple-pendulum', 'projectile', 'spring', 'ramp', 'circle',
+]
+for (const prefix of ['', 'tr/', 'de/']) {
+  await mkdir(target + '/' + prefix, { recursive: true })
+  for (const name of screenshots) {
+    const file = prefix + name + '.png'
+    await copyFile('../docs/screenshots/' + file, target + '/' + file)
+  }
 }
 await copyFile('../apps/desktop/src-tauri/icons/icon.png', target + '/icon.png')
 

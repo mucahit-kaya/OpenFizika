@@ -6,11 +6,16 @@ const sections = [
     ['', 'Getting started', 'Başlarken', 'Einstieg'],
     ['install', 'Installation', 'Kurulum', 'Installation'],
     ['usage', 'Using the app', 'Uygulama kullanımı', 'Bedienung'],
+    ['academy', 'Academy', 'Akademi', 'Akademie'],
     ['linux', 'Linux', 'Linux', 'Linux'],
   ] },
   { title: ['Physics', 'Fizik', 'Physik'], pages: [
     ['free-fall', 'Free fall', 'Serbest düşüş', 'Freier Fall'],
     ['simple-pendulum', 'Simple pendulum', 'Basit sarkaç', 'Fadenpendel'],
+    ['projectile', 'Projectile motion', 'Eğik atış', 'Schräger Wurf'],
+    ['spring', 'Mass–spring system', 'Yaylı sarkaç', 'Federpendel'],
+    ['ramp', 'Inclined plane', 'Eğik düzlem', 'Schiefe Ebene'],
+    ['circle', 'Uniform circular motion', 'Düzgün çembersel hareket', 'Gleichförmige Kreisbewegung'],
   ] },
   { title: ['Project', 'Proje', 'Projekt'], pages: [
     ['architecture', 'Architecture', 'Mimari', 'Architektur'],

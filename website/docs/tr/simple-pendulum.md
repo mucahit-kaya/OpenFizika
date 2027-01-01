@@ -22,7 +22,7 @@ t_1=T/4,\quad\omega_1=-2\sqrt{g/L}\sin(a/2)
 
 Varsayılan ayarlarda **İlk alt geçiş** düğmesine basın. Periyot yaklaşık 2,041 s, ekrandaki süre **0,510 s** olur. Açı sıfırdan geçerken açısal hız **−1,6213 rad/s**’dir. Cisim sola gider. −30°’den bırakıldığında yön tersine döner, T değişmez.
 
-![Dünya’da sola doğru ilk geçişte negatif açısal hız](/project/simple-pendulum.png)
+![Dünya’da sola doğru ilk geçişte negatif açısal hız](/project/tr/simple-pendulum.png)
 
 ## Küçük açılar ve denge {#limits}
 
@@ -34,4 +34,4 @@ T\approx 2\pi\sqrt{L/g}
 
 60°’de bu yaklaşım T’yi olduğundan küçük verir. 0°’den bırakıldığında saat ilerlese de alt geçiş olmaz ve düğme devre dışı kalır.
 
-İngilizce kaynaklar · [Simple pendulum](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/experiments/simple-pendulum.md) · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/core/README.md#simple-pendulum)
+İngilizce kaynaklar · [Simple pendulum](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/experiments/simple-pendulum.md) · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/core/README.md#simple-pendulum)

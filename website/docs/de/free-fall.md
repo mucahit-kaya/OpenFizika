@@ -18,7 +18,7 @@ v_y=-gt,\quad T=\sqrt{2H/g}
 
 Die Vertikalgeschwindigkeit hat die Einheit m/s. Ihr Betrag ist das Tempo. Der letzte Wert gilt unmittelbar vor dem Aufprall.
 
-Beim ersten Kontakt stoppt die Uhr. Das Modell behält die Geschwindigkeit unmittelbar vor dem Aufprall bei und simuliert keinen Rückprall. Nur das Erreichen des Bodens beim Vorwärtslauf meldet einen Aufprall. Ein Sprung zum Ende bleibt stumm.
+Im Einzelversuch stoppt die Uhr beim ersten Kontakt. Das Modell behält die Geschwindigkeit unmittelbar vor dem Aufprall bei und simuliert keinen Rückprall. Nur das Erreichen des Bodens beim Vorwärtslauf meldet einen Aufprall. Ein Sprung zum Ende bleibt stumm.
 
 ## Kontrolle bei halber Fallzeit {#check}
 
@@ -26,6 +26,16 @@ Wie viel Höhe bleibt nach der halben Fallzeit? Wähle auf der Erde 40 m und dr�
 
 Die Vertikalgeschwindigkeit beträgt **−14,01 m/s**, das Tempo **14,01 m/s**.
 
-![Fall auf der Erde mit beiden Zeitmarken bei 1,428 s](/project/free-fall.png)
+![Fall auf der Erde mit beiden Zeitmarken bei 1,428 s](/project/de/free-fall.png)
 
-Englische Quellen · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/core/README.md#free-fall-from-rest) · [Free fall](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/education/free-fall.md)
+## Zwei Orte vergleichen {#compare}
+
+Wie hoch ist die Kugel auf dem Mond, wenn die Kugel auf der Erde landet? Wähle **Vergleichen → Erde – Mond**, stelle 40 m ein und drücke **Erster Kontakt**. Nach **2,856 s** ist die Höhe auf der Erde null, auf dem Mond beträgt sie noch **33,39 m**.
+
+![Beim ersten Bodenkontakt auf der Erde ist die Kugel auf dem Mond noch 33,39 m hoch](/project/de/comparison.png)
+
+Beide Kugeln starten gleichzeitig. Lass die Simulation weiterlaufen, bis die zweite Kugel nach **7,027 s** landet. Jede Kurve endet beim jeweiligen Bodenkontakt. Danach bleibt das Tempo unmittelbar vor dem Aufprall angezeigt. Die Kugeln springen im Modell nicht zurück.
+
+Vergleiche bei gleicher Starthöhe erst Erde und Mars, dann Mars und Mond. Ist g₁ die größere und g₂ die kleinere Fallbeschleunigung, so beträgt die verbleibende Höhe beim ersten Kontakt H(1 − g₂/g₁).
+
+Englische Quellen · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/core/README.md#free-fall-from-rest) · [Free fall](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/education/free-fall.md) · [Vergleich](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/apps/desktop/src/data/README.md#two-location-comparison)

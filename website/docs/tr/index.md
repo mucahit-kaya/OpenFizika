@@ -1,17 +1,23 @@
 # Başlarken {#index}
 
-OpenFizika ile sınıfta internet bağlantısı olmadan fizik deneyleri yapabilirsiniz.
+OpenFizika ile bilgisayarda ve akıllı tahtada çevrimdışı deney yapabilirsiniz. Bu kılavuz **v0.2.0** sürümünü anlatır. Sürümünüzü **Ayarlar → Hakkında** bölümünden kontrol edin. Önceki sürümlerde daha az deney bulunur.
 
-Linux, Windows veya macOS için [kurulum dosyasını doğrulayıp OpenFizika’yı yükleyin](./install.md). Ayrıca [kaynak koddan tarayıcı önizlemesini başlatabilirsiniz](./development.md#preview).
+Linux, Windows veya macOS için [indirdiğiniz dosyayı doğrulayın ve uygulamayı kurun](./install.md). Kılavuzdaki ekran görüntüleri [tarayıcı önizlemesinden](./development.md#preview) alınmıştır. Önizlemedeki ölçümler yaklaşık değerlerdir.
 
 ## Hızlı başlangıç {#quick-start}
 
-1. Kurulu uygulamayı açıp dilinizi seçin.
-2. Tablo veya Galeri’den **Serbest düşüş** deneyini açın. Dünya ve 40 m ayarlarını koruyun.
-3. **Sürenin yarısı** düğmesine basın. Top yerden 30 m yüksektedir. İki grafiği de zaman imlecinin bulunduğu noktada okuyun.
+1. **Deneyler → Serbest düşüş** yolunu izleyin. Dünya ve 40 m ayarlarını koruyun.
+2. Düşüş süresinin yarısında top yerden kaç metre yüksekte olur? Tahmininizi yapın ve **Sürenin yarısı** düğmesine basın.
+3. Grafikte zaman imlecinin gösterdiği yüksekliği okuyun. Neden 20 m yerine 30 m görüyorsunuz? [Açıklamayı inceleyin](./free-fall.md#check) veya [Dünya ile Ay’ı karşılaştırın](./free-fall.md#compare).
+
+## Deney seçimi {#experiments}
+
+![Galeri görünümünde altı deney](/project/tr/gallery.png)
+
+- [Serbest düşüş](./free-fall.md) · [Eğik atış](./projectile.md) · [Eğik düzlem](./ramp.md)
+- [Basit sarkaç](./simple-pendulum.md) · [Yaylı sarkaç](./spring.md) · [Düzgün çembersel hareket](./circle.md)
 
 ## Kılavuzlar {#guides}
 
-- [Uygulama ve rehberler](./usage.md) · [Linux’ta siyah pencere](./linux.md#graphics)
-- [Serbest düşüş](./free-fall.md) · [Basit sarkaç](./simple-pendulum.md)
+- [Denetimler ve kısayollar](./usage.md) · [Akademi dersleri](./academy.md) · [Linux’ta görüntü sorunları](./linux.md#graphics)
 - [Mimari](./architecture.md) · [Doğrulama](./development.md#validation) · [Katkıda bulunma](./contributing.md)

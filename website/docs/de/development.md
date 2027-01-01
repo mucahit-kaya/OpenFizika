@@ -48,10 +48,11 @@ ctest --test-dir build/core --output-on-failure --no-tests=error
 .venv/bin/python -m unittest discover -s validation -p 'test_*.py' -v
 .venv/bin/python validation/validate_free_fall.py build/core/drop_probe --desktop-csv apps/desktop/src/data/earth-40m.csv
 .venv/bin/python validation/validate_pendulum.py build/core/pendulum_probe
+.venv/bin/python validation/validate_motion.py build/core/motion_probe
 ```
 
 ## Kontinuierliche Integration {#ci}
 
-Qualitätsprüfungen laufen bei Pull Requests und Änderungen an main. Der Linux-Workflow baut für relevante Pull Requests nach main oder auf manuelle Anforderung native x86_64- und ARM64-Pakete. Diese Artefakte sind temporär. Eine Veröffentlichung erfordert eine eigene Prüfung und Freigabe.
+Die Qualitätsprüfungen laufen bei Pull Requests und bei Änderungen an main. Für relevante Pull Requests im prüfbereiten Zustand folgen nach den Pflichtprüfungen die Pakete für Linux, Windows und macOS. Die Artefakte sind temporär. Ein eigener Workflow erstellt einen Release-Entwurf aus geprüften Paketen. Die Veröffentlichung erfolgt manuell.
 
-Englische Quellen · [CTest](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/core/README.md#verification) · [CI](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/development/quality-gates.md) · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/.github/workflows/linux-packages.yml)
+Englische Quellen · [CTest](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/core/README.md#verification) · [CI](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/development/quality-gates.md) · [GitHub Actions](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/.github/workflows/quality.yml)

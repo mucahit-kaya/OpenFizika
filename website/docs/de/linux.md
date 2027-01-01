@@ -32,6 +32,10 @@ Bleibt das Fenster leer, schließe die App. Versuche als letzten Ausweg einen se
 WEBKIT_DISABLE_COMPOSITING_MODE=1 /usr/bin/openfizika
 ```
 
+## Verzögertes Scrollen {#scrolling}
+
+Auf manchen Linux-Systemen kann das Scrollen in der Experimentübersicht oder der Akademie ruckeln. Das wurde im Kompatibilitätsmodus auf einem iMac mit Ubuntu, X11 und WebKitGTK 2.52.6 beobachtet. Falls das Problem anhält, gib in der [Fehlermeldung](https://github.com/mucahit-kaya/OpenFizika/issues) Grafikkarte, Sitzungstyp, WebKitGTK-Version und Eingabegerät an. Beschreibe auch, ob Fenstergröße oder Kompatibilitätsmodus einen Unterschied machen.
+
 ## Lokal bauen {#build}
 
 Beachte die [Voraussetzungen für den nativen Build](./development.md#native) und führe in `apps/desktop` den Befehl `npm ci` aus. Wähle dort für das lokale System **einen** Befehl.
@@ -42,4 +46,4 @@ Beachte die [Voraussetzungen für den nativen Build](./development.md#native) un
 
 Die Pakete liegen unter `src-tauri/target/release/bundle/` in `deb/` oder `rpm/`. Ein eigenes `CARGO_TARGET_DIR` ersetzt `src-tauri/target`. Prüfe bei eigenen Builds für Fedora Asahi Remix auch die Ausgabe von `getconf PAGESIZE` und die Ausrichtung der ELF-Segmente. Prüfe die Prüfsumme vor der Installation anhand einer vertrauenswürdigen Prüfsummendatei.
 
-Englische Quellen · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/bbd18bfb9d9cef3906bf0f7cb9cd03352036cf7b/docs/decisions/ADR-006-distribution-and-updates.md)
+Englische Quellen · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/development/quality-gates.md#linux-package-checks) · [ADR-006](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/decisions/ADR-006-distribution-and-updates.md)

@@ -1,21 +1,38 @@
 # Using the app {#usage}
 
-The installed app computes motion locally in C++ and works offline. The separate developer preview interpolates samples in a browser. This site documents both, without running a simulation.
-
 ## Open an experiment {#open}
 
-Choose your language on first launch. **Table** lists the graphs. **Gallery** offers larger pictures. Choose a row or a card to start paused. The app remembers your language and view when local storage is available.
+Choose a language on first launch. **Table** lists the graphs and **Gallery** shows larger pictures. Select a row or card. The experiment opens paused. **Back to main menu** ends the run. Opening it again restores the defaults.
 
-![Table view with Free fall and Simple pendulum](/project/table.png)
-
-Use **Board mode** for larger controls. Change language or theme from the top bar. **Back to main menu** ends the run. Opening the experiment again restores its defaults.
+![Table with six experiments and their graph labels](/project/table.png)
 
 ## Playback and readings {#controls}
 
-Press **Play** or step by 0.1 s. The timeline pauses at the selected time. **Reset** keeps your settings. Changing a physical input returns the clock to zero. Read the simulation time even at faster playback.
+Press **Play**, advance by 0.1 s or choose a point on the timeline to pause there. Read the simulation clock at every playback speed. Both graph cursors show the same instant.
 
-Adjust values with the sliders or the − and + buttons. In [Free fall](./free-fall.md), **Halfway** selects half the flight time. In [Simple pendulum](./simple-pendulum.md), **First crossing** returns to the first passage through the bottom.
+Adjust an input with the slider or the − and + buttons. A new physical setting starts at zero time. **Reset** keeps your chosen inputs.
 
 ## Experiment guides {#guides}
 
-Select the book beside the experiment title. Predict an outcome, return to the experiment and try it. Reopen the book to reveal the explanation for the same activity. Opening the guide pauses playback. Close it with Escape and press **Play** to continue.
+The book next to the title pauses the experiment. Choose an activity, predict a result, close the guide and test the prediction. Reopen the guide to reveal the explanation. Press **Play** to resume. For a lesson at a specific level, start in [Academy](./academy.md).
+
+## Settings and privacy {#settings}
+
+Open the gear on the main menu. **Remember my preferences** saves language, theme, board mode and layouts on this device. Turning it off removes the saved interface preferences. The [Linux graphics choice](./linux.md#graphics) is separate. Predictions and measurements are not saved.
+
+![Language, dark theme, board mode and local preferences in Settings](/project/settings.png)
+
+**Privacy** explains local storage. **About** shows the version, license and links you can copy to your browser.
+
+## Classroom controls {#shortcuts}
+
+**Board mode** enlarges text and touch targets. Click an empty part of the experiment scene before using playback keys. A focused button or slider keeps its usual keys.
+
+| Key | Action |
+| --- | --- |
+| F1 | Show keyboard shortcuts |
+| F11 | Toggle full screen where available |
+| Esc | Close the open dialog or exit full screen |
+| Space | Play or pause |
+| → | Advance by 0.1 s |
+| R | Reset the clock |

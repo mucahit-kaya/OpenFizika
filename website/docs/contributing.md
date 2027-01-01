@@ -14,6 +14,6 @@ Report [checks](./development.md#validation) run, manual calculations and gaps. 
 
 ADRs 001–006 are accepted. ADR-007 on the shared experiment interface and ADR-009 on static technical documentation both remain **Proposed**. Use the repository template for a lasting decision and preserve earlier records.
 
-English sources · [Contributing](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/CONTRIBUTING.md) · [ADRs](https://github.com/mucahit-kaya/OpenFizika/blob/f08185c9198f9e77d4a174d029728202a02dd991/docs/decisions/README.md) · [ADR-009](https://github.com/mucahit-kaya/OpenFizika/blob/f08185c9198f9e77d4a174d029728202a02dd991/docs/decisions/ADR-009-technical-documentation.md) · [ADR-004](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/decisions/ADR-004-scientific-validation.md)
+English sources · [Contributing](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/CONTRIBUTING.md) · [ADRs](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/decisions/README.md) · [ADR-009](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/decisions/ADR-009-technical-documentation.md) · [ADR-004](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/decisions/ADR-004-scientific-validation.md)
 
 [Asset and software licenses](/project/notices.txt)

@@ -8,8 +8,14 @@ const root = new URL('http://localhost/OpenFizika/')
 const read = file => readFileSync(dist + '/' + file, 'utf8')
 const files = new Set(readdirSync(dist, { recursive: true }).map(name => name.replaceAll('\\', '/')))
 const languages = ['en', 'tr', 'de']
-const slugs = ['index', 'install', 'usage', 'linux', 'free-fall', 'simple-pendulum', 'architecture', 'development', 'contributing']
-const file = (lang, slug) => (lang === 'en' ? '' : lang + '/') + slug + '.html'
+const experiments = ['free-fall', 'simple-pendulum', 'projectile', 'spring', 'ramp', 'circle']
+const slugs = ['index', 'install', 'usage', 'academy', 'linux', ...experiments, 'architecture', 'development', 'contributing']
+const illustrations = {
+  index: ['gallery'], usage: ['table', 'settings'], academy: ['topics', 'academy', 'lesson'],
+  'free-fall': ['free-fall', 'comparison'],
+}
+const prefix = lang => lang === 'en' ? '' : lang + '/'
+const file = (lang, slug) => prefix(lang) + slug + '.html'
 
 function* elements(node) {
   if (node.tagName) yield node
@@ -20,7 +26,7 @@ const textContent = node => node.value ?? (node.childNodes ?? []).map(textConten
 const pages = new Map([...files].filter(f => f.endsWith('.html')).map(f => [f, [...elements(parse(read(f)))]]))
 const headings = nodes => nodes.filter(n => /^h[12]$/.test(n.tagName) && attr(n, 'id')).map(n => attr(n, 'id'))
 
-test('nine static reference pages per language with matching section links', () => {
+test('fourteen static reference pages per language with matching section links', () => {
   const expected = languages.flatMap(lang => slugs.map(slug => file(lang, slug)))
   assert.deepEqual([...pages.keys()].filter(f => f !== '404.html').sort(), expected.sort())
   for (const lang of languages) {
@@ -31,12 +37,31 @@ test('nine static reference pages per language with matching section links', () 
       const ids = headings(nodes)
       assert.ok(ids.includes(slug) && ids.length >= 3, name)
       assert.deepEqual(ids, headings(pages.get(file('en', slug))), name)
-      assert.ok(nodes.some(n => attr(n, 'class')?.split(' ').includes('VPSidebar')), name)
       assert.match(read(name), /OpenFizika Docs/)
-      if (['usage', 'free-fall', 'simple-pendulum'].includes(slug)) {
-        const screenshot = slug === 'usage' ? 'table' : slug
-        const src = root.pathname + 'project/' + screenshot + '.png'
-        assert.ok(nodes.some(n => attr(n, 'src') === src && attr(n, 'alt')?.trim()), name)
+      const sidebar = nodes.find(n => attr(n, 'class')?.split(' ').includes('VPSidebar'))
+      assert.ok(sidebar, name)
+      for (const target of ['academy', ...experiments]) {
+        const path = root.pathname + file(lang, target)
+        assert.ok([...elements(sidebar)].some(n => attr(n, 'href') === path), name + ' → ' + path)
+      }
+    }
+  }
+})
+
+test('each illustrated page uses the matching localized screenshots and alt text', () => {
+  for (const lang of languages) {
+    for (const slug of slugs) {
+      const name = file(lang, slug)
+      const article = pages.get(name).find(n => attr(n, 'class')?.split(' ').includes('vp-doc'))
+      const images = [...elements(article)].filter(n => n.tagName === 'img')
+      const expected = illustrations[slug] ?? (experiments.includes(slug) ? [slug] : [])
+      assert.deepEqual(images.map(n => attr(n, 'src')), expected.map(id =>
+        root.pathname + 'project/' + prefix(lang) + id + '.png'), name)
+      for (const img of images) {
+        assert.ok(attr(img, 'alt')?.trim(), name)
+        const asset = attr(img, 'src').slice(root.pathname.length)
+        const source = '../docs/screenshots/' + asset.slice('project/'.length)
+        assert.ok(readFileSync(source).equals(readFileSync(dist + '/' + asset)), name)
       }
     }
   }
@@ -115,10 +140,7 @@ test('links, fragments, stylesheets and assets resolve under the project prefix'
 })
 
 test('only local documentation assets ship, without simulation inputs or player controls', () => {
-  for (const asset of ['icon', 'table', 'free-fall', 'simple-pendulum']) {
-    const source = asset === 'icon' ? '../apps/desktop/src-tauri/icons/icon.png' : '../docs/screenshots/' + asset + '.png'
-    assert.ok(readFileSync(source).equals(readFileSync(dist + '/project/' + asset + '.png')), asset)
-  }
+  assert.ok(readFileSync('../apps/desktop/src-tauri/icons/icon.png').equals(readFileSync(dist + '/project/icon.png')))
   for (const entry of ['config.mts', 'theme/index.ts']) {
     assert.doesNotMatch(readFileSync('docs/.vitepress/' + entry, 'utf8'), /@desktop|apps\/desktop|preview\.ts|@tauri-apps/)
   }
@@ -150,12 +172,34 @@ test('accessible equations and independently rounded SI checks in all languages'
       assert.equal(nodes.filter(n => n.tagName === 'math').length, count, name)
       assert.equal(nodes.filter(n => attr(n, 'encoding') === 'application/x-tex').length, count, name)
       for (const [value, digits, unit] of readings) {
-        const number = value.toFixed(digits).replace('-', '−').replace('.', lang === 'en' ? '.' : ',')
+        const displayed = Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value
+        const number = displayed.toFixed(digits).replace('-', '−').replace('.', lang === 'en' ? '.' : ',')
         const expected = number + ' ' + unit
         assert.ok(read(name).includes('>' + expected + '<'), name + ' expected ' + expected)
       }
     }
-    check('free-fall', 2, [[halfTime, 3, 's'], [40 - g * halfTime ** 2 / 2, 2, 'm'], [-g * halfTime, 2, 'm/s']])
+    const flight = 2 * halfTime
+    check('free-fall', 2, [
+      [halfTime, 3, 's'], [40 - g * halfTime ** 2 / 2, 2, 'm'], [-g * halfTime, 2, 'm/s'],
+      [flight, 3, 's'], [40 - 1.62 * flight ** 2 / 2, 2, 'm'], [Math.sqrt(80 / 1.62), 3, 's'],
+    ])
     check('simple-pendulum', 3, [[period / 4, 3, 's'], [crossingVelocity, 4, 'rad/s']])
+    const component = 20 / Math.sqrt(2)
+    const apex = component / g
+    check('projectile', 2, [
+      [apex, 3, 's'], [component ** 2 / (2 * g), 2, 'm'], [component - g * apex, 3, 'm/s'],
+      [component, 2, 'm/s'], [400 * Math.sin(Math.PI / 3) / g, 2, 'm'],
+    ])
+    const omega = Math.sqrt(10 / 1)
+    check('spring', 2, [
+      [Math.PI / (2 * omega), 3, 's'], [0, 3, 'm'], [-0.2 * omega, 3, 'm/s'], [2 * Math.PI / omega, 3, 's'],
+    ])
+    const slope = g * Math.sin(Math.PI / 6)
+    const midway = Math.sqrt(2 * 8 / slope) / 2
+    check('ramp', 2, [[slope, 3, 'm/s²'], [midway, 3, 's'], [slope * midway ** 2 / 2, 3, 'm']])
+    const speed = 2 * Math.PI * 2 / 4
+    check('circle', 2, [
+      [4 / 4, 3, 's'], [0, 3, 'm'], [2, 3, 'm'], [-2, 3, 'm'], [speed, 3, 'm/s'], [speed ** 2 / 2, 3, 'm/s²'],
+    ])
   }
 })

@@ -48,10 +48,11 @@ ctest --test-dir build/core --output-on-failure --no-tests=error
 .venv/bin/python -m unittest discover -s validation -p 'test_*.py' -v
 .venv/bin/python validation/validate_free_fall.py build/core/drop_probe --desktop-csv apps/desktop/src/data/earth-40m.csv
 .venv/bin/python validation/validate_pendulum.py build/core/pendulum_probe
+.venv/bin/python validation/validate_motion.py build/core/motion_probe
 ```
 
 ## Sürekli entegrasyon {#ci}
 
-Kalite kontrolleri çekme isteklerinde ve main dalına gönderimlerde çalışır. Ayrı Linux iş akışı, main dalına yönelik ilgili isteklerde veya elle başlatıldığında x86_64 ve ARM64 paketleri oluşturur. Çıktılar geçicidir. Sürüm yayımlamak için ayrıca doğrulama ve onay gerekir.
+Kalite denetimleri çekme isteklerinde ve main dalına gönderimlerde çalışır. Kapsama giren ve incelemeye hazır isteklerde zorunlu kontroller geçince Linux, Windows ve macOS paketleri oluşturulur. Bu çıktılar geçicidir. Ayrı bir iş akışı doğrulanmış paketlerden sürüm taslağını hazırlar. Proje sorumlusu sürümü elle yayımlar.
 
-İngilizce kaynaklar · [CTest](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/core/README.md#verification) · [CI](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/development/quality-gates.md) · [Linux](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/.github/workflows/linux-packages.yml)
+İngilizce kaynaklar · [CTest](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/core/README.md#verification) · [CI](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/development/quality-gates.md) · [GitHub Actions](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/.github/workflows/quality.yml)

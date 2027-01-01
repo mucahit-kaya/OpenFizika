@@ -34,4 +34,4 @@ T\approx 2\pi\sqrt{L/g}
 
 At 60° the approximation underestimates T. At 0° release the clock can advance, but there is no crossing and its button is disabled.
 
-English sources · [Simple pendulum](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/experiments/simple-pendulum.md) · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/core/README.md#simple-pendulum)
+English sources · [Simple pendulum](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/experiments/simple-pendulum.md) · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/core/README.md#simple-pendulum)

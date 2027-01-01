@@ -1,5 +1,7 @@
 # Install OpenFizika {#install}
 
+This guide covers v0.2.0. Check the version on the release page before downloading. In v0.2.0, **Settings → About** shows the installed version.
+
 Open [GitHub Releases](https://github.com/mucahit-kaya/OpenFizika/releases) and read the release notes for tested systems and known issues. Under **Assets**, download **one installer** and the file with the same name followed by `.sha256`. The **Source code** archives are for developers.
 
 If no package is listed for your system, check back when a compatible build is available.

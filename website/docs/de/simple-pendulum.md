@@ -22,7 +22,7 @@ t_1=T/4,\quad\omega_1=-2\sqrt{g/L}\sin(a/2)
 
 Drücke bei den Anfangseinstellungen **Erster Nulldurchgang**. Bei T ≈ 2,041 s zeigt die Uhr **0,510 s**. Beim Durchgang durch null beträgt die Winkelgeschwindigkeit **−1,6213 rad/s**. Die Kugel bewegt sich nach links. Ein Start bei −30° kehrt die Richtung bei gleicher Periodendauer um.
 
-![Erster Durchgang nach links mit negativer Winkelgeschwindigkeit auf der Erde](/project/simple-pendulum.png)
+![Erster Durchgang nach links mit negativer Winkelgeschwindigkeit auf der Erde](/project/de/simple-pendulum.png)
 
 ## Kleine Winkel und Gleichgewicht {#limits}
 
@@ -34,4 +34,4 @@ T\approx 2\pi\sqrt{L/g}
 
 Bei 60° unterschätzt die Näherung T. Bei einem Start mit 0° kann die Uhr weiterlaufen. Es gibt keinen Nulldurchgang und die Taste bleibt deaktiviert.
 
-Englische Quellen · [Simple pendulum](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/docs/experiments/simple-pendulum.md) · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/2e26154f7298d479fa54ef37e2261372f3a13925/core/README.md#simple-pendulum)
+Englische Quellen · [Simple pendulum](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/docs/experiments/simple-pendulum.md) · [C++20](https://github.com/mucahit-kaya/OpenFizika/blob/b09a43f48d06fd14da5a0882cb030ca941a6e48b/core/README.md#simple-pendulum)

@@ -7,9 +7,8 @@ on:
       - 'website/**'
       - 'LICENSE'
       - 'apps/desktop/src-tauri/icons/icon.png'
-      - 'docs/screenshots/table.png'
-      - 'docs/screenshots/free-fall.png'
-      - 'docs/screenshots/simple-pendulum.png'
+      - 'README.md'
+      - 'docs/screenshots/**'
   workflow_dispatch:
 
 permissions:

@@ -31,14 +31,30 @@ Keep Markdown file names and explicit heading IDs aligned across languages.
 The default VitePress theme uses system text fonts. Write display equations in
 fenced `math` blocks. KaTeX renders HTML and MathML during the build.
 
-The [asset script](scripts/assets.mjs) copies three screenshots and the icon
+The [asset script](scripts/assets.mjs) copies the localized screenshots and the icon
 from the repository and assembles license notices in the ignored
 `docs/public/project/` directory. Run the development or build command again
 after updating these inputs. The [Lucide notice](licenses/lucide.txt) covers
 theme icons. The GitHub symbol is from Simple Icons (CC0). No simulator runtime
 or preview dataset is part of the site.
 
-## Owner setup for later publication
+## Refreshing the screenshots
+
+The v0.2.0 PNGs show the unmodified browser preview. Use a clean browser profile,
+a 1366 × 850 CSS pixel viewport, 100% zoom, device scale 1 and the light theme.
+Capture the page without browser chrome, with the pointer clear of the controls.
+Use full-page captures for the catalog and lessons, and the viewport for Settings.
+English images live in `docs/screenshots/` at the repository root. Put the matching
+Turkish and German captures in its `tr/` and `de/` subdirectories.
+
+- Capture Table, Gallery and Settings. In Academy, capture the topics, the four
+  levels of Free fall and the middle school activity at half the fall time.
+- For each experiment, use the initial settings and the named time shortcut.
+  In Free fall, also capture Earth and the Moon at first contact from 40 m.
+- Keep the preview label visible wherever the app provides it. Check the
+  displayed values against the worked examples. Never include personal data.
+
+## Publishing the documentation
 
 After the [Documentation workflow](../.github/workflows/docs.yml) is on the
 default branch, select GitHub Actions under Settings → Pages. Restrict the

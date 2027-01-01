@@ -1,5 +1,7 @@
 # OpenFizika installieren {#install}
 
+Diese Anleitung beschreibt v0.2.0. Prüfe vor dem Download die Versionsnummer auf der Release-Seite. Ab v0.2.0 findest du die installierte Version unter **Einstellungen → Info**.
+
 Lies auf [GitHub Releases](https://github.com/mucahit-kaya/OpenFizika/releases) die Versionshinweise zu getesteten Systemen und bekannten Problemen. Lade unter **Assets** ein Installationspaket und die gleichnamige Datei mit der zusätzlichen Endung `.sha256` herunter. Die Archive unter **Source code** enthalten den Quellcode.
 
 Falls für dein System kein Paket aufgeführt ist, warte auf eine passende Version.
